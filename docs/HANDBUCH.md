@@ -1120,7 +1120,7 @@ Luftmengen der zugewiesenen Räume entstehen die Luftmengen der Anlage.
    Hauptfenster als eigener Reiter neben «Projekt».
 2. Zum Umbenennen die Anlage in der Liste wählen und den Namen bei «Bezeichnung:» überschreiben.
 3. «Anlage entfernen» entfernt die gewählte Anlage mit allem, was zu ihr gehört (Schema,
-   Druckverlust, Schall und weitere Bereiche), ohne Rückfrage. Ihre Räume bleiben im Raumbuch
+   Druckverlust, Schall und weitere Bereiche), nach Rückfrage. Ihre Räume bleiben im Raumbuch
    und sind wieder frei. Wird die letzte Anlage entfernt, legt v-calc eine leere «Anlage 1» an.
 
 ### Räume zuweisen
@@ -1166,7 +1166,7 @@ Abluft der Anlage  = Summe «V̇ Abluft an Anlage» der zugewiesenen Räume × f
   an und rundet auf zwei Stellen.
 - Strömt Luft zwischen Räumen verschiedener Anlagen über, zählt die Abluft bei der Anlage des
   Raums, in dem sie abgesaugt wird.
-- «Anlage entfernen» fragt nicht nach. Vorher das Projekt speichern.
+- «Anlage entfernen» lässt sich nicht rückgängig machen. Vorher das Projekt speichern.
 
 ## 17 Anlageninfo
 
@@ -1500,7 +1500,8 @@ gehören nicht dazu.
 **Vorlage speichern:** Das Schema so aufbauen, wie es als Vorlage dienen soll. Dann in der Gruppe
 «Vorlagen» auf «+» klicken und einen Namen eingeben.
 
-**Vorlage anwenden:** Vorlage anklicken. Die bestehende Apparatekette wird ersetzt.
+**Vorlage anwenden:** Vorlage anklicken. Die bestehende Apparatekette wird ersetzt; stehen schon
+Apparate im Schema, fragt v-calc vorher nach.
 
 **Vorlage bearbeiten:**
 
@@ -1651,9 +1652,8 @@ Anströmgeschwindigkeit = Geschwindigkeit × φ.
 
 ### Hinweise
 
-- Eine Vorlage anzuklicken ersetzt die ganze Apparatekette ohne Rückfrage; «Rückgängig» holt sie
-  nicht zurück. Auch das Löschen eines Apparats geschieht ohne Rückfrage, lässt sich aber rückgängig
-  machen.
+- Eine Vorlage ersetzt nach Rückfrage die ganze Apparatekette; «Rückgängig» holt sie nicht zurück.
+  Das Löschen eines einzelnen Apparats geschieht ohne Rückfrage, lässt sich aber rückgängig machen.
 - Die Ventilatorwärme folgt aus dem Gesamtdruck der Luftseite (Bereich «Druckverlust»). Solange
   dort das Kanalnetz fehlt, zählen nur die Apparate, und die Erwärmung fällt zu klein aus.
 - Vor dem Bearbeiten saisonaler Felder die Saison prüfen: Der Dialog ändert nur den Wert der

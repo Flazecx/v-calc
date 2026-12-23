@@ -14,6 +14,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace Lueftungstool.Wpf.Views;
 
@@ -837,12 +838,43 @@ public partial class SchemaView : UserControl
         if (e.ClickCount == 2)
         {
             // Doppelklick: Vorlage bearbeiten (Popup).
+            _vorlagenKlick?.Stop();
             OpenTemplateDialog(tpl);
             return;
         }
 
-        // Einzelklick: Vorlage anwenden/umschalten — ohne Zwischenfenster.
-        VM.ApplySchemaTemplate(tpl.Dto, replaceExisting: true);
+        if (VM.Devices.Count == 0)
+        {
+            WendeVorlageAn(tpl.Dto);
+            return;
+        }
+
+        // Vor der Rückfrage abwarten, ob ein zweiter Klick folgt – sonst käme der Doppelklick
+        // zum Bearbeiten nie an.
+        _vorlagenKlick?.Stop();
+        _vorlagenKlick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(GetDoubleClickTime()) };
+        _vorlagenKlick.Tick += (timer, _) =>
+        {
+            ((DispatcherTimer)timer!).Stop();
+            WendeVorlageAn(tpl.Dto);
+        };
+        _vorlagenKlick.Start();
+    }
+
+    private DispatcherTimer? _vorlagenKlick;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDoubleClickTime();
+
+    /// <summary>Ersetzt die Apparate des Schemas durch die der Vorlage, nach Rückfrage.</summary>
+    private void WendeVorlageAn(Persistence.SchemaTemplateDto vorlage)
+    {
+        if (DataContext is not SchemaViewModel vm) return;
+        if (vm.RueckfrageVorVorlage(vorlage.Name) is { } frage
+            && !StyledMessageDialog.ShowConfirmation(frage, "Vorlage anwenden", Window.GetWindow(this)))
+            return;
+
+        vm.ApplySchemaTemplate(vorlage, replaceExisting: true);
     }
 
     private void TemplateChip_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
@@ -891,6 +923,6 @@ public partial class SchemaView : UserControl
         vm.UpdateSchemaTemplate(result); // bei „Basic" no-op (IsBuiltIn)
 
         if (dlg.ApplyRequested)
-            vm.ApplySchemaTemplate(result, replaceExisting: true);
+            WendeVorlageAn(result);
     }
 }

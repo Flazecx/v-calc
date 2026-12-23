@@ -97,10 +97,20 @@ public partial class SystemSizingViewModel : ObservableObject
         RefreshRoomAvailability();
     }
 
+    /// <summary>Rückfrage vor dem Entfernen einer Anlage (Text, Titel). Null = keine Rückfrage
+    /// (z.B. in Tests); wird von SystemSizingView verdrahtet.</summary>
+    public Func<string, string, bool>? Rueckfrage { get; set; }
+
     [RelayCommand]
     private void RemoveSelectedAnlage()
     {
         if (SelectedAnlage is null) return;
+        if (Rueckfrage is { } frage
+            && !frage($"«{SelectedAnlage.Name}» entfernen? Schema, Druckverlust, Schall und alle weiteren Angaben dieser "
+                    + "Anlage gehen verloren; die Räume im Raumbuch bleiben. Das lässt sich nicht rückgängig machen.",
+                "Anlage entfernen"))
+            return;
+
         var idx = Anlagen.IndexOf(SelectedAnlage);
         var heizgradtage = SelectedAnlage.Schema.EnergyReport.Heizgradtage;
         foreach (var ra in SelectedAnlage.RoomAssignments)

@@ -133,6 +133,15 @@ public partial class SchemaViewModel
     }
 
     /// <summary>
+    /// Text der Rückfrage, bevor eine Vorlage die Apparate des Schemas ersetzt;
+    /// <c>null</c>, solange das Schema leer ist und nichts verloren geht.
+    /// </summary>
+    public string? RueckfrageVorVorlage(string? vorlage) => Devices.Count == 0
+        ? null
+        : $"Vorlage «{vorlage}» anwenden? {(Devices.Count == 1 ? "1 Apparat wird" : $"{Devices.Count} Apparate werden")} "
+          + "dabei ersetzt, samt Werten und IO-Punkten. Das lässt sich nicht rückgängig machen.";
+
+    /// <summary>
     /// Wendet eine Vorlage an (Muster <see cref="ApplyAnlageTemplate"/>): Batch mit
     /// unterdrücktem Recalc; Geräte laufen über den normalen Add-Pfad (Position,
     /// Nummerierung, Parameter-Defaults) und erhalten danach die Vorlagen-Werte.
