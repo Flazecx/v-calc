@@ -2737,7 +2737,7 @@ public static class MigraDocReportComposer
     {
         section.PageSetup.PageFormat = PageFormat.A4;
         section.PageSetup.TopMargin = "20mm";
-        section.PageSetup.BottomMargin = "15mm";
+        section.PageSetup.BottomMargin = "20mm"; // Fusszeile und ihre Trennlinie brauchen rund 18 mm
         section.PageSetup.LeftMargin = "15mm";
         section.PageSetup.RightMargin = "15mm";
         section.PageSetup.SectionStart = BreakType.BreakNextPage;
@@ -3009,8 +3009,8 @@ public static class MigraDocReportComposer
 
         // Hochformat: Bildhöhe so gewählt, dass H2-Überschrift „HX (T-x)" bzw.
         // „Sommer"/„Winter"-Caption gemeinsam mit dem Diagramm auf einer
-        // A4-Portrait-Seite Platz finden (Druckfläche bei 20/15 mm Margins
-        // ≈ 262 mm; abzüglich H2 + Caption + Spacing bleiben ~200 mm).
+        // A4-Portrait-Seite Platz finden (Druckfläche bei 20/20 mm Rand
+        // ≈ 257 mm; abzüglich H2 + Caption + Spacing bleiben ~200 mm).
         var imageHeight = Unit.FromMillimeter(200);
         var imageMaxWidth = Unit.FromMillimeter(180);
 
