@@ -118,7 +118,6 @@ public class SequenzFelderImBeschriebTests
         yield return F("Befeuchter Hygiene-Spülzyklus", "Humidifier", s => s.HumidifierSeqHygieneEnabled = true);
         yield return F("Befeuchter Hygiene-Intervall", "Humidifier",
             s => { s.HumidifierSeqHygieneEnabled = true; s.HumidifierSeqHygieneIntervall = 12; });
-        yield return F("Befeuchter min. Aussentemperatur", "Humidifier", s => s.HumidifierSeqMinAussentemperatur = -5.5);
 
         // Sicherheit
         yield return F("Sicherheit Frostschutz", "Safety.Frost", s => s.SafetySeqFrostschutzEnabled = false);
@@ -171,8 +170,8 @@ public class SequenzFelderImBeschriebTests
             .Select(p => p.Name)
             .ToList();
 
-        Assert.Equal(49, eigenschaften.Count);
-        Assert.Equal(49, Felder().Count());
+        Assert.Equal(48, eigenschaften.Count);
+        Assert.Equal(48, Felder().Count());
     }
 
     // ── Texte nennen die eingegebenen Zahlen ─────────────────────────────────
@@ -382,6 +381,40 @@ public class SequenzFelderImBeschriebTests
         Assert.Equal(WrgPrioritaet.Parallel, seq.Prioritaet);
         Assert.True(seq.FeuchterueckgewinnungEnabled);
         Assert.Equal(17.5, seq.BypassUmschaltpunkt_C);
+    }
+
+    [Fact]
+    public void Wrg_Startwerte_FreigabeUndBypassPassenZusammen()
+    {
+        // Mit den Startwerten läuft die Wärmerückgewinnung bis zu der Aussentemperatur, bei der
+        // der Bypass öffnet. Dazwischen liegt kein Bereich, in dem sie gesperrt und der Bypass
+        // noch geschlossen wäre.
+        var start = new WrgSequenceDefinition();
+        Assert.True(start.BypassEnabled);
+        Assert.True(start.FreigabeNachAussentemperatur);
+        Assert.Equal(start.BypassUmschaltpunkt_C, start.FreigabeGrenzwert_C);
+
+        var schema = Anlage(wrg: true);
+        Assert.Equal(start.FreigabeGrenzwert_C, schema.WrgSeqFreigabeGrenzwert);
+        Assert.Equal(start.BypassUmschaltpunkt_C, schema.WrgSeqBypassUmschaltpunkt);
+
+        var text = Kapitel(schema, "HeatRecovery");
+        Assert.Contains($"solange die Aussentemperatur unter {18.0:F1} °C liegt", text);
+        Assert.Contains($"Über {18.0:F1} °C Aussentemperatur öffnet die Bypassklappe", text);
+    }
+
+    [Fact]
+    public void Befeuchter_WirdNichtNachAussentemperaturGesperrt()
+    {
+        // Befeuchtet wird gerade bei kalter, trockener Aussenluft. Eine Sperre unter einer
+        // Aussentemperatur widerspräche dem; das frühere Feld dazu ist entfallen.
+        var schema = Anlage(befeuchter: true);
+
+        var kapitel = Kapitel(schema, "Humidifier");
+
+        Assert.Contains("befeuchter", kapitel);
+        Assert.DoesNotContain("Aussentemperatur", kapitel);
+        Assert.DoesNotContain("gesperrt", kapitel);
     }
 
     // ── Eine Angabe, mehrere Eingabestellen ──────────────────────────────────

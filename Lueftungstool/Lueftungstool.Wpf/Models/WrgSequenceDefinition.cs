@@ -17,5 +17,8 @@ public class WrgSequenceDefinition
     public bool BypassEnabled { get; set; } = true;
     public double BypassUmschaltpunkt_C { get; set; } = 18.0;
     public bool FreigabeNachAussentemperatur { get; set; } = true;
-    public double FreigabeGrenzwert_C { get; set; } = 5.0;
+    // Startwert wie der Umschaltpunkt des Bypasses: Bis dorthin läuft die Wärmerückgewinnung,
+    // darüber öffnet der Bypass. Ein tieferer Wert sperrte sie in einem Bereich, in dem der
+    // Bypass noch geschlossen ist.
+    public double FreigabeGrenzwert_C { get; set; } = 18.0;
 }

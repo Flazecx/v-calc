@@ -460,7 +460,7 @@ public class OverrideSystemTests
         {
             SollZulufttemperaturHeizen  = 23.0,
             SollZulufttemperaturKuehlen = 16.0,
-            Drucksollwert               = 200.0,
+            RaumtemperaturKomfort       = 23.5,
         };
 
         var schemaDto = vm.ToSchemaDto();
@@ -475,7 +475,7 @@ public class OverrideSystemTests
         // After loading, DerivedControlConcept must have the persisted setpoints
         Assert.Equal(23.0,  vm.DerivedControlConcept.Setpoints.SollZulufttemperaturHeizen);
         Assert.Equal(16.0,  vm.DerivedControlConcept.Setpoints.SollZulufttemperaturKuehlen);
-        Assert.Equal(200.0, vm.DerivedControlConcept.Setpoints.Drucksollwert);
+        Assert.Equal(23.5, vm.DerivedControlConcept.Setpoints.RaumtemperaturKomfort);
     }
 
     [Fact]
@@ -492,7 +492,7 @@ public class OverrideSystemTests
         var defaults = new SetpointConfig();
         Assert.Equal(defaults.SollZulufttemperaturHeizen,  vm.DerivedControlConcept.Setpoints.SollZulufttemperaturHeizen);
         Assert.Equal(defaults.SollZulufttemperaturKuehlen, vm.DerivedControlConcept.Setpoints.SollZulufttemperaturKuehlen);
-        Assert.Equal(defaults.Drucksollwert,               vm.DerivedControlConcept.Setpoints.Drucksollwert);
+        Assert.Equal(defaults.RaumtemperaturKomfort,       vm.DerivedControlConcept.Setpoints.RaumtemperaturKomfort);
     }
 
     [Fact]
@@ -544,7 +544,7 @@ public class OverrideSystemTests
         // Simulate persisted user values being set by restoring a custom concept
         vm.RestoreControlConceptUserValues(new ControlConceptDefinition
         {
-            Setpoints     = new SetpointConfig { Drucksollwert = 250.0 },
+            Setpoints     = new SetpointConfig { RaumtemperaturKomfort = 23.5 },
             OperatingMode = new OperatingModeConfig { Startlogik = StartlogikTyp.Kombiniert },
             Safety        = new SafetyConfig { Froststrategie = FrostrategieTyp.Umluft },
         });
@@ -554,7 +554,7 @@ public class OverrideSystemTests
         var vm2 = new SchemaViewModel();
         vm2.ApplySchemaDto(dto);
 
-        Assert.Equal(250.0,                    vm2.DerivedControlConcept.Setpoints.Drucksollwert);
+        Assert.Equal(23.5,                     vm2.DerivedControlConcept.Setpoints.RaumtemperaturKomfort);
         Assert.Equal(StartlogikTyp.Kombiniert, vm2.DerivedControlConcept.OperatingMode.Startlogik);
         Assert.Equal(FrostrategieTyp.Umluft,   vm2.DerivedControlConcept.Safety.Froststrategie);
     }

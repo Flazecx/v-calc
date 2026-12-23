@@ -1156,7 +1156,6 @@
             "sollZulufttemperaturKuehlen": 18,
             "raumtemperaturKomfort": 22,
             "raumtemperaturReduziert": 18,
-            "drucksollwert": 100,
             "co2GrenzwertWarnung": 1000,
             "co2GrenzwertAlarm": 1500,
             "feuchteSollwertMin": 30,
@@ -1268,7 +1267,7 @@
             "bypassEnabled": true,
             "bypassUmschaltpunkt_C": 18,
             "freigabeNachAussentemperatur": true,
-            "freigabeGrenzwert_C": 5,
+            "freigabeGrenzwert_C": 18,
             "frostschutzIntegration": true,
             "minAussentemperaturFrost_C": -5
           },
@@ -1886,7 +1885,6 @@
             "sollZulufttemperaturKuehlen": 18,
             "raumtemperaturKomfort": 22,
             "raumtemperaturReduziert": 18,
-            "drucksollwert": 100,
             "co2GrenzwertWarnung": 1000,
             "co2GrenzwertAlarm": 1500,
             "feuchteSollwertMin": 30,
@@ -1903,7 +1901,7 @@
             "bypassEnabled": true,
             "bypassUmschaltpunkt_C": 18,
             "freigabeNachAussentemperatur": true,
-            "freigabeGrenzwert_C": 5,
+            "freigabeGrenzwert_C": 18,
             "frostschutzIntegration": true,
             "minAussentemperaturFrost_C": -5
           },

@@ -71,12 +71,13 @@ public static class ControlConceptToCommissioningSuggestions
 
         // ── Control-function measurements ─────────────────────────────────
 
+        // Ohne vorgegebenen Sollwert: Er hängt vom Ort des Fühlers ab und wird bei der
+        // Inbetriebnahme festgelegt und eingetragen.
         if (concept.Functions.DruckregelungEnabled)
             points.Add(Make(ref nr,
                 "Kanaldruck Sollwert",
                 "Drucksensor",
-                "Pa",
-                Fmt(concept.Setpoints.Drucksollwert, "F0")));
+                "Pa"));
 
         if (concept.Functions.Co2RegelungEnabled)
             points.Add(Make(ref nr,

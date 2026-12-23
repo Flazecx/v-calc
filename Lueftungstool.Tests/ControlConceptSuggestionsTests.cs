@@ -230,16 +230,18 @@ public class ControlConceptSuggestionsTests
     }
 
     [Fact]
-    public void CommissioningSuggestions_PressureControl_HasSollWert()
+    public void CommissioningSuggestions_PressureControl_LeavesTheSetpointToCommissioning()
     {
+        // Der Sollwert einer Druckregelung hängt vom Ort des Fühlers ab: Das Programm gibt
+        // keinen vor, der Messpunkt steht mit leerem Soll im Protokoll.
         var concept = new ControlConceptDefinition
         {
             Functions = new FunctionConfig { DruckregelungEnabled = true },
-            Setpoints = new SetpointConfig { Drucksollwert = 150.0 },
         };
         var result = ControlConceptToCommissioningSuggestions.SuggestMesspunkte(concept);
         var mp = Assert.Single(result, m => m.Bezeichnung == "Kanaldruck Sollwert");
-        Assert.Equal("150", mp.SollWert);
+        Assert.Equal("Pa", mp.Einheit);
+        Assert.Equal("", mp.SollWert);
     }
 
     [Fact]

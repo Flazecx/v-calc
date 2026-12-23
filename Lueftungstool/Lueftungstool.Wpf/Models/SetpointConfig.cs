@@ -20,10 +20,9 @@ public class SetpointConfig
     /// <summary>Room temperature setpoint for reduced mode [°C].</summary>
     public double RaumtemperaturReduziert { get; set; } = 18.0;
 
-    // ── Pressure setpoint [Pa] ──
-
-    /// <summary>Duct / room pressure setpoint [Pa].</summary>
-    public double Drucksollwert { get; set; } = 100.0;
+    // Einen Drucksollwert führt das Programm nicht: Der Sollwert einer Druckregelung hängt vom
+    // Ort des Fühlers ab und wird bei der Inbetriebnahme festgelegt. Ältere Projektdateien
+    // enthalten das Feld noch; es wird beim Laden übergangen.
 
     // ── CO₂ limits [ppm] ──
 

@@ -417,7 +417,6 @@ public class ControlConceptMigrationTests
         var defaults = new SetpointConfig();
         Assert.Equal(defaults.SollZulufttemperaturHeizen,  vm.DerivedControlConcept.Setpoints.SollZulufttemperaturHeizen);
         Assert.Equal(defaults.SollZulufttemperaturKuehlen, vm.DerivedControlConcept.Setpoints.SollZulufttemperaturKuehlen);
-        Assert.Equal(defaults.Drucksollwert,               vm.DerivedControlConcept.Setpoints.Drucksollwert);
     }
 
     // ── ProjectSerializer round-trips for override data ───────────────────────
@@ -601,7 +600,7 @@ public class ControlConceptMigrationTests
     {
         var concept = new ControlConceptDefinition
         {
-            Setpoints     = new SetpointConfig { Drucksollwert = 250.0, SollZulufttemperaturHeizen = 22.5 },
+            Setpoints     = new SetpointConfig { RaumtemperaturKomfort = 23.5, SollZulufttemperaturHeizen = 22.5 },
             OperatingMode = new OperatingModeConfig { Startlogik = StartlogikTyp.Kombiniert },
             Safety        = new SafetyConfig { Froststrategie = FrostrategieTyp.Vorheizregister },
         };
@@ -622,7 +621,7 @@ public class ControlConceptMigrationTests
             var loaded = ProjectSerializer.Load(tempFile);
 
             var loadedConcept = loaded.Anlagen[0].Schema!.ControlConcept!;
-            Assert.Equal(250.0,                             loadedConcept.Setpoints.Drucksollwert);
+            Assert.Equal(23.5,                              loadedConcept.Setpoints.RaumtemperaturKomfort);
             Assert.Equal(22.5,                              loadedConcept.Setpoints.SollZulufttemperaturHeizen);
             Assert.Equal(StartlogikTyp.Kombiniert,          loadedConcept.OperatingMode.Startlogik);
             Assert.Equal(FrostrategieTyp.Vorheizregister,   loadedConcept.Safety.Froststrategie);

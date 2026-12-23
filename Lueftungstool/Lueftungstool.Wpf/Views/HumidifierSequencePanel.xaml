@@ -43,8 +43,6 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="8"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="8"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="Medium"
@@ -78,15 +76,6 @@
                         <TextBox Text="{Binding HumidifierSeqMaxZuluftfeuchte, UpdateSourceTrigger=LostFocus}"
                                  Width="70" FontSize="12" Padding="6,4"/>
                         <TextBlock Text=" % r.F." FontSize="12" Foreground="{DynamicResource TextSecondary}"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Min. Aussentemperatur"
-                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal">
-                        <TextBox Text="{Binding HumidifierSeqMinAussentemperatur, UpdateSourceTrigger=LostFocus}"
-                                 Width="70" FontSize="12" Padding="6,4"/>
-                        <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
                 </Grid>

@@ -17,5 +17,4 @@ public class HumidifierSequenceDefinition
     public bool TaupunktueberwachungEnabled { get; set; } = true;
     public bool HygieneSpuelzyklusEnabled { get; set; }
     public int HygieneIntervall_h { get; set; } = 24;
-    public double MinAussentemperatur_C { get; set; } = 0.0;
 }

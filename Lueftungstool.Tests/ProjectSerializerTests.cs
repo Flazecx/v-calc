@@ -486,7 +486,6 @@ public class ProjectSerializerTests
             {
                 SollZulufttemperaturHeizen = 22.5,
                 SollZulufttemperaturKuehlen = 17.0,
-                Drucksollwert              = 150.0,
                 Co2GrenzwertWarnung        = 900.0,
                 Co2GrenzwertAlarm          = 1400.0,
                 FeuchteSollwertMin         = 35.0,
@@ -540,7 +539,6 @@ public class ProjectSerializerTests
             // Setpoints
             Assert.Equal(22.5, cc.Setpoints.SollZulufttemperaturHeizen);
             Assert.Equal(17.0, cc.Setpoints.SollZulufttemperaturKuehlen);
-            Assert.Equal(150.0, cc.Setpoints.Drucksollwert);
             Assert.Equal(900.0, cc.Setpoints.Co2GrenzwertWarnung);
             Assert.Equal(1400.0, cc.Setpoints.Co2GrenzwertAlarm);
             Assert.Equal(35.0, cc.Setpoints.FeuchteSollwertMin);
@@ -864,6 +862,47 @@ public class ProjectSerializerTests
     /// Verifies that <c>AnlagenStandort</c> has a single authoritative owner at
     /// <see cref="ProjectDto"/> level and round-trips correctly through save/load.
     /// </summary>
+    [Fact]
+    public void OlderFile_WithRemovedControlFields_StillOpens()
+    {
+        // Den Drucksollwert der Sollwerte und die «Min. Aussentemperatur» der Befeuchter-Sequenz
+        // gibt es nicht mehr. Dateien, die diese Felder enthalten, öffnen weiter; die übrigen
+        // Werte daneben bleiben erhalten.
+        var project = new ProjectDto
+        {
+            Anlagen = new List<AnlageDto>
+            {
+                new AnlageDto
+                {
+                    Name = "Alt",
+                    Schema = new SchemaDto
+                    {
+                        ControlConcept = new ControlConceptDefinition
+                        {
+                            Setpoints = new SetpointConfig { SollZulufttemperaturHeizen = 22.5 },
+                            HumidifierSequence = new HumidifierSequenceDefinition { SollwertMin_Percent = 35 },
+                        },
+                    },
+                },
+            },
+        };
+        var json = ProjectSerializer.ToJson(project);
+        json = InsertAfter(json, "\"setpoints\": {", "\"drucksollwert\": 250,");
+        json = InsertAfter(json, "\"humidifierSequence\": {", "\"minAussentemperatur_C\": -5.5,");
+
+        var concept = ProjectSerializer.FromJson(json).Anlagen[0].Schema!.ControlConcept!;
+
+        Assert.Equal(22.5, concept.Setpoints.SollZulufttemperaturHeizen);
+        Assert.Equal(35, concept.HumidifierSequence!.SollwertMin_Percent);
+    }
+
+    private static string InsertAfter(string json, string anchor, string addition)
+    {
+        var at = json.IndexOf(anchor, System.StringComparison.Ordinal);
+        Assert.True(at >= 0, $"«{anchor}» fehlt in der Projektdatei");
+        return json.Insert(at + anchor.Length, addition);
+    }
+
     [Fact]
     public void ProjectDto_AnlagenStandort_RoundTrips_AsProjectLevelField()
     {

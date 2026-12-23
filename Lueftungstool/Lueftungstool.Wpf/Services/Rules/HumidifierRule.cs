@@ -41,8 +41,6 @@ public sealed class HumidifierRule : IControlRule
             if (seq.FreigabeNachBetrieb)
                 text.Append(" Er ist nur bei laufendem Zuluftventilator freigegeben.");
 
-            text.Append($" Unter {seq.MinAussentemperatur_C:F1} °C Aussentemperatur ist er gesperrt.");
-
             if (seq.TaupunktueberwachungEnabled)
                 text.Append($" Eine überlagerte Maximalbegrenzung nimmt ihn zurück, sobald die Zuluftfeuchte " +
                             $"{seq.MaxZuluftfeuchte_Percent:F0} % r.F. erreicht (Schutz vor Kondensat im Kanal).");

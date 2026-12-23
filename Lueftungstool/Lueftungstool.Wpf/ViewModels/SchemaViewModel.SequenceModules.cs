@@ -38,7 +38,7 @@ public partial class SchemaViewModel
     [ObservableProperty] private bool wrgSeqBypassEnabled = true;
     [ObservableProperty] private double wrgSeqBypassUmschaltpunkt = 18.0;
     [ObservableProperty] private bool wrgSeqFreigabeNachAussen = true;
-    [ObservableProperty] private double wrgSeqFreigabeGrenzwert = 5.0;
+    [ObservableProperty] private double wrgSeqFreigabeGrenzwert = 18.0;
 
     partial void OnWrgSeqPrioritaetChanged(string value)
     {
@@ -373,7 +373,6 @@ public partial class SchemaViewModel
     [ObservableProperty] private bool humidifierSeqTaupunktueberwachung = true;
     [ObservableProperty] private bool humidifierSeqHygieneEnabled;
     [ObservableProperty] private int humidifierSeqHygieneIntervall = 24;
-    [ObservableProperty] private double humidifierSeqMinAussentemperatur = 0.0;
 
     partial void OnHumidifierSeqMediumChanged(string value) { if (!_syncingHumidifierFromModel) PersistHumidifierToModel(); }
     partial void OnHumidifierSeqSollwertMinChanged(double value) { if (!_syncingHumidifierFromModel) PersistHumidifierToModel(); }
@@ -383,7 +382,6 @@ public partial class SchemaViewModel
     partial void OnHumidifierSeqTaupunktueberwachungChanged(bool value) { if (!_syncingHumidifierFromModel) PersistHumidifierToModel(); }
     partial void OnHumidifierSeqHygieneEnabledChanged(bool value) { if (!_syncingHumidifierFromModel) PersistHumidifierToModel(); }
     partial void OnHumidifierSeqHygieneIntervallChanged(int value) { if (!_syncingHumidifierFromModel) PersistHumidifierToModel(); }
-    partial void OnHumidifierSeqMinAussentemperaturChanged(double value) { if (!_syncingHumidifierFromModel) PersistHumidifierToModel(); }
 
     private void SyncHumidifierEditorFromModel()
     {
@@ -401,7 +399,6 @@ public partial class SchemaViewModel
             HumidifierSeqTaupunktueberwachung = seq.TaupunktueberwachungEnabled;
             HumidifierSeqHygieneEnabled = seq.HygieneSpuelzyklusEnabled;
             HumidifierSeqHygieneIntervall = seq.HygieneIntervall_h;
-            HumidifierSeqMinAussentemperatur = seq.MinAussentemperatur_C;
         }
         finally { _syncingHumidifierFromModel = false; }
     }
@@ -419,7 +416,6 @@ public partial class SchemaViewModel
         seq.TaupunktueberwachungEnabled = HumidifierSeqTaupunktueberwachung;
         seq.HygieneSpuelzyklusEnabled = HumidifierSeqHygieneEnabled;
         seq.HygieneIntervall_h = HumidifierSeqHygieneIntervall;
-        seq.MinAussentemperatur_C = HumidifierSeqMinAussentemperatur;
 
         _controlConceptUserValues ??= new ControlConceptDefinition
         {
