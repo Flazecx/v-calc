@@ -35,6 +35,11 @@ public static class AnlageTemplateBuilder
         devices.Add(Spec(Medium.Aussenluft, ApparatTyp.Wetterschutzgitter));
         devices.Add(Spec(Medium.Aussenluft, ApparatTyp.Filter));
 
+        // Umluft: Die Umluftklappe sitzt direkt nach der Wärmerückgewinnung, vor den Registern –
+        // Erhitzer und Kühler behandeln die gemischte Luft.
+        if (options.Umluft)
+            devices.Add(Spec(Medium.Zuluft, ApparatTyp.Mischbox));
+
         if (options.Heizen)
             devices.Add(Spec(Medium.Zuluft, ApparatTyp.Lufterhitzer));
         if (options.Kuehlen)
@@ -46,16 +51,14 @@ public static class AnlageTemplateBuilder
         devices.Add(Spec(Medium.Zuluft, ApparatTyp.Ventilator));
 
         // ── Abluftpfad: Abluft → Fortluft ────────────────────────────────────
+        // Umluft: Der Abgriff belegt den ersten Platz der Abluftspur – denselben wie die
+        // Umluftklappe in der Zuluft. In Luftrichtung liegt er damit nach Filter und Ventilator.
+        if (options.Umluft)
+            devices.Add(Spec(Medium.Abluft, ApparatTyp.UmluftAbgriff));
+
         devices.Add(Spec(Medium.Abluft, ApparatTyp.Filter));
         devices.Add(Spec(Medium.Abluft, ApparatTyp.Ventilator));
         devices.Add(Spec(Medium.Fortluft, ApparatTyp.Wetterschutzgitter));
-
-        // ── Umluft (optional, minimal) ───────────────────────────────────────
-        if (options.Umluft)
-        {
-            devices.Add(Spec(Medium.Abluft, ApparatTyp.UmluftAbgriff));
-            devices.Add(Spec(Medium.Zuluft, ApparatTyp.Mischbox));
-        }
 
         var wrgEnabled = options.Wrg is not null;
 

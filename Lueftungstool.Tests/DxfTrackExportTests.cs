@@ -471,4 +471,81 @@ public class DxfTrackExportTests
         Assert.Contains(trackLines, l => l.Color24Bit == 0xEE0000); // ZUL rot
         Assert.Contains(trackLines, l => l.Color24Bit == 0x8B4513); // FOL braun
     }
+
+    private static readonly (Medium Medium, int Rgb, string Kuerzel)[] Luftarten =
+    {
+        (Medium.Aussenluft, 0x006400, "AUL"),
+        (Medium.Zuluft,     0xEE0000, "ZUL"),
+        (Medium.Abluft,     0xFFB90F, "ABL"),
+        (Medium.Fortluft,   0x8B4513, "FOL"),
+    };
+
+    /// <summary>
+    /// Die Farbe einer Linie gehört zur Luftart, deren Apparate darauf sitzen. Massgebend ist
+    /// die Lage der Apparate (<see cref="SchemaViewModel.GetLimit"/>): Bei Rotor und KVS liegt
+    /// die Abluft unten rechts und die Fortluft unten links.
+    /// </summary>
+    [Theory]
+    [InlineData(WrgTyp.Plattentauscher)]
+    [InlineData(WrgTyp.Rotationswaermetauscher)]
+    [InlineData(WrgTyp.KVS)]
+    public void Tracks_TragenDieFarbeDerLuftart_DieDortLiegt(WrgTyp typ)
+    {
+        var vm = new SchemaViewModel();
+        vm.SelectedWrgTyp = typ;
+        vm.WrgEnabled = true;
+
+        var trackLines = ExportTrackLines(vm);
+
+        foreach (var (medium, rgb, kuerzel) in Luftarten)
+        {
+            var lage = vm.GetLimit(medium);
+            var segmente = trackLines.Where(l => l.Color24Bit == rgb).ToList();
+            Assert.True(segmente.Count > 0, $"{typ}: keine Linie in der Farbe von {kuerzel}.");
+
+            foreach (var s in segmente)
+            {
+                // Höhe: DXF-Y = 200 − Schema-Y.
+                Assert.True(System.Math.Abs((200 - s.P1.Y) - lage.YLine) < 0.01,
+                    $"{typ}: Linie in der Farbe von {kuerzel} liegt auf Höhe {200 - s.P1.Y:0}, die Apparate auf {lage.YLine:0}.");
+
+                // Seite: links oder rechts vom Wärmetauscher, wie die Apparate.
+                double mitteSegment = (s.P1.X + s.P2.X) / 2.0;
+                double mitteLage = (lage.XMin + lage.XMax) / 2.0;
+                double mitteWrg = vm.WrgX + vm.WrgWidth / 2.0;
+                Assert.True((mitteSegment < mitteWrg) == (mitteLage < mitteWrg),
+                    $"{typ}: Linie in der Farbe von {kuerzel} liegt auf der falschen Seite des Wärmetauschers.");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(WrgTyp.Plattentauscher)]
+    [InlineData(WrgTyp.Rotationswaermetauscher)]
+    [InlineData(WrgTyp.KVS)]
+    public void SpurLabels_StehenBeiDerLuftart_DieDortLiegt(WrgTyp typ)
+    {
+        var vm = new SchemaViewModel();
+        vm.SelectedWrgTyp = typ;
+        vm.WrgEnabled = true;
+
+        var texte = ExportThenLoad(vm).Entities.OfType<DxfText>().Where(t => t.Layer == "LABELS").ToList();
+        double mitteWrg = vm.WrgX + vm.WrgWidth / 2.0;
+
+        foreach (var (medium, rgb, kuerzel) in Luftarten)
+        {
+            var lage = vm.GetLimit(medium);
+            var text = Assert.Single(texte, t => t.Value == kuerzel);
+
+            Assert.Equal(rgb, text.Color24Bit);
+
+            // Das Kürzel steht knapp über seiner Linie (Schema-Y wenige Einheiten kleiner).
+            double schemaY = 200 - text.Location.Y;
+            Assert.InRange(lage.YLine - schemaY, 0, 12);
+
+            double mitteLage = (lage.XMin + lage.XMax) / 2.0;
+            Assert.True((text.Location.X < mitteWrg) == (mitteLage < mitteWrg),
+                $"{typ}: Kürzel {kuerzel} steht auf der falschen Seite des Wärmetauschers.");
+        }
+    }
 }

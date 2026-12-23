@@ -59,7 +59,68 @@ public partial class MainViewModel : ObservableObject
     };
 
     [RelayCommand]
-    private void Exit() => Application.Current.Shutdown();
+    private void Exit()
+    {
+        if (!SchliessenErlaubt()) return;
+        Application.Current.Shutdown();
+    }
+
+    // ── Ungespeicherte Änderungen ──────────────────────────────
+    private readonly ProjektAenderungsWaechter _aenderungen = new();
+
+    // Die Rückfrage ist beantwortet und das Programm wird beendet: nicht ein zweites Mal fragen,
+    // wenn danach das Hauptfenster schliesst.
+    private bool _beendenBestaetigt;
+
+    /// <summary>
+    /// Vor dem Beenden und vor dem Schliessen des Hauptfensters: fragt nach, wenn das Projekt
+    /// ungespeicherte Änderungen enthält.
+    /// </summary>
+    /// <returns>False, wenn der Anwender beim Projekt bleiben will.</returns>
+    public bool SchliessenErlaubt()
+    {
+        if (_beendenBestaetigt) return true;
+        if (!UngespeicherteAenderungenKlaeren()) return false;
+        _beendenBestaetigt = true;
+        return true;
+    }
+
+    /// <summary>
+    /// Das Beenden kam nach beantworteter Rückfrage doch nicht zustande; beim nächsten Versuch
+    /// wird wieder gefragt.
+    /// </summary>
+    public void SchliessenWiderrufen() => _beendenBestaetigt = false;
+
+    private string AktuellesAbbild() => ProjectSerializer.Fingerabdruck(BuildProjectDto());
+
+    /// <summary>Der jetzige Projektstand gilt als gespeichert (nach Laden, neuem Projekt, Start).</summary>
+    private void MerkeGespeichertenStand()
+    {
+        try
+        {
+            _aenderungen.MerkeGespeichert(AktuellesAbbild());
+        }
+        catch (Exception ex)
+        {
+            // Ohne Vergleichsstand wird beim Schliessen gefragt – lieber einmal zu viel.
+            Log.Warning(ex, "Projektstand für den Änderungsvergleich konnte nicht bestimmt werden");
+            _aenderungen.MerkeUngespeichert();
+        }
+    }
+
+    /// <summary>
+    /// Bevor das Projekt ersetzt oder das Programm beendet wird: Bei ungespeicherten Änderungen
+    /// wählt der Anwender «Speichern», «Nicht speichern» oder «Abbrechen».
+    /// </summary>
+    /// <returns>True, wenn fortgefahren werden darf.</returns>
+    private bool UngespeicherteAenderungenKlaeren()
+        => _aenderungen.DarfFortfahren(
+            AktuellesAbbild,
+            () => _dialogService.ShowSaveChangesPrompt(
+                "Das Projekt enthält Änderungen, die noch nicht gespeichert sind.\n\n" +
+                "Sollen sie gespeichert werden? «Nicht speichern» verwirft die Änderungen.",
+                "Ungespeicherte Änderungen"),
+            SpeichereProjektSofort);
 
     // ── Hilfe ────────────────────────────────────────────────────────────────
     private const string HelpUrl = "https://v-calc.ch";
@@ -503,6 +564,7 @@ public partial class MainViewModel : ObservableObject
         });
 
         // Recovery prüfen
+        var sicherungUebernommen = false;
         if (_autosaveService.HasRecovery())
         {
             var result = _dialogService.ShowConfirmation(
@@ -510,6 +572,7 @@ public partial class MainViewModel : ObservableObject
                 "Autosave-Recovery");
             if (result)
             {
+                sicherungUebernommen = true;
                 var recoveryPath = _autosaveService.GetRecoveryPath();
                 if (recoveryPath != null)
                     LoadProjectFromPath(recoveryPath, wiederherstellung: true);
@@ -524,6 +587,14 @@ public partial class MainViewModel : ObservableObject
             }
         }
 
+        // Vorblätter: Die Sektion der ersten Anlage schon jetzt anlegen. Sie entstünde sonst erst
+        // beim ersten Besuch des Tabs, und das Projekt gälte danach ohne Eingabe als geändert.
+        ProjektTab.Vorblaetter.RebuildAnlagenSections();
+
+        // Ausgangsstand für die Rückfrage bei ungespeicherten Änderungen: Das leere Projekt des
+        // Programmstarts gilt als gespeichert, eine wiederhergestellte Sicherung nicht.
+        if (!sicherungUebernommen)
+            MerkeGespeichertenStand();
     }
     private void ReloadRecentProjects()
     {
@@ -849,19 +920,9 @@ public partial class MainViewModel : ObservableObject
         var baseName = $"{src.Name} (Kopie)";
         var name = MakeUniqueSetName(baseName);
 
-        var clone = new Persistence.NutzungsdatenSetDto
-        {
-            Name = name,
-            Rows = src.Rows.Select(r => new Persistence.NutzungsdatenRowDto
-            {
-                Nutzung = r.Nutzung ?? "",
-                VdotProPerson_m3h = r.VdotProPerson_m3h,
-                VdotProFlaeche_m3hm2 = r.VdotProFlaeche_m3hm2,
-                TSoll_C = r.TSoll_C,
-                RhSoll_pct = r.RhSoll_pct,
-                Bemerkung = r.Bemerkung
-            }).ToList()
-        };
+        // Vollständige Kopie: Der neue Satz wird sofort gewählt und gilt damit für die Räume.
+        // Fehlten Lasten, ΔT oder Schallanforderung, rechnete das Raumbuch stillschweigend ohne sie.
+        var clone = src.CloneAs(name);
 
         NutzungsdatenSets.Add(clone);
         SelectedNutzungsdatenSet = clone;
@@ -1128,8 +1189,14 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void NewProject()
+    private void NewProject() => NeuesProjektAnlegen();
+
+    /// <summary>Ersetzt das Projekt durch ein leeres – nach Rückfrage bei ungespeicherten Änderungen.</summary>
+    /// <returns>False, wenn der Anwender beim bisherigen Projekt bleiben will.</returns>
+    private bool NeuesProjektAnlegen()
     {
+        if (!UngespeicherteAenderungenKlaeren()) return false;
+
         Notifications.BeginSuppress();
         ChangeLogService.Instance.BeginSuppress();
         _suppressRecalc = true;
@@ -1201,6 +1268,10 @@ public partial class MainViewModel : ObservableObject
         // Navigate to Dashboard
         SelectedTopLevelTab = ProjektTab;
         ProjektTab.SelectedSubTab = NavigationIndex.Projekt_Dashboard;
+
+        // Das leere Projekt ist der neue Ausgangsstand.
+        MerkeGespeichertenStand();
+        return true;
     }
 
     [RelayCommand]
@@ -1209,31 +1280,65 @@ public partial class MainViewModel : ObservableObject
         await SaveProjectAsync();
     }
 
-    private async Task SaveProjectAsync()
+    /// <returns>True, wenn das Projekt gespeichert ist.</returns>
+    private async Task<bool> SaveProjectAsync()
     {
         if (string.IsNullOrWhiteSpace(_currentProjectPath))
-        {
-            await SaveProjectAsAsync();
-            return;
-        }
+            return await SaveProjectAsAsync();
 
         try
         {
             var dto = BuildProjectDto();
 
             await _projectService.SaveAsync(_currentProjectPath, dto);
-            ProjectRegistry.TouchSaved(_currentProjectPath!);
-            ReloadRecentProjects();
-            _autosaveService.ClearRecovery();
-            LastSavedText = $"Gespeichert: {DateTime.Now:HH:mm}";
-            Log.Information("Projekt gespeichert: {Path}", _currentProjectPath);
-
+            NachDemSpeichern(dto);
+            return true;
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Projekt speichern fehlgeschlagen: {Path}", _currentProjectPath);
             _dialogService.ShowError($"Speichern fehlgeschlagen:\n{ex.Message}", "Fehler");
+            return false;
         }
+    }
+
+    /// <summary>
+    /// Speichert und wartet auf das Ergebnis – für die Rückfrage vor «Neu», «Öffnen» und dem
+    /// Beenden: Erst wenn die Datei geschrieben ist, darf das Projekt ersetzt werden.
+    /// </summary>
+    /// <returns>True, wenn das Projekt gespeichert ist; false bei Abbruch oder Fehler.</returns>
+    private bool SpeichereProjektSofort()
+    {
+        if (string.IsNullOrWhiteSpace(_currentProjectPath) && !WaehleSpeicherort())
+            return false;
+
+        try
+        {
+            var dto = BuildProjectDto();
+
+            _projectService.Save(_currentProjectPath!, dto);
+            NachDemSpeichern(dto);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Projekt speichern fehlgeschlagen: {Path}", _currentProjectPath);
+            _dialogService.ShowError($"Speichern fehlgeschlagen:\n{ex.Message}", "Fehler");
+            return false;
+        }
+    }
+
+    private void NachDemSpeichern(ProjectDto gespeichert)
+    {
+        ProjectRegistry.TouchSaved(_currentProjectPath!);
+        ReloadRecentProjects();
+        _autosaveService.ClearRecovery();
+        LastSavedText = $"Gespeichert: {DateTime.Now:HH:mm}";
+
+        // Gespeichert ist, was in der Datei steht – Eingaben während des Schreibens zählen
+        // bereits als neue Änderung.
+        _aenderungen.MerkeGespeichert(ProjectSerializer.Fingerabdruck(gespeichert));
+        Log.Information("Projekt gespeichert: {Path}", _currentProjectPath);
     }
 
     [RelayCommand]
@@ -1242,7 +1347,15 @@ public partial class MainViewModel : ObservableObject
         await SaveProjectAsAsync();
     }
 
-    private async Task SaveProjectAsAsync()
+    private async Task<bool> SaveProjectAsAsync()
+    {
+        if (!WaehleSpeicherort()) return false;
+        return await SaveProjectAsync();
+    }
+
+    /// <summary>Fragt nach der Zieldatei und übernimmt sie als Projektpfad.</summary>
+    /// <returns>False, wenn der Anwender abbricht.</returns>
+    private bool WaehleSpeicherort()
     {
         var dlg = new SaveFileDialog
         {
@@ -1250,7 +1363,7 @@ public partial class MainViewModel : ObservableObject
             DefaultExt = ".vcalc"
         };
 
-        if (dlg.ShowDialog() != true) return;
+        if (dlg.ShowDialog() != true) return false;
 
         // Lock auf den neuen Pfad übernehmen (gibt den alten frei).
         if (!_projectLock.TryAcquire(dlg.FileName, out var holder))
@@ -1260,11 +1373,11 @@ public partial class MainViewModel : ObservableObject
                 "Die Zieldatei ist in einer anderen Instanz geöffnet." + von +
                 "\n\nTrotzdem speichern? Die andere Instanz kann die Änderungen überschreiben.",
                 "Projekt bereits geöffnet");
-            if (!trotzdem) return;
+            if (!trotzdem) return false;
         }
 
         _currentProjectPath = dlg.FileName;
-        await SaveProjectAsync();
+        return true;
     }
 
     [RelayCommand] 
@@ -1325,6 +1438,11 @@ public partial class MainViewModel : ObservableObject
                 _dialogService.ShowWarning("Diese Datei ist eine Nutzungsdaten-Datei und kein Projekt.\nVerwenden Sie den Nutzungsdaten-Dialog um Nutzungsdaten zu importieren.", "Fehler");
                 return;
             }
+
+            // Ungespeicherte Änderungen des bisherigen Projekts klären, bevor es ersetzt wird.
+            // Eine Sicherung wird nur beim Programmstart wiederhergestellt – über dem leeren Projekt.
+            if (!wiederherstellung && !UngespeicherteAenderungenKlaeren())
+                return;
 
             // Exklusiv-Lock: verhindert stillen Datenverlust, wenn das Projekt
             // bereits in einer anderen Instanz geöffnet ist (last-write-wins).
@@ -1627,6 +1745,14 @@ public partial class MainViewModel : ObservableObject
                 ReloadRecentProjects();
                 _autosaveService.ClearRecovery();
             }
+
+            // Ausgangsstand für die Rückfrage: Der geladene Stand gilt als gespeichert. Eine
+            // wiederhergestellte Sicherung liegt in keiner Datei des Anwenders.
+            if (wiederherstellung)
+                _aenderungen.MerkeUngespeichert();
+            else
+                MerkeGespeichertenStand();
+
             Log.Information("Projekt geladen: {Path}", fileName);
         }
         catch (Exception ex)
@@ -1768,7 +1894,12 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     private ProjectDto BuildProjectDto()
     {
-        var dto = Schema.ToProjectDto();
+        // Die Angaben der obersten Ebene (Stand vor der Anlagenliste, für ältere Dateien) stammen
+        // immer von der ersten Anlage, nicht von der gerade gewählten: Der Inhalt der Datei darf
+        // nicht davon abhängen, welcher Tab offen ist – sonst gälte das Projekt nach einem blossen
+        // Tab-Wechsel als geändert.
+        var ersteAnlage = TopLevelTabs.OfType<AnlageContentVm>().FirstOrDefault()?.Anlage.Schema ?? Schema;
+        var dto = ersteAnlage.ToProjectDto();
 
         dto.AnlagenHoehe_m_text = AnlagenInfo.AnlagenHoehe_m;
         dto.Volumenstrom_m3h_text = AnlagenInfo.Volumenstrom_m3h;
@@ -2006,8 +2137,8 @@ public partial class MainViewModel : ObservableObject
                 break;
 
             case Models.StartProjectAction.NewProject when win.Choice.NewProjectData is not null:
-                NewProject();
-                ApplyNewProjectData(win.Choice.NewProjectData);
+                if (NeuesProjektAnlegen())
+                    ApplyNewProjectData(win.Choice.NewProjectData);
                 break;
         }
 

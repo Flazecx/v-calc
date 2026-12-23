@@ -148,7 +148,7 @@ public class ManualMaterialEntryTests
             TemplateType = MaterialComponentTemplateType.FireDamper,
             TypeCode = "FK-300",
             DimensionText = "300×200 mm",
-            FireRating = "EI90",
+            FireRating = "90 min",
             ActuationType = "Thermisch",
             InstallationContext = "Wand",
             Quantity = 2
@@ -159,7 +159,7 @@ public class ManualMaterialEntryTests
 
         // Assert
         Assert.Equal("Brandschutzklappe", position.Category);
-        Assert.Contains("Feuerwiderstand: EI90", position.Remarks);
+        Assert.Contains("Feuerwiderstand: 90 min", position.Remarks);
         Assert.Contains("Antrieb: Thermisch", position.Remarks);
         Assert.Contains("Einbau: Wand", position.Remarks);
     }

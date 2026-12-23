@@ -67,8 +67,14 @@ public partial class SchemaViewModel
 
     /// <summary>
     /// Snapshot des aktuellen Schemas als Vorlage — bewusst ohne projektspezifische
-    /// Teile (Positionen, Ids, LinkIds, IoPoints, RoomLinks): Beim Anwenden entstehen
+    /// Teile (Positionen, Ids, IoPoints, RoomLinks): Beim Anwenden entstehen
     /// Position und Nummerierung neu über den normalen Add-Pfad.
+    /// <para>
+    /// Die Apparate stehen je Luftart in der gezeichneten Reihenfolge von links nach rechts –
+    /// in dieser Reihenfolge vergibt das Anwenden die Plätze, die Reihenfolge entlang der Luft
+    /// bleibt also auch nach dem Verschieben von Apparaten erhalten. Ein Umluft-Paar behält
+    /// seine Verbindung; beim Anwenden erhält es eine neue Kennung.
+    /// </para>
     /// </summary>
     public SchemaTemplateDto CaptureTemplate(string name) => new()
     {
@@ -80,7 +86,7 @@ public partial class SchemaViewModel
         WrgEpsX_text = WrgEpsX_text,
         FrostschutzEnabled = FrostschutzEnabled,
         FrostLimit_C_text = FrostLimit_C_text,
-        Devices = Devices.Select(d => new DeviceDto
+        Devices = DevicesInDrawnOrder().Select(d => new DeviceDto
         {
             Medium = d.Medium,
             Typ = d.Typ,
@@ -98,8 +104,33 @@ public partial class SchemaViewModel
             SoundMode = d.SoundMode,
             RegelTyp = string.IsNullOrEmpty(d.RegelTyp) ? null : d.RegelTyp,
             CustomSymbolId = d.CustomSymbolId,
+            LinkId = IsLinkedUmluft(d) ? d.LinkId : null,
         }).ToList(),
     };
+
+    /// <summary>Verbundener Teil eines Umluft-Paars (Umluftklappe oder Umluft-Abgriff).</summary>
+    private static bool IsLinkedUmluft(DeviceViewModel d)
+        => d.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff
+           && !string.IsNullOrWhiteSpace(d.LinkId);
+
+    /// <summary>
+    /// Apparate je Luftart in der gezeichneten Reihenfolge (von links nach rechts); die Luftarten
+    /// bleiben in der Folge, in der sie in der Apparateliste zuerst vorkommen.
+    /// </summary>
+    private List<DeviceViewModel> DevicesInDrawnOrder()
+    {
+        var rang = new Dictionary<Medium, int>();
+        foreach (var d in Devices)
+            rang.TryAdd(d.Medium, rang.Count);
+
+        return Devices
+            .Select((d, index) => (d, index))
+            .OrderBy(t => rang[t.d.Medium])
+            .ThenBy(t => t.d.X)
+            .ThenBy(t => t.index)
+            .Select(t => t.d)
+            .ToList();
+    }
 
     /// <summary>
     /// Wendet eine Vorlage an (Muster <see cref="ApplyAnlageTemplate"/>): Batch mit
@@ -128,11 +159,22 @@ public partial class SchemaViewModel
             FrostschutzEnabled = dto.FrostschutzEnabled;
             FrostLimit_C_text = dto.FrostLimit_C_text;
 
+            // Umluft-Paare der Vorlage: je Verbindung eine neue, im Schema freie Kennung.
+            var umluftKennungen = new Dictionary<string, string>();
+
             foreach (var dd in dto.Devices)
             {
                 AddDeviceInternal(dd.Medium, dd.Typ, dd.RegelTyp);
                 var dev = LastAddedDevice;
                 if (dev is null) continue;
+
+                if (!string.IsNullOrWhiteSpace(dd.LinkId)
+                    && dev.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff)
+                {
+                    if (!umluftKennungen.TryGetValue(dd.LinkId, out var kennung))
+                        umluftKennungen[dd.LinkId] = kennung = $"UML{NextUmlIndex()}";
+                    dev.LinkId = kennung;
+                }
 
                 if (dd.Params is { Count: > 0 })
                     foreach (var kv in dd.Params)
@@ -160,6 +202,12 @@ public partial class SchemaViewModel
                 dev.CustomSymbolId = dd.CustomSymbolId;
                 dev.NotifyParamsChanged();
             }
+
+            // Verbundene Paare ausrichten (Abgriff folgt der Umluftklappe); Vorlagen älterer
+            // Stände kennen die Verbindung nicht – dort die Paare in der Reihenfolge bilden.
+            foreach (var klappe in Devices.Where(d => d.Typ == ApparatTyp.Mischbox).ToList())
+                SyncUmluftFromMischbox(klappe);
+            PairUnlinkedUmluft();
         }
         finally
         {

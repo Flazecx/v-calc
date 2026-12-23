@@ -60,6 +60,59 @@ public class NutzungsdatenStoreTests
         Assert.Empty(result);
     }
 
+    /// <summary>
+    /// «Duplizieren» eines Satzes: Die Kopie trägt jedes Feld jeder Zeile. Der Test füllt alle
+    /// Felder über Reflexion, damit auch ein später ergänztes Feld geprüft ist.
+    /// </summary>
+    [Fact]
+    public void CloneAs_KopiertJedesFeldJederZeile()
+    {
+        var felder = typeof(NutzungsdatenRowDto).GetProperties()
+            .Where(p => p.CanRead && p.CanWrite && p.PropertyType == typeof(string))
+            .ToList();
+        Assert.True(felder.Count >= 12, "Die Zeile hat weniger Felder als erwartet.");
+
+        var zeile = new NutzungsdatenRowDto();
+        foreach (var f in felder)
+            f.SetValue(zeile, "Wert " + f.Name);
+
+        var quelle = new NutzungsdatenSetDto { Name = "Büro", Rows = { zeile, new() { Nutzung = "Lager" } } };
+
+        var kopie = quelle.CloneAs("Büro (Kopie)");
+
+        Assert.Equal("Büro (Kopie)", kopie.Name);
+        Assert.Equal(quelle.FileType, kopie.FileType);
+        Assert.Equal(2, kopie.Rows.Count);
+        foreach (var f in felder)
+            Assert.Equal("Wert " + f.Name, f.GetValue(kopie.Rows[0]));
+        Assert.Equal("Lager", kopie.Rows[1].Nutzung);
+
+        // Die Lasten sind dabei – an ihnen hängt die Luftmenge der Räume.
+        Assert.Equal("Wert PhiInt_Wm2", kopie.Rows[0].PhiInt_Wm2);
+        Assert.Equal("Wert PhiP_Wp", kopie.Rows[0].PhiP_Wp);
+        Assert.Equal("Wert DeltaT_SupIda_K", kopie.Rows[0].DeltaT_SupIda_K);
+    }
+
+    [Fact]
+    public void CloneAs_KopieIstUnabhaengigVonDerQuelle()
+    {
+        var quelle = new NutzungsdatenSetDto
+        {
+            Name = "Büro",
+            Rows = { new() { Nutzung = "Büro", PhiInt_Wm2 = "20" } }
+        };
+
+        var kopie = quelle.CloneAs("Büro (Kopie)");
+        kopie.Rows[0].PhiInt_Wm2 = "35";
+        kopie.Rows.Add(new() { Nutzung = "Neu" });
+
+        Assert.NotSame(quelle.Rows, kopie.Rows);
+        Assert.NotSame(quelle.Rows[0], kopie.Rows[0]);
+        Assert.Equal("20", quelle.Rows[0].PhiInt_Wm2);
+        Assert.Single(quelle.Rows);
+        Assert.Equal("Büro", quelle.Name);
+    }
+
     private static List<NutzungsdatenSetDto> LoadAllFromPath(string path)
     {
         try

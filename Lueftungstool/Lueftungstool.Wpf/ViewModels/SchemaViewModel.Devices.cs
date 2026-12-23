@@ -96,6 +96,9 @@ public partial class SchemaViewModel
 
             foreach (var spec in plan.Devices)
                 AddDeviceInternal(spec.Medium, spec.Typ, spec.RegelTyp);
+
+            // Umluft: Abgriff und Umluftklappe zum Paar verbinden – sonst wird nicht gemischt.
+            PairUnlinkedUmluft();
         }
         finally
         {

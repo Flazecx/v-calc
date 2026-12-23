@@ -69,6 +69,12 @@
                 <StackPanel x:Name="ButtonPanel"
                             Orientation="Horizontal"
                             HorizontalAlignment="Right">
+                    <!-- Dritter Weg («Abbrechen») für die Rückfrage bei ungespeicherten Änderungen -->
+                    <Button x:Name="TertiaryButton"
+                            Content="Abbrechen" MinWidth="90"
+                            Margin="0,0,8,0" Padding="14,8"
+                            Click="TertiaryButton_Click"
+                            Visibility="Collapsed"/>
                     <Button x:Name="SecondaryButton"
                             Content="Abbrechen" MinWidth="90"
                             Margin="0,0,8,0" Padding="14,8"

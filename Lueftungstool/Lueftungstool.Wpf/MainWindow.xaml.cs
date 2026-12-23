@@ -23,6 +23,18 @@ public partial class MainWindow : Window
         if (Height > work.Height) Height = work.Height;
         if (work.Width <= 1400 || work.Height <= 860)
             WindowState = WindowState.Maximized;
+
+        Closing += MainWindow_Closing;
+    }
+
+    /// <summary>
+    /// Schliessen des Hauptfensters: Bei ungespeicherten Änderungen wird nachgefragt; «Abbrechen»
+    /// lässt das Fenster offen.
+    /// </summary>
+    private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (Vm is { } vm && !vm.SchliessenErlaubt())
+            e.Cancel = true;
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;

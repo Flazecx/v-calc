@@ -242,6 +242,11 @@ public partial class SchemaViewModel
             var umlPct = Parse.PercentOrDefault(P(dev, "uml_pct"), 0.0);
             return $"MIX UML {umlPct:0.#}%\n{baseText}";
         }
+        else if (dev.Typ == ApparatTyp.Mischbox && string.IsNullOrWhiteSpace(dev.LinkId))
+        {
+            // Ohne Verbindung zu einem Abgriff strömt die Zuluft unverändert durch.
+            return $"KEINE UMLUFT (nicht verbunden)\n{baseText}";
+        }
         else if (dev.Typ == ApparatTyp.UmluftAbgriff)
         {
             return $"UML TAP ({dev.LinkId})\n{baseText}";
@@ -437,9 +442,7 @@ public partial class SchemaViewModel
             foreach (var d in Devices)
                 d.StatusText = "—";
 
-            UmluftIssuesText = umlIssues.Count == 0
-                ? ""
-                : "⚠ Umluft-Hinweise:\n- " + string.Join("\n- ", umlIssues);
+            UmluftIssuesText = FormatUmluftIssues(umlIssues);
 
             WrgTextBottom = "";
             WrgBilanzText = "";
@@ -562,6 +565,10 @@ public partial class SchemaViewModel
 
         UpdateHxOutputs(hxAul, hxAbl, hxZul, hxFol);
         RecalcOccupantOverlay();
+
+        // Umluft-Hinweise gehören auch zur gerechneten Anlage: Eine Umluftklappe ohne Verbindung
+        // mischt nicht, und das soll sichtbar sein (Schema und Prüfbericht lesen diesen Text).
+        UmluftIssuesText = FormatUmluftIssues(umlIssues);
 
         // 5) Properties setzen (für UI)
         SumLossAul_Pa = lossAul;
@@ -756,6 +763,12 @@ public partial class SchemaViewModel
 
     // --- Recalc helpers (Umluft / WRG / Leistungen) ---
 
+    /// <summary>Text der Umluft-Hinweise für Schema und Prüfbericht; leer ohne Hinweis.</summary>
+    private static string FormatUmluftIssues(IReadOnlyCollection<string> issues)
+        => issues.Count == 0
+            ? ""
+            : "⚠ Umluft-Hinweise:\n- " + string.Join("\n- ", issues);
+
     private List<string> ValidateUmluftLinks()
     {
         var issues = new List<string>();
@@ -764,18 +777,29 @@ public partial class SchemaViewModel
             .Where(d => d.Typ == ApparatTyp.UmluftAbgriff || d.Typ == ApparatTyp.Mischbox)
             .ToList();
 
-        var groups = uml.GroupBy(d => d.LinkId ?? "");
+        // Ohne Verbindung: Der Rechenkern mischt nur in einem verbundenen Paar. Das trifft
+        // Projekte, in denen Abgriff und Umluftklappe einzeln entstanden sind.
+        var ohneVerbindung = uml.Where(d => string.IsNullOrWhiteSpace(d.LinkId)).ToList();
+        if (ohneVerbindung.Count > 0)
+        {
+            var klappen = ohneVerbindung.Count(d => d.Typ == ApparatTyp.Mischbox);
+            var abgriffe = ohneVerbindung.Count - klappen;
+            var wer = klappen > 0 && abgriffe > 0
+                ? "Umluftklappe und Umluft-Abgriff sind nicht miteinander verbunden"
+                : klappen > 0
+                    ? "Die Umluftklappe ist mit keinem Umluft-Abgriff verbunden"
+                    : "Der Umluft-Abgriff ist mit keiner Umluftklappe verbunden";
+            issues.Add($"{wer} – es wird keine Umluft beigemischt. "
+                     + "Die Apparate löschen und das Paar mit «UML +» neu anlegen.");
+        }
+
+        var groups = uml
+            .Where(d => !string.IsNullOrWhiteSpace(d.LinkId))
+            .GroupBy(d => d.LinkId!);
 
         foreach (var g in groups)
         {
             var link = g.Key;
-
-            if (string.IsNullOrWhiteSpace(link))
-            {
-                foreach (var d in g)
-                    issues.Add($"UML: {d.RefKey} hat keine LinkId.");
-                continue;
-            }
 
             var src = g.Where(d => d.Typ == ApparatTyp.UmluftAbgriff).ToList();
             var dst = g.Where(d => d.Typ == ApparatTyp.Mischbox).ToList();

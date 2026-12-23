@@ -121,6 +121,43 @@ public partial class SchemaViewModel
     {
         AddUmluftPairInternal();
     }
+
+    /// <summary>
+    /// Verbindet Umluftklappen und Umluft-Abgriffe, die noch keine Verbindung tragen, in der
+    /// Reihenfolge der Apparateliste zu Paaren. Gemischt wird nur in einem verbundenen Paar.
+    /// <para>
+    /// Aufgerufen nach dem Aufbau einer Kette durch den Assistenten oder aus einer Vorlage:
+    /// Dort entstehen die beiden Apparate einzeln über den normalen Weg und kennen einander
+    /// nicht. Ein geöffnetes Projekt wird bewusst nicht nachträglich verbunden – das änderte
+    /// seine Ergebnisse stillschweigend. Dort meldet <see cref="ValidateUmluftLinks"/> die
+    /// fehlende Verbindung.
+    /// </para>
+    /// </summary>
+    /// <returns>Anzahl der neu verbundenen Paare.</returns>
+    internal int PairUnlinkedUmluft()
+    {
+        var abgriffe = Devices
+            .Where(d => d.Typ == ApparatTyp.UmluftAbgriff && d.Medium == Medium.Abluft
+                        && string.IsNullOrWhiteSpace(d.LinkId))
+            .ToList();
+        var klappen = Devices
+            .Where(d => d.Typ == ApparatTyp.Mischbox && d.Medium == Medium.Zuluft
+                        && string.IsNullOrWhiteSpace(d.LinkId))
+            .ToList();
+
+        var paare = Math.Min(abgriffe.Count, klappen.Count);
+        for (var i = 0; i < paare; i++)
+        {
+            var linkId = $"UML{NextUmlIndex()}";
+            abgriffe[i].LinkId = linkId;
+            klappen[i].LinkId = linkId;
+
+            // Die Umluftklappe führt: Der Abgriff übernimmt ihren Platz und ihre Saison-Häkchen.
+            SyncUmluftFromMischbox(klappen[i]);
+        }
+
+        return paare;
+    }
     private int NextUmlIndex()
     {
         var max = Devices

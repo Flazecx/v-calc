@@ -134,4 +134,39 @@ public class AnlageTemplateBuilderTests
         Assert.Contains(plan.Devices, d => d.Typ == ApparatTyp.UmluftAbgriff && d.Medium == Medium.Abluft);
         Assert.Contains(plan.Devices, d => d.Typ == ApparatTyp.Mischbox && d.Medium == Medium.Zuluft);
     }
+
+    /// <summary>
+    /// Die Reihenfolge je Luftart bestimmt den Platz im Schema: Die Umluftklappe steht vor den
+    /// Registern, der Abgriff belegt denselben ersten Platz in der Abluft.
+    /// </summary>
+    [Fact]
+    public void Umluft_KlappeVorDenRegistern_AbgriffAmSelbenPlatz()
+    {
+        var plan = AnlageTemplateBuilder.Build(new AnlageTemplateOptions
+        {
+            Heizen = true,
+            Kuehlen = true,
+            Befeuchten = true,
+            Umluft = true,
+        });
+
+        Assert.Equal(
+            new[]
+            {
+                ApparatTyp.Mischbox,
+                ApparatTyp.Lufterhitzer,
+                ApparatTyp.Luftkuehler,
+                ApparatTyp.Befeuchter,
+                ApparatTyp.Schalldaempfer,
+                ApparatTyp.Ventilator,
+            },
+            plan.Devices.Where(d => d.Medium == Medium.Zuluft).Select(d => d.Typ).ToArray());
+
+        Assert.Equal(
+            new[] { ApparatTyp.UmluftAbgriff, ApparatTyp.Filter, ApparatTyp.Ventilator },
+            plan.Devices.Where(d => d.Medium == Medium.Abluft).Select(d => d.Typ).ToArray());
+
+        Assert.Single(plan.Devices, d => d.Typ == ApparatTyp.Mischbox);
+        Assert.Single(plan.Devices, d => d.Typ == ApparatTyp.UmluftAbgriff);
+    }
 }

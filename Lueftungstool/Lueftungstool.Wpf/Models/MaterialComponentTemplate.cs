@@ -55,7 +55,7 @@ public sealed record MaterialComponentTemplate
 
     /// <summary>
     /// Indicates whether this template should show fire rating fields.
-    /// Examples: EI30, EI60, EI90.
+    /// Free text, no preset values.
     /// </summary>
     public bool HasFireRatingField { get; init; }
 

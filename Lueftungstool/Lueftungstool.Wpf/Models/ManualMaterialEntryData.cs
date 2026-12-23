@@ -52,7 +52,7 @@ public sealed class ManualMaterialEntryData
     /// <summary>Sound level or attenuation in dB(A).</summary>
     public double? SoundLevel { get; set; }
 
-    /// <summary>Fire rating (e.g., "EI30", "EI60", "EI90").</summary>
+    /// <summary>Fire rating as free text from the project documents (e.g., "90 min").</summary>
     public string? FireRating { get; set; }
 
     /// <summary>Actuation type (e.g., "Elektrisch", "Pneumatisch", "Federrücklauf").</summary>

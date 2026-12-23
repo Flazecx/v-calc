@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using Lueftungstool.Wpf.Services;
 
 namespace Lueftungstool.Wpf.Dialogs;
 
@@ -15,6 +16,9 @@ public enum StyledMessageType
 public partial class StyledMessageDialog : Window
 {
     public bool Result { get; private set; }
+
+    // Schliessen ohne Wahl (Esc, Alt+F4) heisst: beim Projekt bleiben.
+    private UngespeichertEntscheid _entscheid = UngespeichertEntscheid.Abbrechen;
 
     private StyledMessageDialog()
     {
@@ -35,6 +39,21 @@ public partial class StyledMessageDialog : Window
         var dlg = Create(message, title, StyledMessageType.Question, true, owner);
         dlg.ShowDialog();
         return dlg.Result;
+    }
+
+    /// <summary>
+    /// Rückfrage bei ungespeicherten Änderungen mit drei Wegen: «Speichern», «Nicht speichern»,
+    /// «Abbrechen». Wird der Dialog ohne Wahl geschlossen, gilt «Abbrechen».
+    /// </summary>
+    public static UngespeichertEntscheid ShowSaveChanges(string message, string title, Window? owner = null)
+    {
+        var dlg = Create(message, title, StyledMessageType.Question, true, owner);
+        dlg.PrimaryButton.Content = "Speichern";
+        dlg.SecondaryButton.Content = "Nicht speichern";
+        dlg.TertiaryButton.Visibility = Visibility.Visible;
+        dlg.TertiaryButton.IsCancel = true;
+        dlg.ShowDialog();
+        return dlg._entscheid;
     }
 
     private static void Show(string message, string title, StyledMessageType type, bool showCancel, Window? owner)
@@ -107,12 +126,20 @@ public partial class StyledMessageDialog : Window
     private void PrimaryButton_Click(object sender, RoutedEventArgs e)
     {
         Result = true;
+        _entscheid = UngespeichertEntscheid.Speichern;
         Close();
     }
 
     private void SecondaryButton_Click(object sender, RoutedEventArgs e)
     {
         Result = false;
+        _entscheid = UngespeichertEntscheid.Verwerfen;
+        Close();
+    }
+
+    private void TertiaryButton_Click(object sender, RoutedEventArgs e)
+    {
+        _entscheid = UngespeichertEntscheid.Abbrechen;
         Close();
     }
 

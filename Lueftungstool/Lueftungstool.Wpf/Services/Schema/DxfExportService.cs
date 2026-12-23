@@ -144,10 +144,10 @@ public sealed class DxfExportService
             AddTrackLineWithGaps(file, 15, wrgX, 50, RgbAul, ColorGreen, vm);
             // Oben rechts: Platte→ABL, Rotor/KVS→ZUL
             AddTrackLineWithGaps(file, wrgXR, 1275, 50, platte ? RgbAbl : RgbZul, platte ? ColorYellow : ColorRed, vm);
-            // Unten links: Platte→FOL, Rotor/KVS→ABL
-            AddTrackLineWithGaps(file, 15, wrgX, 150, platte ? RgbFol : RgbAbl, platte ? (byte)30 : ColorYellow, vm);
-            // Unten rechts: Platte→ZUL, Rotor/KVS→FOL
-            AddTrackLineWithGaps(file, wrgXR, 1275, 150, platte ? RgbZul : RgbFol, platte ? ColorRed : (byte)30, vm);
+            // Unten links: immer FOL (braun)
+            AddTrackLineWithGaps(file, 15, wrgX, 150, RgbFol, (byte)30, vm);
+            // Unten rechts: Platte→ZUL, Rotor/KVS→ABL
+            AddTrackLineWithGaps(file, wrgXR, 1275, 150, platte ? RgbZul : RgbAbl, platte ? ColorRed : ColorYellow, vm);
         }
         else
         {
@@ -778,8 +778,8 @@ public sealed class DxfExportService
         // (Kürzel, x, wpfY(über der Linie), rgb, aci)
         AddColoredText(file, leftX, 45, h, "AUL", LayerLabels, RgbAul, ColorGreen);
         AddColoredText(file, rightX, 45, h, platte ? "ABL" : "ZUL", LayerLabels, platte ? RgbAbl : RgbZul, platte ? ColorYellow : ColorRed);
-        AddColoredText(file, leftX, 145, h, platte ? "FOL" : "ABL", LayerLabels, platte ? RgbFol : RgbAbl, platte ? (byte)30 : ColorYellow);
-        AddColoredText(file, rightX, 145, h, platte ? "ZUL" : "FOL", LayerLabels, platte ? RgbZul : RgbFol, platte ? ColorRed : (byte)30);
+        AddColoredText(file, leftX, 145, h, "FOL", LayerLabels, RgbFol, (byte)30);
+        AddColoredText(file, rightX, 145, h, platte ? "ZUL" : "ABL", LayerLabels, platte ? RgbZul : RgbAbl, platte ? ColorRed : ColorYellow);
     }
 
     private static void ExportMedienLegende(DxfFile file)

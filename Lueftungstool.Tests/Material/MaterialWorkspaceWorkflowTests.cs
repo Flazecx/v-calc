@@ -449,7 +449,7 @@ public class MaterialWorkspaceWorkflowTests
         worksheet.Cell(4, 2).Value = 2;
         worksheet.Cell(4, 3).Value = "Stk.";
         worksheet.Cell(4, 4).Value = "Ø 250 mm";
-        worksheet.Cell(4, 5).Value = "EI90";
+        worksheet.Cell(4, 5).Value = "90 min";
         worksheet.Cell(4, 6).Value = "Hersteller A";
 
         // Data rows - Silencer

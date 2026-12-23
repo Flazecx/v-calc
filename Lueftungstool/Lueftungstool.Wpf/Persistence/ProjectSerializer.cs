@@ -40,6 +40,27 @@ public static class ProjectSerializer
         return JsonSerializer.Serialize(dto, Options);
     }
 
+    /// <summary>
+    /// Kennzeichen des Projektinhalts: gleich, solange der Inhalt gleich ist. Der Zeitpunkt des
+    /// Speicherns zählt nicht zum Inhalt. Dient dem Vergleich «seit dem Speichern geändert?».
+    /// </summary>
+    public static string Fingerabdruck(ProjectDto dto)
+    {
+        var gespeichertUm = dto.SavedUtc;
+        dto.SavedUtc = default;
+        dto.Version = ProjectMigrationRunner.CurrentVersion;
+        try
+        {
+            var json = JsonSerializer.Serialize(dto, Options);
+            return Convert.ToHexString(
+                System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(json)));
+        }
+        finally
+        {
+            dto.SavedUtc = gespeichertUm;
+        }
+    }
+
     /// <summary>Liest einen Projektstand aus Text im Format der Projektdatei.</summary>
     public static ProjectDto FromJson(string json) => Deserialize(json);
 

@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Diagnostics;
 using Lueftungstool.Wpf.Services;
+using Lueftungstool.Wpf.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 
 namespace Lueftungstool.Wpf.Dialogs;
@@ -35,6 +37,12 @@ public partial class UpdateAvailableDialog : DialogBase
             return;
         }
 
+        // Die Installation beendet das Programm. Ungespeicherte Änderungen vorher klären –
+        // danach wird ohne weitere Rückfrage beendet.
+        var hauptfenster = App.Services.GetService<MainViewModel>();
+        if (hauptfenster != null && !hauptfenster.SchliessenErlaubt())
+            return;
+
         DownloadButton.IsEnabled = false;
         ProgressPanel.Visibility = Visibility.Visible;
         try
@@ -60,6 +68,8 @@ public partial class UpdateAvailableDialog : DialogBase
         catch (Exception ex)
         {
             Log.Error(ex, "Update-Download fehlgeschlagen");
+            // Das Programm läuft weiter: beim nächsten Schliessen wieder nachfragen.
+            hauptfenster?.SchliessenWiderrufen();
             ProgressPanel.Visibility = Visibility.Collapsed;
             DownloadButton.IsEnabled = true;
             MessageBox.Show(

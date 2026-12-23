@@ -247,15 +247,10 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Feuerwiderstand:" Style="{StaticResource FieldLabelStyle}"/>
-                    <ComboBox Grid.Column="1"
-                              Text="{Binding EntryData.FireRating, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="True"
-                              Padding="6,4">
-                        <ComboBoxItem Content="EI30"/>
-                        <ComboBoxItem Content="EI60"/>
-                        <ComboBoxItem Content="EI90"/>
-                        <ComboBoxItem Content="EI120"/>
-                    </ComboBox>
+                    <!-- Freies Feld ohne Vorgaben: Die Anforderung kommt aus den Unterlagen des Projekts. -->
+                    <TextBox Grid.Column="1"
+                             Text="{Binding EntryData.FireRating, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource FieldTextBoxStyle}"/>
                 </Grid>
 
                 <!-- Actuation Type Field -->

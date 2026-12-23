@@ -298,8 +298,8 @@ Hinweise:
 
 | Menü | Eintrag | Kürzel | Wirkung |
 |---|---|---|---|
-| Datei | «Neu» | Ctrl+N | Setzt v-calc sofort auf ein leeres Projekt zurück: ein Raum «Raum 1», eine Anlage «Anlage 1». Es folgt weder ein Dialog noch eine Rückfrage. |
-| Datei | «Öffnen…» | Ctrl+O | Öffnet eine Projektdatei. |
+| Datei | «Neu» | Ctrl+N | Setzt v-calc auf ein leeres Projekt zurück: ein Raum «Raum 1», eine Anlage «Anlage 1». Bei ungespeicherten Änderungen fragt v-calc vorher nach. |
+| Datei | «Öffnen…» | Ctrl+O | Öffnet eine Projektdatei. Bei ungespeicherten Änderungen fragt v-calc vorher nach. |
 | Datei | «Speichern» | Ctrl+S | Speichert in die geöffnete Datei. Hat das Projekt noch keine Datei, fragt v-calc nach Ort und Namen. |
 | Datei | «Speichern unter…» | Ctrl+Shift+S | Speichert unter neuem Namen. Danach arbeitet v-calc mit der neuen Datei. |
 | Datei | «Projekte…» | – | Öffnet das Fenster «Projekt wechseln» mit den zuletzt verwendeten Projekten. |
@@ -307,7 +307,7 @@ Hinweise:
 | Datei | «Excel exportieren…» | Ctrl+E | Exportiert das Raumbuch als Excel- oder CSV-Datei und öffnet sie. |
 | Datei | «Materialauszug exportieren…» | Ctrl+Shift+M | Exportiert den Materialauszug als Excel- oder CSV-Datei und öffnet sie: aus einer Anlage heraus diese Anlage, aus dem Reiter «Projekt» alle Anlagen. |
 | Datei | «Einstellungen» | Ctrl+, | Öffnet die Einstellungen. |
-| Datei | «Beenden» | – | Beendet v-calc ohne Rückfrage. |
+| Datei | «Beenden» | – | Beendet v-calc. Bei ungespeicherten Änderungen fragt v-calc vorher nach. |
 | Bearbeiten | «Rückgängig», «Wiederholen» | Ctrl+Z, Ctrl+Y | In dieser Version nicht belegt (siehe Änderungsprotokoll, Hinweise). |
 | Bearbeiten | «Löschen» | – | Entfernt den im Schema gewählten Apparat samt seinen Datenpunkten, ohne Rückfrage. |
 | Bearbeiten | «Umbenennen…» | – | Öffnet den Dialog «Umbenennen» für den im Schema gewählten Apparat. |
@@ -463,8 +463,13 @@ lässt sich kopieren, weitergeben und sichern wie jede andere Datei.
    Explorer öffnen ein Projekt. Danach rechnet v-calc alle Anlagen und zeigt das Dashboard.
 
 Hinweise:
-- **Vor «Neu», «Öffnen…», «Projekte…» und «Beenden» speichern.** v-calc fragt nicht nach, ob
-  ungespeicherte Änderungen verloren gehen dürfen – auch nicht beim Schliessen des Fensters.
+- Enthält das Projekt ungespeicherte Änderungen, fragt v-calc nach: vor «Neu», vor dem Öffnen
+  eines anderen Projekts, vor «Beenden» und beim Schliessen des Fensters. «Speichern» sichert das
+  Projekt und fährt dann fort, «Nicht speichern» verwirft die Änderungen, «Abbrechen» bleibt beim
+  Projekt. Wird das Speichern abgebrochen oder misslingt es, bleibt das Projekt ebenfalls offen.
+- Als Änderung zählt alles, was in der Projektdatei steht, auch ein neuer Eintrag im
+  Änderungsprotokoll. Wer einen Wert ändert und wieder zurückstellt, kann deshalb trotzdem
+  gefragt werden.
 - Beim Überschreiben bleibt der vorherige Stand als `Projektname.vcalc.bak` neben der Datei liegen.
   Ältere Projekte mit der Endung `.json` lassen sich weiterhin öffnen.
 - Solange ein Projekt geöffnet ist, liegt neben der Datei eine Sperrdatei `Projektname.vcalc.lock`.
@@ -495,7 +500,8 @@ Die automatische Sicherung hilft nach einem Absturz. Sie ersetzt das Speichern n
 - Findet v-calc beim Start eine Sicherung, fragt es, ob die nicht gespeicherte Sitzung
   wiederhergestellt werden soll. «Ja» lädt den gesicherten Stand, «Nein» löscht die Sicherung.
 - Ein wiederhergestelltes Projekt hat keine Datei mehr. Sofort mit «Datei → Speichern» sichern und
-  dabei die ursprüngliche Datei wählen oder einen neuen Namen vergeben.
+  dabei die ursprüngliche Datei wählen oder einen neuen Namen vergeben. Solange das nicht
+  geschehen ist, gilt es als ungespeichert, und v-calc fragt beim Schliessen nach.
 - Es gibt nur eine Sicherungsdatei. Sie enthält den Stand des zuletzt bearbeiteten Projekts.
 
 ### Ablageorte
@@ -524,7 +530,7 @@ dieses Handbuch schreibt durchgehend Ctrl.
 
 | Kürzel | Wirkung |
 |---|---|
-| Ctrl+N | Leeres Projekt beginnen (ohne Rückfrage) |
+| Ctrl+N | Leeres Projekt beginnen |
 | Ctrl+O | Projekt öffnen |
 | Ctrl+S, Ctrl+Shift+S | Speichern, Speichern unter |
 | Ctrl+P | Ausgabe / Report |
@@ -622,7 +628,7 @@ Die Zahlen dürfen nicht negativ sein. Eine Zeile ohne «Nutzung» wird nicht ge
 | «Satz +» | legt den Satz «Neuer Satz» mit einer leeren Zeile an |
 | «Satz -» | löscht den gewählten Satz nach Rückfrage; der letzte Satz lässt sich nicht löschen |
 | «Umbenennen» | gibt dem Satz einen neuen Namen |
-| «Duplizieren» | legt eine Kopie mit dem Zusatz «(Kopie)» an und wählt sie. Die Kopie enthält Nutzung, die beiden Luftmengen und die Bemerkung; die übrigen Spalten sind leer |
+| «Duplizieren» | legt eine Kopie mit dem Zusatz «(Kopie)» an und wählt sie. Die Kopie enthält alle Zeilen mit allen Spalten |
 | «Export…» | schreibt den gewählten Satz in eine Datei mit der Endung `.nutz.json` |
 | «Import…» | liest eine solche Datei (ein Satz oder mehrere) und fügt sie als weitere Sätze an; Projektdateien werden abgewiesen |
 
@@ -715,9 +721,8 @@ die Datei `vorgaben.json` mit.
 
 - Eine Änderung an den Nutzungsdaten wirkt sofort auf das geöffnete Projekt: Räume mit dieser
   Nutzung erhalten die neuen Werte. Davon ausgenommen sind Werte, die am Raum von Hand geändert
-  wurden. Dasselbe geschieht beim Wechsel des Satzes und beim «Duplizieren», weil die Kopie
-  sofort gewählt ist: Für die Räume gelten dann die leeren Spalten der Kopie, also keine Lasten.
-  Nach dem Duplizieren deshalb zuerst wieder den bisherigen Satz wählen oder die Kopie ausfüllen.
+  wurden. Dasselbe geschieht beim Wechsel des Satzes. «Duplizieren» wählt zwar die Kopie; sie
+  enthält aber dieselben Werte, an den Räumen ändert sich dadurch nichts.
 - Nach dem Programmstart ist immer der erste Satz der Liste gewählt.
 - Der Raum findet seine Nutzung über den Namen. Wer eine Nutzung in der Liste umbenennt, wählt sie
   in den betroffenen Räumen neu.
@@ -1301,9 +1306,12 @@ Zu einer ersten Apparatekette führen drei Wege. **Mit dem Assistenten:**
 
 Der Assistent legt immer an: in der Aussenluft Wetterschutzgitter und Filter, in der Zuluft
 Schalldämpfer und Ventilator, in der Abluft Filter und Ventilator, in der Fortluft ein
-Wetterschutzgitter. Die gewählten Register und der Befeuchter kommen in die Zuluft. Sind schon
-Apparate vorhanden, fragt v-calc: «Ja» ersetzt die bestehende Kette, «Nein» hängt die neuen
-Apparate an, «Abbrechen» lässt alles, wie es ist.
+Wetterschutzgitter. Die gewählten Register und der Befeuchter kommen in die Zuluft. Mit «Umluft
+(Abgriff + Mischbox)» setzt der Assistent ein verbundenes Paar: die Umluftklappe in der Zuluft vor
+die Register, den Umluft-Abgriff in der Abluft an dieselbe Stelle.
+
+Sind schon Apparate vorhanden, fragt v-calc: «Ja» ersetzt die bestehende Kette, «Nein» hängt die
+neuen Apparate an, «Abbrechen» lässt alles, wie es ist.
 
 **Mit einer Vorlage:** In der Gruppe «Vorlagen» eine Vorlage anklicken. «Basic» ist fest
 eingebaut; eigene Vorlagen kommen dazu (siehe weiter unten).
@@ -1347,8 +1355,8 @@ Zeichenfläche. Die Pfeile ▲ und ▼ in der «Apparate-Liste» ändern nur die
 | «Befeuchter» | Dampfbefeuchtung oder adiabate Befeuchtung, je nach «Bauart». |
 | «Filter», «Schalldämpfer», «Tropfenabscheider», «Leerteil», «Gerät» | Keine Zustandsänderung. Der Apparat bringt seinen Druckverlust ein. |
 | «Wetterschutzgitter» | Keine Zustandsänderung. Im Dialog wird die Gitterfläche ausgelegt. |
-| «Umluftklappe» | Mischt der Zuluft Umluft bei. Wird als Paar über «UML +» angelegt. |
-| «Umluft-Abgriff» | Entnahmestelle der Umluft in der Abluft. Wird als Paar über «UML +» angelegt. |
+| «Umluftklappe» | Mischt der Zuluft Umluft bei. Wird als Paar angelegt: über «UML +» oder im Assistenten. |
+| «Umluft-Abgriff» | Entnahmestelle der Umluft in der Abluft. Wird als Paar angelegt: über «UML +» oder im Assistenten. |
 
 ### Apparate-Dialog
 
@@ -1444,17 +1452,24 @@ orange, wenn die Rückwärmzahl fehlt oder mit den Luftmengen nicht erreichbar i
 Die Umluftklappe führt das Paar: Wer sie verschiebt, verschiebt den Abgriff mit, und ihre
 Saison-Häkchen gelten für beide. Wer einen der beiden Apparate löscht, löscht den anderen mit.
 
-Gemischt wird nur in einem Paar, das mit «UML +» angelegt ist. Umluftklappe und Umluft-Abgriff
-aus dem Assistenten («Umluft (Abgriff + Mischbox)») oder aus einer Vorlage sind in dieser Version
-nicht miteinander verbunden: Die Zuluft bleibt dann ohne Umluft, und v-calc weist nicht darauf
-hin. Ob gemischt wird, zeigt die Umluftklappe selbst: Ihre Anzeige beginnt dann mit «MIX UML» und
-dem Anteil. Fehlt das, die beiden Apparate löschen und das Paar mit «UML +» neu anlegen.
+Gemischt wird nur in einem verbundenen Paar. «UML +», der Assistent («Umluft (Abgriff +
+Mischbox)») und die Vorlagen legen das Paar verbunden an. Ob gemischt wird, zeigt die
+Umluftklappe selbst: Ihre Anzeige beginnt dann mit «MIX UML» und dem Anteil.
+
+In Projekten aus älteren Versionen kann ein Paar aus dem Assistenten oder aus einer Vorlage
+unverbunden sein. v-calc verbindet es beim Öffnen nicht von selbst, weil sich sonst die
+Ergebnisse ohne Zutun änderten, weist aber darauf hin: An der Umluftklappe steht «KEINE UMLUFT
+(nicht verbunden)», im Schema erscheint ein oranger Hinweis, und der Prüfbericht meldet
+«Umluft-Verdrahtung prüfen». Dann die beiden Apparate löschen und das Paar mit «UML +» neu
+anlegen.
 
 ### Vorlagen und eigene Symbole
 
 Eine Vorlage hält eine ganze Gerätereihe fest: Anlagenart, die Einstellungen der Gruppe «WRG»
-und alle Apparate mit Typ, Feldwerten, Saison-Häkchen, Regelungsart und Symbol. Lage der
-Apparate, IO-Punkte und Raumanschlüsse gehören nicht dazu.
+und alle Apparate mit Typ, Feldwerten, Saison-Häkchen, Regelungsart und Symbol. Die Reihenfolge
+der Apparate je Luftweg bleibt erhalten, so wie sie von links nach rechts gezeichnet sind, ebenso
+die Verbindung eines Umluft-Paars. Die genaue Lage der Apparate, IO-Punkte und Raumanschlüsse
+gehören nicht dazu.
 
 **Vorlage speichern:** Das Schema so aufbauen, wie es als Vorlage dienen soll. Dann in der Gruppe
 «Vorlagen» auf «+» klicken und einen Namen eingeben.
@@ -1611,10 +1626,6 @@ Anströmgeschwindigkeit = Geschwindigkeit × φ.
 - Die Rückwärmzahl muss für die Luftmengen der Anlage gelten. Bei ungleichen Luftmengen den
   Hinweistext in der Gruppe «WRG» lesen.
 - Die Wärmerückgewinnung ist trocken gerechnet, ohne Kondensation in der Fortluft.
-- Bei Rotationswärmetauscher und KVS sind in dieser Version die Farben der beiden unteren Linien
-  vertauscht: Die Abluft unten rechts ist braun gezeichnet, die Fortluft unten links gelb. Im
-  DXF-Export sind dort auch die Beschriftungen «ABL» und «FOL» vertauscht. Massgebend sind die
-  Apparate und die Legenden; die Rechnung ist nicht betroffen.
 - Für ein anderes Medium als Wasser im Register Wärmekapazität und Dichte im Dialog eintragen.
 - Das Register «Export» der Werkzeugleiste enthält keine Funktion. Der DXF-Export liegt über der
   Zeichenfläche, der Bericht unter Menü «Datei → Ausgabe / Report…».
@@ -3288,6 +3299,7 @@ Ohne Befunde steht in der Liste «Keine Befunde — alle Prüfungen bestanden.»
 | «WRG: Rückwärmzahl nicht erreichbar» | Warnung | Die Rückwärmzahl ist mit den ungleichen Luftmengen nicht erreichbar. |
 | «WRG mit ungleichen Luftmengen» | Hinweis | Die Rückwärmzahl muss für diese Luftmengen gelten. |
 | «WRG-Frostschutz aktiv» | Hinweis | Der Frostschutz der WRG greift im Auslegungsfall. |
+| «Umluft-Verdrahtung prüfen» | Warnung | Umluftklappe und Umluft-Abgriff sind nicht verbunden oder ein Partner fehlt; es wird keine Umluft beigemischt. |
 | «Sollwert widersprüchlich» | Warnung | Ein Wert der Regelung ist an zwei Stellen verschieden eingetragen. |
 | «Energiebewertung mit eigenen Werten» | Hinweis | Die energetische Bewertung rechnet mit eigenen statt übernommenen Werten. |
 | «Luftbilanz nicht ausgeglichen» | Warnung | Zuluft und Abluft über alle Räume gehen nicht auf. |
@@ -3607,7 +3619,8 @@ Positionen. Die drei abgeleiteten Quellen erscheinen erst in der Exportdatei.
 | «Volumenstrom:» | Nur bei einzelnen Arten. | m³/h |
 | «Druckverlust:» | Nur bei einzelnen Arten. | Pa |
 | «Schall:» | Nur bei einzelnen Arten. | dB(A) |
-| «Feuerwiderstand:», «Antrieb:», «Einbau:» | Auswahl oder freier Text; nur bei einzelnen Arten. | – |
+| «Feuerwiderstand:» | Freier Text; nur bei einzelnen Arten. | – |
+| «Antrieb:», «Einbau:» | Auswahl oder freier Text; nur bei einzelnen Arten. | – |
 | «Zusätzliche Bemerkungen» | Freier Text. | – |
 
 Die komponentenspezifischen Angaben schreibt das Programm in die Bemerkung der Position.
@@ -3806,9 +3819,8 @@ unplausiblen Eingaben des ganzen Projekts und nennt in den meisten Fällen die U
 | Nach einem Programm-Update haben sich Zahlen verschoben. | Die Release-Notizen nennen die berichtigten Rechenwege. Ergebnisse neu prüfen. |
 | Das h-x-Diagramm oder die 3D-Ansicht bleibt leer. | Es fehlt die «Microsoft Edge WebView2 Runtime». Sie lässt sich bei Microsoft kostenlos nachinstallieren. |
 | Der Funktionsbeschrieb nennt einen Apparat nicht. | Beschrieben wird nur, was im Schema der Anlage vorhanden ist. |
-| Die Umluft verändert die Zuluft nicht; an der Umluftklappe fehlt «MIX UML». | Umluftklappe und Umluft-Abgriff sind nicht als Paar verbunden (Paar aus dem Assistenten oder aus einer Vorlage). Beide löschen und im Schema mit «UML +» neu anlegen. |
+| Die Umluft verändert die Zuluft nicht; an der Umluftklappe steht «KEINE UMLUFT (nicht verbunden)». | Umluftklappe und Umluft-Abgriff sind nicht als Paar verbunden (Projekt aus einer älteren Version). Beide löschen und im Schema mit «UML +» neu anlegen. |
 | Die Ventilatorwärme ist auffallend klein. | Sie folgt aus dem Gesamtdruck der Luftseite. Solange im Bereich «Druckverlust» das Kanalnetz fehlt, zählen nur die Apparate. |
-| Änderungen sind nach dem Schliessen weg. | v-calc fragt beim Schliessen, bei «Datei → Neu» und beim Öffnen eines anderen Projekts nicht nach. Vorher mit Ctrl+S speichern. |
 
 Fehler im Programm bitte als Issue im Repository melden, mit der Programmversion aus
 Menü «Hilfe → Über v-calc…» und wenn möglich einer kleinen Projektdatei ohne vertrauliche Daten

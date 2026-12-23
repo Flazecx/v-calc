@@ -18,6 +18,9 @@ public class WpfDialogService : IDialogService
     public bool ShowConfirmation(string message, string title)
         => StyledMessageDialog.ShowConfirmation(message, title);
 
+    public UngespeichertEntscheid ShowSaveChangesPrompt(string message, string title)
+        => StyledMessageDialog.ShowSaveChanges(message, title);
+
     public string? ShowOpenFileDialog(string filter, string? title = null)
     {
         var dlg = new OpenFileDialog { Filter = filter };

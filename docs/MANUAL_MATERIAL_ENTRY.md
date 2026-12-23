@@ -109,7 +109,7 @@ var materialauszug = MaterialauszugService.Build(
 ### Fire Damper (Brandschutzklappe)
 - Designation, Manufacturer, Type, Article Number
 - **Dimension**: "300×200 mm"
-- **Fire Rating**: "EI90"
+- **Fire Rating**: free text, e.g. "90 min"
 - **Actuation Type**: "Thermisch" / "Elektrisch"
 - **Installation Context**: "Wand" / "Decke"
 

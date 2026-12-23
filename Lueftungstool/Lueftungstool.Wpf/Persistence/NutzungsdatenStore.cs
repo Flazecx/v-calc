@@ -11,6 +11,17 @@ public sealed class NutzungsdatenSetDto
     public string FileType { get; set; } = "NutzungsdatenSet";
     public string Name { get; set; } = "Standard";
     public List<NutzungsdatenRowDto> Rows { get; set; } = new();
+
+    /// <summary>
+    /// Unabhängige Kopie des Satzes unter neuem Namen – jede Zeile mit allen Feldern, also
+    /// auch mit Lasten, ΔT und Schallanforderung.
+    /// </summary>
+    public NutzungsdatenSetDto CloneAs(string name) => new()
+    {
+        FileType = FileType,
+        Name = name,
+        Rows = Rows.Select(r => r.Clone()).ToList()
+    };
 }
 
 public sealed class NutzungsdatenRowDto
@@ -33,7 +44,11 @@ public sealed class NutzungsdatenRowDto
 
     public string? Bemerkung { get; set; }
 
-
+    /// <summary>
+    /// Unabhängige Kopie der Zeile mit allen Feldern. Bewusst feldweise unabhängig von dieser
+    /// Liste: Ein später ergänztes Feld wird ohne weiteres Zutun mitkopiert.
+    /// </summary>
+    public NutzungsdatenRowDto Clone() => (NutzungsdatenRowDto)MemberwiseClone();
 }
 
 public static class NutzungsdatenStore

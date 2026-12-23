@@ -636,7 +636,7 @@
                                 </Line.Style>
                             </Line>
 
-                            <!-- LINKS unten: Platte => FOL, Rotor/KVS => ABL -->
+                            <!-- LINKS unten: immer FOL -->
                             <Line X1="15" X2="{Binding WrgX}" Y1="150" Y2="150"
                             Tag="BL"
       StrokeStartLineCap="Square" StrokeEndLineCap="Square"
@@ -645,18 +645,11 @@
                                 <Line.Style>
                                     <Style TargetType="Line" BasedOn="{StaticResource TrackFrostStyle}">
                                         <Setter Property="Stroke" Value="#8B4513"/>
-                                        <!-- Platte: FOL -->
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding WrgIsCrossed}" Value="False">
-                                                <Setter Property="Stroke" Value="#FFB90F"/>
-                                                <!-- Rotor/KVS: ABL -->
-                                            </DataTrigger>
-                                        </Style.Triggers>
                                     </Style>
                                 </Line.Style>
                             </Line>
 
-                            <!-- RECHTS unten: Platte => ZUL, Rotor/KVS => FOL -->
+                            <!-- RECHTS unten: Platte => ZUL, Rotor/KVS => ABL -->
                             <Line X1="{Binding WrgXRight}" X2="1275" Y1="150" Y2="150"
                             Tag="BR"
       StrokeStartLineCap="Square" StrokeEndLineCap="Square"
@@ -668,8 +661,8 @@
                                         <!-- Platte: ZUL -->
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding WrgIsCrossed}" Value="False">
-                                                <Setter Property="Stroke" Value="#8B4513"/>
-                                                <!-- Rotor/KVS: FOL -->
+                                                <Setter Property="Stroke" Value="#FFB90F"/>
+                                                <!-- Rotor/KVS: ABL -->
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
