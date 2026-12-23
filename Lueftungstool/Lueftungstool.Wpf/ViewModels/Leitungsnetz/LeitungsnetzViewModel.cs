@@ -1080,6 +1080,7 @@ public partial class LeitungsnetzViewModel : ObservableObject
             FileName = "leitungsnetz.dxf",
             DefaultExt = ".dxf",
         };
+        Services.StartOrdner.FuerExport(dlg);
         if (dlg.ShowDialog() != true) return;
 
         try

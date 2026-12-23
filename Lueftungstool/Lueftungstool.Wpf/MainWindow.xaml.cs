@@ -52,6 +52,7 @@ public partial class MainWindow : Window
             DefaultExt = ".dxf",
             FileName = "Schema",
         };
+        Services.StartOrdner.FuerExport(dlg);
 
         if (dlg.ShowDialog() != true) return;
 

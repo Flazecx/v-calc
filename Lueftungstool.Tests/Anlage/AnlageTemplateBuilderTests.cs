@@ -21,8 +21,8 @@ public class AnlageTemplateBuilderTests
             {
                 (Medium.Aussenluft, ApparatTyp.Wetterschutzgitter),
                 (Medium.Aussenluft, ApparatTyp.Filter),
-                (Medium.Zuluft,     ApparatTyp.Schalldaempfer),
                 (Medium.Zuluft,     ApparatTyp.Ventilator),
+                (Medium.Zuluft,     ApparatTyp.Schalldaempfer),
                 (Medium.Abluft,     ApparatTyp.Filter),
                 (Medium.Abluft,     ApparatTyp.Ventilator),
                 (Medium.Fortluft,   ApparatTyp.Wetterschutzgitter),
@@ -94,8 +94,8 @@ public class AnlageTemplateBuilderTests
                 ApparatTyp.Lufterhitzer,
                 ApparatTyp.Luftkuehler,
                 ApparatTyp.Befeuchter,
-                ApparatTyp.Schalldaempfer,
                 ApparatTyp.Ventilator,
+                ApparatTyp.Schalldaempfer,
             },
             zuluftChain);
     }
@@ -158,8 +158,8 @@ public class AnlageTemplateBuilderTests
                 ApparatTyp.Lufterhitzer,
                 ApparatTyp.Luftkuehler,
                 ApparatTyp.Befeuchter,
-                ApparatTyp.Schalldaempfer,
                 ApparatTyp.Ventilator,
+                ApparatTyp.Schalldaempfer,
             },
             plan.Devices.Where(d => d.Medium == Medium.Zuluft).Select(d => d.Typ).ToArray());
 

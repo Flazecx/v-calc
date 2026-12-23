@@ -132,7 +132,9 @@ public partial class ReportBuilderViewModel : ObservableObject
         GroupedBlocks.GroupDescriptions.Add(
             new PropertyGroupDescription(nameof(ReportBlockSelectionVm.Category)));
 
-        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        // Vorschlag: das Standard-Exportverzeichnis, solange das Projekt keinen eigenen Ort hat
+        var desktop = StartOrdner.ExportOrdnerOder(
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
         OutputPath = Path.Combine(desktop, "v-calc_Bericht.pdf");
         OutputFolder = desktop;
 

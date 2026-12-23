@@ -110,17 +110,21 @@ public partial class SchemaViewModel : ObservableObject
             if (ExtractVdot_m3h <= 0)
                 DuctLoss.ApplyExtractVdot(value);
         }
+
+        FuehreBetriebsstufenNach();
     }
 
     partial void OnSupplyVdot_m3hChanged(double value)
     {
         // Wirksamer Wert der Luftseite (ohne getrennten Wert gilt der Anlagenvolumenstrom)
         DuctLoss.ApplySupplyVdot(SupplySideVdot_m3h);
+        FuehreBetriebsstufenNach();
     }
 
     partial void OnExtractVdot_m3hChanged(double value)
     {
         DuctLoss.ApplyExtractVdot(ExtractSideVdot_m3h);
+        FuehreBetriebsstufenNach();
     }
 
 
@@ -153,9 +157,9 @@ public partial class SchemaViewModel : ObservableObject
 
     public ObservableCollection<WrgTypItem> WrgTypItems { get; } = new()
 {
-    new WrgTypItem(WrgTyp.Plattentauscher, "Plattentauscher"),
-    new WrgTypItem(WrgTyp.Rotationswaermetauscher, "Rotationswärmetauscher"),
-    new WrgTypItem(WrgTyp.KVS, "KVS (Kreislaufverbundsystem)"),
+    new WrgTypItem(WrgTyp.Plattentauscher, ApparatUtilities.GetLabel(WrgTyp.Plattentauscher)),
+    new WrgTypItem(WrgTyp.Rotationswaermetauscher, ApparatUtilities.GetLabel(WrgTyp.Rotationswaermetauscher)),
+    new WrgTypItem(WrgTyp.KVS, ApparatUtilities.GetLabel(WrgTyp.KVS)),
 };
     private int _nextId = 1;
 

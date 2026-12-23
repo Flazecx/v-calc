@@ -48,8 +48,10 @@ public static class AnlageTemplateBuilder
         if (options.Befeuchten)
             devices.Add(Spec(Medium.Zuluft, ApparatTyp.Befeuchter));
 
-        devices.Add(Spec(Medium.Zuluft, ApparatTyp.Schalldaempfer));
+        // Der Schalldämpfer sitzt zwischen Ventilator und Räumen – nur dort dämpft er, was der
+        // Ventilator in die Zuluft abstrahlt.
         devices.Add(Spec(Medium.Zuluft, ApparatTyp.Ventilator));
+        devices.Add(Spec(Medium.Zuluft, ApparatTyp.Schalldaempfer));
 
         // ── Abluftpfad: Abluft → Fortluft ────────────────────────────────────
         // In Luftrichtung: Der Filter steht vor dem Ventilator.

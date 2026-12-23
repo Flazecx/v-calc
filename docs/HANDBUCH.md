@@ -441,7 +441,7 @@ nicht für ein einzelnes Projekt. «Speichern» übernimmt sie, «Abbrechen» ve
 | «Darstellung» | «Anzeigegrösse» | Skaliert die ganze Oberfläche samt allen Dialogen von 80 bis 110 % in Schritten von 5 %. Kleinere Werte helfen auf kleinen Bildschirmen. |
 | «Darstellung» | «Standardfarben wiederherstellen» | Setzt Farbschema, Primär- und Akzentfarbe auf die Ausgangswerte zurück. |
 | «Allgemein» | «Automatisches Speichern (Minuten)» | Abstand der automatischen Sicherung: «Deaktiviert», 5, 10, 15 oder 30 Minuten. Ausgangswert ist 10 Minuten. Eine Änderung wirkt nach dem nächsten Programmstart. |
-| «Allgemein» | «Standard-Projektverzeichnis», «Standard-Exportverzeichnis» | Die Verzeichnisse werden gespeichert. Die Dialoge zum Öffnen, Speichern und Exportieren verwenden sie in dieser Version nicht. |
+| «Allgemein» | «Standard-Projektverzeichnis», «Standard-Exportverzeichnis» | Startordner der Dateidialoge, solange das Projekt noch nicht gespeichert ist: das Projektverzeichnis für «Öffnen» und «Speichern unter», das Exportverzeichnis für Exporte (PDF, DXF, Excel, SVG). Der Ordner ist ein Vorschlag; im Dialog lässt sich jeder andere wählen. Bei einem gespeicherten Projekt und bei Importen startet der Dialog im zuletzt benutzten Ordner. Ein Verzeichnis, das es nicht mehr gibt, wird übergangen. |
 | «Ausgabe» | «Firmenname», «Adresse», «Telefon», «E-Mail» | Angaben zum Unternehmen für den PDF-Bericht und das Deckblatt. |
 | «Ausgabe» | «Bearbeiter / Name» | Name des Bearbeiters für den Bericht. Steht auch in der Spalte «Name» des Änderungsprotokolls. |
 | «Ausgabe» | Firmenlogo | «Durchsuchen» wählt eine Bilddatei (PNG, JPG oder BMP), «Entfernen» löscht die Wahl. Darunter erscheint eine Vorschau. |
@@ -1282,7 +1282,7 @@ Aufruf: Seitenleiste «Anlage → Schema» (Gruppe «Berechnung»).
   und «Export».
 - **Zeichenfläche:** Die Luftwege sind Linien, mit aktiver Wärmerückgewinnung farbig: Aussenluft
   grün, Zuluft rot, Abluft gelb, Fortluft braun. In der Mitte sitzt die Wärmerückgewinnung. Beim
-  Plattentauscher kreuzen sich die Luftwege: Aussenluft oben links, Zuluft unten rechts, Abluft
+  Plattenwärmetauscher kreuzen sich die Luftwege: Aussenluft oben links, Zuluft unten rechts, Abluft
   oben rechts, Fortluft unten links. Bei Rotationswärmetauscher und KVS liegen Aussenluft und
   Zuluft oben, Abluft und Fortluft unten. Bei «nur Zuluft» und «nur Abluft» gibt es eine Linie.
 - **Rahmen «Luftaufbereitungsgerät»:** dunkelgraues Rechteck um die Apparate. Man verschiebt es am
@@ -1301,13 +1301,13 @@ Zu einer ersten Apparatekette führen drei Wege. **Mit dem Assistenten:**
 
 1. Im Register «Erzeugen» auf «⚡ Erzeugen» klicken. Es öffnet sich «Anlagen-Schnellstart».
 2. Unter «Wärmerückgewinnung» die Bauart wählen: «Keine», «Plattenwärmetauscher»,
-   «Rotationswärmetauscher» oder «KVS (Kreislaufverbund)».
+   «Rotationswärmetauscher» oder «Kreislaufverbundsystem (KVS)».
 3. Unter «Luftbehandlung» ankreuzen, was die Anlage können soll: «Heizen (Lufterhitzer)»,
    «Kühlen (Luftkühler)», «Befeuchten», «Umluft (Abgriff + Mischbox)».
 4. Unter «Sicherheit» den «Frostschutz» wählen und mit «Anlage erstellen» abschliessen.
 
 Der Assistent legt immer an: in der Aussenluft Wetterschutzgitter und Filter, in der Zuluft
-Schalldämpfer und Ventilator, in der Abluft Filter und Ventilator, in der Fortluft ein
+Ventilator und Schalldämpfer, in der Abluft Filter und Ventilator, in der Fortluft ein
 Wetterschutzgitter. Die gewählten Register und der Befeuchter kommen in die Zuluft. Mit «Umluft
 (Abgriff + Mischbox)» setzt der Assistent ein verbundenes Paar: die Umluftklappe in der Zuluft vor
 die Register, den Umluft-Abgriff in der Abluft an dieselbe Stelle. Die Apparate stehen in jedem
@@ -1437,9 +1437,9 @@ Die Gruppe «WRG» im Register «Bearbeiten» ist nur bei der Anlagenart «Zu-/A
 | Bezeichnung | Bedeutung | Einheit |
 |-------------|-----------|---------|
 | «aktiv» | schaltet die Wärmerückgewinnung ein oder aus | – |
-| Bauart | «Plattentauscher», «Rotationswärmetauscher» oder «KVS (Kreislaufverbundsystem)» | – |
+| Bauart | «Plattenwärmetauscher», «Rotationswärmetauscher» oder «Kreislaufverbundsystem (KVS)» | – |
 | «εT [%]» | Rückwärmzahl der Zuluftseite bei den Luftmengen der Anlage, 0 bis 100. Leer heisst: ohne Wärmerückgewinnung. | % |
-| «εx [%]» | Rückfeuchtzahl; nur bei Plattentauscher und Rotationswärmetauscher | % |
+| «εx [%]» | Rückfeuchtzahl; nur bei Plattenwärmetauscher und Rotationswärmetauscher | % |
 | «Frostschutz» | Frostschutz der Anlage; Voraussetzung für die Frostgrenze der Wärmerückgewinnung | – |
 | «FOL min [°C]» | tiefste zugelassene Fortlufttemperatur nach der Wärmerückgewinnung, −20 bis 10 | °C |
 
@@ -1450,7 +1450,8 @@ orange, wenn die Rückwärmzahl fehlt oder mit den Luftmengen nicht erreichbar i
 
 1. Im Register «Bearbeiten» auf «UML +» klicken.
 2. v-calc setzt ein Paar: einen «Umluft-Abgriff» in die Abluft und eine «Umluftklappe» in die
-   Zuluft. Eine orange gestrichelte Linie verbindet die beiden.
+   Zuluft. Eine orange gestrichelte Linie verbindet die beiden. Die Umluftklappe kommt an den
+   Anfang der Zuluft, vor die Register; Apparate, die dort stehen, rücken nach rechts.
 3. Im Dialog der Umluftklappe den «Umluftanteil [%]» eintragen.
 
 Die Umluftklappe führt das Paar: Wer sie verschiebt, verschiebt den Abgriff mit, und ihre
@@ -1605,7 +1606,7 @@ Fortluft durch den Tauscher, wird die Rückwärmzahl auf das Erreichbare begrenz
 ṁ_FOL / ṁ_AUL. Umluft strömt am Tauscher vorbei. Gerechnet wird trocken, ohne Kondensation in
 der Fortluft.
 
-**Frostgrenze «FOL min».** Sie wirkt im Winterfall beim Plattentauscher, wenn «Frostschutz»
+**Frostgrenze «FOL min».** Sie wirkt im Winterfall beim Plattenwärmetauscher, wenn «Frostschutz»
 angekreuzt ist. Fällt die Fortluft nach dem Tauscher unter «FOL min [°C]», führt v-calc so viel
 Luft am Tauscher vorbei, dass die Fortluft die Grenze einhält. Die Zuluft nach der
 Wärmerückgewinnung ist dann die Mischung aus Aussenluft und erwärmter Luft und entsprechend
@@ -2540,7 +2541,7 @@ unten je eine Karte, sobald der Apparat im Schema steht.
 | «Alarmschwelle [ppm] – Meldung ausgeben» | Karte «CO₂-Steuerung». Steht im Kapitel «CO₂-Regelung». Startwert 1500. Liegt sie unter der Warnschwelle, erscheint «Die Alarmschwelle liegt unter der Warnschwelle.» | ppm |
 | «CO₂-Grenzwert [ppm]» | Karte «VAV (Variable Air Volume)». Eigene Zahl, unabhängig von den beiden Schwellen. Steht im Kapitel «Auslegungsdaten und Sollwerte». | ppm |
 | «WRG-Typ» | Karte «WRG-Steuerung». Nur Anzeige: die im Schema gewählte Bauart. | – |
-| «Feuchterückgewinnung», «Spülzone», «Drehzahlregelung» | Karte «WRG-Steuerung». Dieselben Schalter wie im Editor «WRG». «Spülzone» erscheint nur beim Rotationswärmetauscher, «Feuchterückgewinnung» nicht beim Kreislaufverbund. | – |
+| «Feuchterückgewinnung», «Spülzone», «Drehzahlregelung» | Karte «WRG-Steuerung». Dieselben Schalter wie im Editor «WRG». «Spülzone» erscheint nur beim Rotationswärmetauscher, «Feuchterückgewinnung» nicht beim Kreislaufverbundsystem. | – |
 | «Auslösetemperatur [°C]» | Karte «Frostschutzsteuerung». Dieselbe Zahl wie «Grenzwert» in den Editoren «Lufterhitzer» und «Sicherheit». | °C |
 | «Heizmedium», «Kühlmedium» | Karten «Lufterhitzer» und «Luftkühler». Freier Text für das Kapitel «Anlagenaufbau». | – |
 | «Kühlart» | Karte «Luftkühler». Auswahl für das Kapitel «Anlagenaufbau». | – |
@@ -2572,7 +2573,7 @@ dazu gehört, in den Funktionssequenzen. Eine Zahl gilt, sobald man das Feld ver
 | «Sequenztyp» | Auswahl: Stufen, Stufenlos, Konstantdruck oder KVR. | – |
 | «Anzahl Stufen» | Bei CO₂ mit Stufen. 1 bis 12, Startwert 4. Neue Stufen schliessen an die letzte an, überzählige fallen am Ende weg. | – |
 | «CO₂ min [ppm]», «CO₂ max [ppm]» | Grenzen einer Stufe. Neben «Stufe n» steht ein freier Name. | ppm |
-| «Zuluft V̇ [m³/h]», «Abluft V̇ [m³/h]» | Volumenströme einer Stufe. | m³/h |
+| «Zuluft V̇ [m³/h]», «Abluft V̇ [m³/h]» | Volumenströme einer Stufe. Startwerte sind 25, 50, 75 und 100 % des Volumenstroms der Anlage; sie folgen ihm, bis man einen Wert selbst setzt. | m³/h |
 | «CO₂ Start [ppm]», «CO₂ Ende [ppm]» | Bei CO₂ stufenlos: Regelbereich. | ppm |
 | «Druck Start [Pa]», «Druck Ende [Pa]» | Bei Druck stufenlos: Regelbereich. | Pa |
 | «Zuluft min [m³/h]», «Zuluft max [m³/h]», «Abluft min [m³/h]», «Abluft max [m³/h]» | Bei stufenlosem Betrieb: Volumenströme an den Enden des Regelbereichs. | m³/h |
@@ -2592,13 +2593,13 @@ aber keine Eingabefelder. Die Stufen stehen im Kapitel «Funktionssequenzen» un
 | «Frostgrenze» | Nur Anzeige. Zeigt den Wert «FOL min» aus dem Schema oder den Grund, weshalb keine Grenze gilt. | °C |
 | «Sollwert Zuluft» | Nur sichtbar, solange die Anlage weder Lufterhitzer noch Luftkühler hat. Sollwert des Regelkreises «Zulufttemperatur». | °C |
 | «Drehzahlregelung (stufenlose Leistungsanpassung)» | Ein: Der Text nennt die stufenlose Anpassung. Aus: Der Text nennt das Ein- und Ausschalten. | – |
-| «Feuchterückgewinnung aktiv» | Nicht beim Kreislaufverbund. Fügt den Satz zur Feuchterückgewinnung ein. | – |
+| «Feuchterückgewinnung aktiv» | Nicht beim Kreislaufverbundsystem. Fügt den Satz zur Feuchterückgewinnung ein. | – |
 | «Spülzone (Geruchsübertragungsschutz)» | Nur beim Rotationswärmetauscher. Fügt den Satz zur Spülzone ein. | – |
 | «Bypass-Klappe vorhanden» | Nur beim Plattenwärmetauscher. Fügt den Satz zum Bypass ein; der Text nennt die Bypassklappe als Stellglied. | – |
 | «Freigabe nach Aussentemperatur» | Aus: Der Text sagt, dass die Freigabe nicht von der Aussentemperatur abhängt. | – |
 
 Der Editor zeigt nur die Angaben, die es bei der im Schema gewählten Bauart gibt: Eine Bypassklappe
-hat der Plattenwärmetauscher, eine Spülzone der Rotationswärmetauscher; im Kreislaufverbund geht
+hat der Plattenwärmetauscher, eine Spülzone der Rotationswärmetauscher; im Kreislaufverbundsystem geht
 keine Feuchte über. Angaben einer anderen Bauart bleiben gespeichert, stehen aber nicht im Text.
 
 #### Modul «Lufterhitzer»
@@ -2677,9 +2678,13 @@ keine Feuchte über. Angaben einer anderen Bauart bleiben gespeichert, stehen ab
 ### Betriebsarten, Betriebsstufen und Zeitprogramm
 
 - **Betriebsstufen** sind die Stufen des Ventilators im Modul «Ventilator / Betriebsstufen». Das
-  Programm legt vier Stufen an: 0–800, 800–1000, 1000–1200 und 1200–1500 ppm mit 250, 500, 750
-  und 1000 m³/h für Zuluft und Abluft. Diese Startwerte folgen nicht dem Volumenstrom der
-  Anlage; man trägt die eigenen Werte ein.
+  Programm legt vier Stufen an: 0–800, 800–1000, 1000–1200 und 1200–1500 ppm mit 25, 50, 75 und
+  100 % des Volumenstroms der Anlage, für Zuluft und Abluft je für sich. Diese Startwerte folgen
+  dem Volumenstrom, solange man keinen Volumenstrom einer Stufe und nicht die Anzahl der Stufen
+  ändert; danach gelten die eigenen Werte. Namen und CO₂-Grenzen darf man ändern, ohne dass die
+  Stufen aufhören zu folgen. Hat die Anlage noch keinen Volumenstrom, stehen 250, 500, 750 und
+  1000 m³/h als Platzhalter. Ein älteres Projekt, das noch genau diese Platzhalter trägt,
+  übernimmt beim Öffnen die Anteile seines Volumenstroms.
 - **Betriebsarten** mit eigenem Sollwert sind «Komfort», «Reduziert» und «Nacht». Man trägt sie im
   Schema im Dialog «Regelkreis-Sollwerte je Betriebsart» ein. Ein leeres Feld bedeutet: Es gilt
   der Wert der Spalte «Standard».
@@ -2838,11 +2843,12 @@ welche in den Bericht kommen.
 - Zwei Schalter für den Frostschutz: «Frostschutzsteuerung» im Register «Konfiguration» erzeugt
   die I/O-Punkte. Das Kapitel «Frostschutz» und der Begrenzer im Regelkreis hängen am Häkchen
   «Frostschutz» im Schema. Beide setzen, wenn die Anlage einen Frostschutz hat.
-- «FOL min» gilt als Frostgrenze der Wärmerückgewinnung nur beim Plattentauscher mit gesetztem
+- «FOL min» gilt als Frostgrenze der Wärmerückgewinnung nur beim Plattenwärmetauscher mit gesetztem
   Häkchen «Frostschutz». Bei anderen Bauarten nennt der Text den Vereisungsschutz ohne Zahl.
 - Ein überschriebenes Kapitel folgt dem Schema nicht mehr. Nach Änderungen an der Anlage die
   Kapitel mit der Marke «Überschrieben» prüfen.
-- Die Volumenströme der Betriebsstufen sind Startwerte und kein Ergebnis der Berechnung.
+- Die Volumenströme der Betriebsstufen sind Startwerte (25, 50, 75 und 100 % des Volumenstroms
+  der Anlage) und kein Ergebnis der Berechnung.
 - «CO₂-Grenzwert [ppm]» in der Karte «VAV (Variable Air Volume)» ist eine dritte Zahl neben
   Warn- und Alarmschwelle. Sie bleibt im Kapitel «Auslegungsdaten und Sollwerte» stehen, bis man
   das Feld leert.
@@ -3841,7 +3847,7 @@ und ohne Normdaten.
 | UML | Umluft |
 | WRG | Wärmerückgewinnung |
 | KVS | Kreislaufverbundsystem (Bauart der Wärmerückgewinnung) |
-| FOL min | tiefste zugelassene Fortlufttemperatur nach der Wärmerückgewinnung (Frostgrenze, wirkt beim Plattentauscher) |
+| FOL min | tiefste zugelassene Fortlufttemperatur nach der Wärmerückgewinnung (Frostgrenze, wirkt beim Plattenwärmetauscher) |
 | RLQ-Stufe | eigene Einteilung der Räume in vier Stufen der Raumluftqualität; die Luftraten je Stufe legt man selbst fest |
 | MSRL | Mess-, Steuer-, Regel- und Leittechnik |
 | DI, DO, AI, AO | digitaler Eingang, digitaler Ausgang, analoger Eingang, analoger Ausgang |

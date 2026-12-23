@@ -665,6 +665,7 @@ public partial class HxView : UserControl
             DefaultExt = ".svg",
             FileName   = "hx-diagramm.svg",
         };
+        Services.StartOrdner.FuerExport(dlg);
 
         if (dlg.ShowDialog() != true) return;
 

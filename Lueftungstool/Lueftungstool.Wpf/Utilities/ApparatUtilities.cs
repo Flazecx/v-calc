@@ -37,13 +37,14 @@ public static class ApparatUtilities
     };
 
     /// <summary>
-    /// Gibt das Anzeigelabel für einen WRG-Typ zurück.
+    /// Bezeichnung einer Bauart der Wärmerückgewinnung. Einzige Quelle für Auswahlliste, Bericht,
+    /// Änderungstext und Editoren – der Funktionsbeschrieb schreibt die Bauart gleich.
     /// </summary>
     public static string GetLabel(WrgTyp typ) => typ switch
     {
-        WrgTyp.Plattentauscher => "Plattentauscher",
+        WrgTyp.Plattentauscher => "Plattenwärmetauscher",
         WrgTyp.Rotationswaermetauscher => "Rotationswärmetauscher",
-        WrgTyp.KVS => "KVS (Kreislaufverbundsystem)",
+        WrgTyp.KVS => "Kreislaufverbundsystem (KVS)",
         _ => typ.ToString()
     };
 

@@ -268,6 +268,7 @@ public partial class SchemaViewModel
             FileName = $"IO-Liste {DateTime.Now:yyyy-MM-dd}.xlsx",
             Title = "I/O-Liste exportieren",
         };
+        Services.StartOrdner.FuerExport(dlg);
         if (dlg.ShowDialog() != true) return;
 
         try
@@ -733,6 +734,17 @@ public partial class SchemaViewModel
         double maxSupply  = updatedFanStages.Count > 0 ? updatedFanStages.Max(s => s.SupplyAirflow_m3h)  : 0;
         double maxExtract = updatedFanStages.Count > 0 ? updatedFanStages.Max(s => s.ExtractAirflow_m3h) : 0;
 
+        // Wer eine Luftmenge oder die Zahl der Stufen ändert, übernimmt die Stufen: Sie folgen
+        // der Auslegungsluftmenge dann nicht mehr. Bezeichnung und Schaltgrenzen ändern daran nichts.
+        var bisherigeStufen = existingSeq?.Stages.OrderBy(s => s.StageNo).ToList();
+        bool luftmengenUnveraendert =
+            bisherigeStufen is not null
+            && bisherigeStufen.Count == updatedFanStages.Count
+            && bisherigeStufen.Zip(updatedFanStages, (alt, neu) =>
+                    alt.SupplyAirflow_m3h == neu.SupplyAirflow_m3h
+                    && alt.ExtractAirflow_m3h == neu.ExtractAirflow_m3h)
+                .All(gleich => gleich);
+
         var updatedFanSeq = new FanSequenceDefinition
         {
             InputType             = existingSeq?.InputType             ?? FanSequenceInputType.CO2,
@@ -748,6 +760,7 @@ public partial class SchemaViewModel
             PressureMinPa         = existingSeq?.PressureMinPa         ?? 0,
             PressureMaxPa         = existingSeq?.PressureMaxPa         ?? 0,
             Stages                = updatedFanStages,
+            LuftmengenFolgenAuslegung = existingSeq?.LuftmengenFolgenAuslegung == true && luftmengenUnveraendert,
         };
 
         _controlConceptUserValues.FanSequence = updatedFanSeq;
@@ -835,9 +848,11 @@ public partial class SchemaViewModel
 
         // Build ID lookup using the stable SourceKey (original generated tag) so that
         // overridden tags do not break ID preservation across re-generation cycles.
-        var existingIdsBySourceKey = IoList.ToDictionary(
-            e => e.SourceKey ?? e.Tag,
-            e => e.Id);
+        // Zwei Einträge dürfen dieselbe Kennung tragen (etwa zwei von Hand erfasste): Der erste
+        // gibt seine ID weiter, die Liste entsteht trotzdem.
+        var existingIdsBySourceKey = new Dictionary<string, Guid>(StringComparer.Ordinal);
+        foreach (var vorhanden in IoList)
+            existingIdsBySourceKey.TryAdd(vorhanden.SourceKey ?? vorhanden.Tag, vorhanden.Id);
 
         IoList.Clear();
         foreach (var e in entries)

@@ -76,6 +76,7 @@ public partial class StartProjectWindow : DialogBase
             Filter = "v-calc Projekt (*.vcalc)|*.vcalc|JSON (Legacy) (*.json)|*.json|Alle Dateien (*.*)|*.*",
             Title = "Projekt öffnen",
         };
+        Services.StartOrdner.FuerProjekt(dlg);
         if (dlg.ShowDialog(this) == true)
             CloseWith(new StartProjectChoice(StartProjectAction.OpenPath, dlg.FileName));
     }

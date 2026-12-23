@@ -71,17 +71,56 @@ public partial class SchemaViewModel
             x.Typ == otherTyp &&
             x.LinkId == d.LinkId);
     }
+    /// <summary>
+    /// Legt ein verbundenes Umluft-Paar an. Die Umluftklappe kommt an den Anfang der Zuluft, vor die
+    /// Register: Dort wird gemischt, bevor die Luft behandelt wird. Der Abgriff steht in der Abluft
+    /// an derselben Stelle, in Luftrichtung also nach deren Apparaten. Was dort steht, rückt nach
+    /// rechts; die Reihenfolge der vorhandenen Apparate bleibt gleich.
+    /// <para>
+    /// Reicht eine Spur dafür nicht, kommt das Paar an den nächsten freien Platz der Zuluft.
+    /// </para>
+    /// </summary>
     private void AddUmluftPairInternal()
     {
         var linkId = $"UML{NextUmlIndex()}";
+        var gap = Config.SchemaLayout.DeviceGap;
 
-        var limAbl = GetLimit(Medium.Abluft);
-        var x = limAbl.XMin + 40;
+        double breiteKlappe = Config.SchemaLayout.GetDeviceWidth(ApparatTyp.Mischbox);
+        double breiteAbgriff = Config.SchemaLayout.GetDeviceWidth(ApparatTyp.UmluftAbgriff);
+        double versatz = (breiteKlappe - breiteAbgriff) / 2.0; // der Abgriff steht mittig über der Klappe
 
-        var src = new DeviceViewModel(_nextId++, Medium.Abluft, $"Umluft-Abgriff {linkId}", x, 0)
+        // Vorn in der Zuluft – hinter einem schon vorhandenen Umluft-Paar, das dabei stehen bleibt.
+        double x = ErsterPlatz(Medium.Zuluft, breiteKlappe);
+        var vorhandene = Devices
+            .Where(d => d.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff)
+            .ToList();
+        if (vorhandene.Count > 0)
+            x = Math.Max(x, vorhandene.Max(d => d.X + d.Width) + gap + Math.Abs(versatz));
+
+        var zuluft = PlanePlatz(Medium.Zuluft, x, breiteKlappe);
+        var abluft = PlanePlatz(Medium.Abluft, x + versatz, breiteAbgriff);
+        if (zuluft is not null && abluft is not null)
+        {
+            double rechtsVorher = Devices.Count > 0 ? Devices.Max(d => d.X + d.Width) : 0;
+
+            foreach (var (apparat, neuesX) in zuluft.Concat(abluft))
+                apparat.X = neuesX;
+
+            // Umschloss das Gehäuse die Apparate bisher, wächst es mit – sonst ragte der letzte
+            // Apparat nach dem Nachrücken aus dem Gerät.
+            WeiteGeraetRahmenNachRechts(rechtsVorher);
+        }
+        else
+        {
+            x = GetNextXFor(Medium.Zuluft, breiteKlappe);
+        }
+
+        var src = new DeviceViewModel(_nextId++, Medium.Abluft, $"Umluft-Abgriff {linkId}", x + versatz, 0)
         {
             Typ = ApparatTyp.UmluftAbgriff,
-            LinkId = linkId
+            LinkId = linkId,
+            Width = breiteAbgriff,
+            Height = Config.SchemaLayout.GetDeviceHeight(ApparatTyp.UmluftAbgriff),
         };
         InitParamsFromDefaults(src);
 
@@ -94,7 +133,9 @@ public partial class SchemaViewModel
         var mix = new DeviceViewModel(_nextId++, Medium.Zuluft, $"Umluftklappe {linkId}", x, 0)
         {
             Typ = ApparatTyp.Mischbox,
-            LinkId = linkId
+            LinkId = linkId,
+            Width = breiteKlappe,
+            Height = Config.SchemaLayout.GetDeviceHeight(ApparatTyp.Mischbox),
         };
         InitParamsFromDefaults(mix);
 

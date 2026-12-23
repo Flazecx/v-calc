@@ -447,6 +447,7 @@ public partial class TenderWorkspaceViewModel : ObservableObject
             FileName = SanitizeFileName($"{_anlage.Title}_LV") + ".x83",
             DefaultExt = ".x83",
         };
+        Services.StartOrdner.FuerExport(dlg);
         if (dlg.ShowDialog() != true) return;
 
         try

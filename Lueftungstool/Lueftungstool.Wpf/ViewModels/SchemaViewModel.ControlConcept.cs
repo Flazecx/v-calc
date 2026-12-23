@@ -60,6 +60,8 @@ public partial class SchemaViewModel
         var kuehlSequenzNeu = derived.CoolerSequence is null;
         EnsureDefaultOperatingStagePrograms(derived);
         EnsureDefaultFanSequence(derived);
+        // Stufen, die noch ihre Startwerte tragen, sind ein Anteil der Auslegungsluftmenge
+        SetzeStufenLuftmengen(derived);
         EnsureDefaultWrgSequence(derived);
         EnsureDefaultHeaterSequence(derived);
         EnsureDefaultCoolerSequence(derived);
@@ -77,6 +79,34 @@ public partial class SchemaViewModel
         UpdateFunktionsSequenzen();
         RebuildFunctionBlocks();
         RebuildRegelkreise();
+    }
+
+    private bool SetzeStufenLuftmengen(ControlConceptDefinition konzept)
+    {
+        if (konzept.FanSequence is null)
+            return false;
+
+        return MsrlOperatingStageDefaults.FuehreLuftmengenNach(
+            konzept.FanSequence,
+            konzept.OperatingStagePrograms.FirstOrDefault(),
+            SupplySideVdot_m3h,
+            ExtractSideVdot_m3h);
+    }
+
+    /// <summary>
+    /// Führt Betriebsstufen, die noch ihre Startwerte tragen, der Auslegungsluftmenge nach.
+    /// Aufgerufen, wenn sich die Luftmenge einer Seite ändert – die Stufen stünden sonst auf
+    /// Anteilen einer Luftmenge, die es nicht mehr gibt.
+    /// </summary>
+    private void FuehreBetriebsstufenNach()
+    {
+        if (!SetzeStufenLuftmengen(_derivedControlConcept))
+            return;
+
+        OnPropertyChanged(nameof(DerivedControlConcept));
+        RebuildOperatingStageRows();
+        UpdateFunktionsSequenzen();
+        RebuildFunctionBlocks();
     }
 
     /// <summary>

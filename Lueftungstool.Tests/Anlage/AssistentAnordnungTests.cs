@@ -65,10 +65,161 @@ public class AssistentAnordnungTests
                 ApparatTyp.Mischbox,
                 ApparatTyp.Lufterhitzer,
                 ApparatTyp.Luftkuehler,
-                ApparatTyp.Schalldaempfer,
                 ApparatTyp.Ventilator,
+                ApparatTyp.Schalldaempfer,
             },
             InLuftrichtung(vm, Medium.Zuluft));
+    }
+
+    // ── «UML +» ───────────────────────────────────────────────────────────────────────────
+
+    private static SchemaViewModel AnlageOhneUmluft(WrgTyp? wrg)
+    {
+        var vm = new SchemaViewModel();
+        Assert.True(vm.ApplyAnlagenArt(AnlagenArt.ZuUndAbluft));
+        vm.ApplyAnlageTemplate(new AnlageTemplateOptions
+        {
+            Wrg = wrg,
+            Heizen = true,
+            Kuehlen = true,
+            ReplaceExisting = true,
+        });
+        return vm;
+    }
+
+    private static void AssertKeineUeberdeckung(SchemaViewModel vm)
+    {
+        foreach (var spur in vm.Devices.GroupBy(d => d.Medium))
+        {
+            var apparate = spur.OrderBy(d => d.X).ToList();
+            for (int i = 1; i < apparate.Count; i++)
+                Assert.True(
+                    apparate[i].X >= apparate[i - 1].X + apparate[i - 1].Width - 0.5,
+                    $"{spur.Key}: «{apparate[i].Name}» liegt auf «{apparate[i - 1].Name}».");
+        }
+    }
+
+    /// <summary>
+    /// «UML +» setzt die Umluftklappe an den Anfang der Zuluft, vor die Register: Gemischt wird,
+    /// bevor die Luft behandelt wird. Die vorhandenen Apparate rücken nach rechts und behalten
+    /// ihre Reihenfolge.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(WrgTyp.Plattentauscher)]
+    [InlineData(WrgTyp.Rotationswaermetauscher)]
+    [InlineData(WrgTyp.KVS)]
+    public void UmlPlus_SetztDieKlappeVorDieRegister(WrgTyp? wrg)
+    {
+        var vm = AnlageOhneUmluft(wrg);
+
+        vm.AddUmlCommand.Execute(null);
+
+        Assert.Equal(
+            new[]
+            {
+                ApparatTyp.Mischbox,
+                ApparatTyp.Lufterhitzer,
+                ApparatTyp.Luftkuehler,
+                ApparatTyp.Ventilator,
+                ApparatTyp.Schalldaempfer,
+            },
+            InLuftrichtung(vm, Medium.Zuluft));
+        Assert.Equal(
+            new[] { ApparatTyp.Filter, ApparatTyp.Ventilator, ApparatTyp.UmluftAbgriff },
+            InLuftrichtung(vm, Medium.Abluft));
+
+        var klappe = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.Mischbox);
+        var abgriff = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.UmluftAbgriff);
+        Assert.Equal(klappe.LinkId, abgriff.LinkId);
+        Assert.Equal(klappe.X + klappe.Width / 2, abgriff.X + abgriff.Width / 2, 1.5);
+        Assert.Equal(SchemaLayout.GetDeviceWidth(ApparatTyp.Mischbox), klappe.Width);
+
+        AssertKeineUeberdeckung(vm);
+    }
+
+    /// <summary>
+    /// Das Gehäuse umschliesst nach dem Assistenten alle Apparate. Rücken sie für die Umluftklappe
+    /// nach rechts, wächst es mit – der letzte Apparat darf nicht aus dem Gerät ragen.
+    /// </summary>
+    [Fact]
+    public void UmlPlus_GehaeuseWaechstMitDenNachgeruecktenApparaten()
+    {
+        var vm = AnlageOhneUmluft(WrgTyp.Plattentauscher);
+        double Rechts() => vm.Devices.Max(d => d.X + d.Width);
+        double rand = vm.GeraetX + vm.GeraetWidth - Rechts();
+        Assert.True(rand >= 0, "Das Gehäuse umschliesst die Apparate des Assistenten.");
+        var (links, oben, hoehe) = (vm.GeraetX, vm.GeraetY, vm.GeraetHeight);
+
+        vm.AddUmlCommand.Execute(null);
+
+        Assert.Equal(rand, vm.GeraetX + vm.GeraetWidth - Rechts(), 3);
+        Assert.Equal(links, vm.GeraetX, 3);
+        Assert.Equal(oben, vm.GeraetY, 3);
+        Assert.Equal(hoehe, vm.GeraetHeight, 3);
+    }
+
+    /// <summary>Ein eng gezogenes Gehäuse, das die Apparate nicht umschloss, bleibt, wie es ist.</summary>
+    [Fact]
+    public void UmlPlus_EngGezogenesGehaeuse_BleibtWieEsIst()
+    {
+        var vm = AnlageOhneUmluft(WrgTyp.Plattentauscher);
+        vm.GeraetWidth = 300;
+
+        vm.AddUmlCommand.Execute(null);
+
+        Assert.Equal(300, vm.GeraetWidth, 3);
+    }
+
+    [Fact]
+    public void UmlPlus_ZweitesPaar_StehtHinterDemErstenUndVerschiebtEsNicht()
+    {
+        var vm = AnlageOhneUmluft(WrgTyp.Plattentauscher);
+
+        vm.AddUmlCommand.Execute(null);
+        var erste = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.Mischbox);
+        var ersterAbgriff = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.UmluftAbgriff);
+        var (x1, xa1) = (erste.X, ersterAbgriff.X);
+
+        vm.AddUmlCommand.Execute(null);
+
+        Assert.Equal(x1, erste.X, 3);
+        Assert.Equal(xa1, ersterAbgriff.X, 3);
+
+        var zweite = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.Mischbox && d != erste);
+        var zweiterAbgriff = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.UmluftAbgriff && d != ersterAbgriff);
+        Assert.True(zweite.X > erste.X + erste.Width);
+        Assert.Equal(zweite.LinkId, zweiterAbgriff.LinkId);
+        Assert.NotEqual(erste.LinkId, zweite.LinkId);
+        Assert.Equal(zweite.X + zweite.Width / 2, zweiterAbgriff.X + zweiterAbgriff.Width / 2, 1.5);
+
+        // Die Register stehen weiter hinter beiden Klappen.
+        Assert.Equal(
+            new[] { ApparatTyp.Mischbox, ApparatTyp.Mischbox, ApparatTyp.Lufterhitzer },
+            InLuftrichtung(vm, Medium.Zuluft).Take(3).ToArray());
+
+        AssertKeineUeberdeckung(vm);
+    }
+
+    /// <summary>Ist die Zuluft voll, entsteht das Paar trotzdem – verbunden, am nächsten freien Platz.</summary>
+    [Fact]
+    public void UmlPlus_VolleSpur_LegtDasPaarTrotzdemVerbundenAn()
+    {
+        var vm = AnlageOhneUmluft(WrgTyp.Plattentauscher);
+        for (int i = 0; i < 12; i++)
+            vm.AddZulCommand.Execute(null);
+        var lagenVorher = vm.Devices.ToDictionary(d => d.Id, d => d.X);
+
+        vm.AddUmlCommand.Execute(null);
+
+        var klappe = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.Mischbox);
+        var abgriff = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.UmluftAbgriff);
+        Assert.False(string.IsNullOrWhiteSpace(klappe.LinkId));
+        Assert.Equal(klappe.LinkId, abgriff.LinkId);
+
+        // Nichts wurde halb verschoben.
+        foreach (var d in vm.Devices.Where(d => lagenVorher.ContainsKey(d.Id)))
+            Assert.Equal(lagenVorher[d.Id], d.X, 3);
     }
 
     /// <summary>

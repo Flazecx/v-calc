@@ -415,7 +415,7 @@
                         <TextBlock Text="FOL min [°C]" VerticalAlignment="Center" Margin="0,0,6,0"/>
 
                         <TextBox Width="60"
-                             ToolTip="Tiefste zulässige Fortlufttemperatur nach der Wärmerückgewinnung. Die Auslegung wendet den Wert beim Plattentauscher im Winterfall an; im Funktionsbeschrieb ist er dort die Frostgrenze der Wärmerückgewinnung."
+                             ToolTip="Tiefste zulässige Fortlufttemperatur nach der Wärmerückgewinnung. Die Auslegung wendet den Wert beim Plattenwärmetauscher im Winterfall an; im Funktionsbeschrieb ist er dort die Frostgrenze der Wärmerückgewinnung."
                              VerticalContentAlignment="Center"
                              PreviewTextInput="NumberOnly_PreviewTextInput"
                             DataObject.Pasting="NumberOnly_Pasting">

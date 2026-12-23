@@ -37,7 +37,19 @@ public partial class MainViewModel : ObservableObject
     private readonly ProjectLockService _projectLock;
     private readonly AnlageModuleFactory _anlageModuleFactory;
 
-    private string? _currentProjectPath;
+    private string? _currentProjectPathWert;
+
+    /// <summary>Pfad der Projektdatei; leer, solange das Projekt nicht gespeichert ist.</summary>
+    private string? _currentProjectPath
+    {
+        get => _currentProjectPathWert;
+        set
+        {
+            _currentProjectPathWert = value;
+            // Die Dateidialoge schlagen die Standardverzeichnisse nur vor, solange es keinen Ort gibt.
+            StartOrdner.ProjektPfad = value;
+        }
+    }
 
     // Schema proxies the currently selected anlage's SchemaViewModel
     private SchemaViewModel _currentSchema = null!;
@@ -736,6 +748,7 @@ public partial class MainViewModel : ObservableObject
             DefaultExt = ".nutz.json",
             FileName = $"{SanitizeFileName(set.Name)}.nutz.json"
         };
+        StartOrdner.FuerExport(dlg);
 
         if (dlg.ShowDialog() != true) return;
 
@@ -1362,6 +1375,7 @@ public partial class MainViewModel : ObservableObject
             Filter = "v-calc Projekt (*.vcalc)|*.vcalc|Lüftungstool Projekt (*.json)|*.json|Alle Dateien (*.*)|*.*",
             DefaultExt = ".vcalc"
         };
+        StartOrdner.FuerProjekt(dlg);
 
         if (dlg.ShowDialog() != true) return false;
 
@@ -1388,6 +1402,7 @@ public partial class MainViewModel : ObservableObject
             Filter = "v-calc Projekt (*.vcalc;*.json)|*.vcalc;*.json|Alle Dateien (*.*)|*.*",
             DefaultExt = ".vcalc"
         };
+        StartOrdner.FuerProjekt(dlg);
 
         if (dlg.ShowDialog() != true) return;
         LoadProjectFromPath(dlg.FileName);
@@ -2191,6 +2206,7 @@ public partial class MainViewModel : ObservableObject
             DefaultExt = ".xlsx",
             Title = "Raumbuch exportieren"
         };
+        StartOrdner.FuerExport(dlg);
 
         if (dlg.ShowDialog() != true) return;
 
@@ -2264,6 +2280,7 @@ public partial class MainViewModel : ObservableObject
             DefaultExt = ".xlsx",
             Title = "Materialauszug exportieren"
         };
+        StartOrdner.FuerExport(dlg);
 
         if (dlg.ShowDialog() != true) return;
 

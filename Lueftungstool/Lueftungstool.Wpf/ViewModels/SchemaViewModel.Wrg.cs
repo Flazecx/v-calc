@@ -73,7 +73,7 @@ public partial class SchemaViewModel
             if (!FrostschutzEnabled)
                 return "aus – Schalter «Frostschutz» im Schema";
             if (SelectedWrgTyp != WrgTyp.Plattentauscher)
-                return "ohne Grenzwert – «FOL min» wirkt beim Plattentauscher";
+                return "ohne Grenzwert – «FOL min» wirkt beim Plattenwärmetauscher";
             return FrostLimit_C.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)
                    + " °C – «FOL min» im Schema";
         }

@@ -302,7 +302,7 @@ eingeben), je Liste eine Datei: `klimadaten.json`, `nutzungsdaten.json`,
   Regelfunktion «Brandfall», der Frost-Grenzwert im Editor des Lufterhitzers, im
   Editor «Sicherheit» und in der Detailkarte. Die Frostgrenze der
   Wärmerückgewinnung ist «FOL min» aus dem Schema – die Zahl, mit der auch die
-  Auslegung rechnet (beim Plattentauscher). Die Startwerte sind frei gewählt und
+  Auslegung rechnet (beim Plattenwärmetauscher). Die Startwerte sind frei gewählt und
   für jede Anlage anzupassen. Beschrieben wird nur, was die Anlage hat: ein
   Heizventil zum Beispiel nur mit Lufterhitzer.
 - **Projektdatei:** Ein Projekt rechnet nach dem Öffnen so wie beim Speichern.

@@ -64,11 +64,28 @@ public static class IoListGenerator
         int nr = 1;
         int? currentDeviceId = null;
 
+        // Jeder Apparat stellt seinen Datenpunkten ein Kürzel voran. Es ist auf zehn Zeichen
+        // begrenzt, und dabei fallen «Lufterhitzer (ZUL12)» und «Luftkühler (ZUL13)» zusammen.
+        // Der spätere Apparat trägt dann sein ungekürztes Kürzel – sonst hätten zwei Datenpunkte
+        // dieselbe Kennung. Wer sein Kürzel schon hat, behält es.
+        var vergebeneKuerzel = new HashSet<string>(StringComparer.Ordinal);
+        string? laufenderName = null;   // Apparat, dessen Punkte gerade entstehen
+        string? gekuerzt = null;        // sein Kürzel, wie es die Bausteine unten bilden
+        string? eigenesKuerzel = null;  // was er tatsächlich trägt; steht beim ersten Punkt fest
+
         IoEntry Add(string tag, string bezeichnung, IoRichtung richtung,
             IoSignalTyp signal, IoKategorie kategorie, string apparat,
             string bemerkung = "", SensorSubtype? subtype = null,
             string? sourceDescription = null, IoPointType? typeHint = null)
         {
+            if (gekuerzt != null && laufenderName != null
+                && tag.StartsWith(gekuerzt + "-", StringComparison.Ordinal))
+            {
+                eigenesKuerzel ??= EindeutigesKuerzel(gekuerzt, laufenderName, vergebeneKuerzel);
+                if (!string.Equals(eigenesKuerzel, gekuerzt, StringComparison.Ordinal))
+                    tag = eigenesKuerzel + tag[gekuerzt.Length..];
+            }
+
             var e = new IoEntry
             {
                 Nr = nr++,
@@ -92,6 +109,9 @@ public static class IoListGenerator
         {
             var (displayName, deviceId, typ, regelTyp) = (row.DisplayName, row.DeviceId, row.Typ, row.RegelTyp);
             currentDeviceId = deviceId;
+            laufenderName = displayName;
+            gekuerzt = ShortenName(displayName);
+            eigenesKuerzel = null;
 
             // Filter: Feld-Differenzdruckwächter IMMER (unabhängig von einer Regelungsart).
             if (typ == ApparatTyp.Filter)
@@ -424,14 +444,14 @@ public static class IoListGenerator
             }
             case WrgTyp.Plattentauscher:
             {
-                const string src = "WRG-Steuerung (Plattentauscher)";
+                const string src = "WRG-Steuerung (Plattenwärmetauscher)";
                 add("A-WRG-YB", "Bypassklappe WRG", IoRichtung.Ausgang, IoSignalTyp.Analog, IoKategorie.Aktor, "WRG", "Stellantrieb 0–10 V (Leistungs-/Frostregelung)", sourceDescription: src);
                 add("B-WRG-PD", "Vereisungsschutz Differenzdruck", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "WRG", "Pressostat abluftseitig", SensorSubtype.DifferentialPressure, src);
                 break;
             }
             case WrgTyp.KVS:
             {
-                const string src = "WRG-Steuerung (Kreislaufverbund)";
+                const string src = "WRG-Steuerung (Kreislaufverbundsystem)";
                 add("A-WRG-YP", "Freigabe Pumpe KVS", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Freigabe, "WRG", "Start/Stop Umwälzpumpe", sourceDescription: src);
                 add("A-WRG-YV", "Regelventil KVS", IoRichtung.Ausgang, IoSignalTyp.Analog, IoKategorie.Aktor, "WRG", "Stellantrieb 0–10 V", sourceDescription: src);
                 add("B-WRG-SP", "Störung Pumpe KVS", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Stoerung, "WRG", "Motorschutz Umwälzpumpe", sourceDescription: src);
@@ -612,5 +632,25 @@ public static class IoListGenerator
         var last = parts[^1];
         var prefix = $"{first}-{last}";
         return prefix.Length > 10 ? prefix[..10] : prefix;
+    }
+
+    /// <summary>
+    /// Kürzel eines Apparats, das noch kein anderer trägt: das gekürzte, solange es frei ist,
+    /// sonst das ungekürzte («Luft-(ZUL13)»), notfalls mit laufender Nummer.
+    /// </summary>
+    private static string EindeutigesKuerzel(string gekuerzt, string displayName, HashSet<string> vergeben)
+    {
+        if (vergeben.Add(gekuerzt))
+            return gekuerzt;
+
+        var parts = displayName.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+        var lang = parts.Length >= 2
+            ? $"{(parts[0].Length > 4 ? parts[0][..4] : parts[0])}-{parts[^1]}"
+            : gekuerzt;
+
+        var kandidat = lang;
+        for (int i = 2; !vergeben.Add(kandidat); i++)
+            kandidat = $"{lang}-{i}";
+        return kandidat;
     }
 }

@@ -68,6 +68,13 @@ public class FanSequenceDefinition
     /// </summary>
     public List<FanStageDefinition> Stages { get; set; } = new();
 
+    /// <summary>
+    /// Die Luftmengen der Stufen sind noch die Startwerte – ein fester Anteil der
+    /// Auslegungsluftmenge – und folgen ihr, wenn sie sich ändert. Sobald der Anwender eine
+    /// Luftmenge oder die Zahl der Stufen ändert, gelten seine Werte.
+    /// </summary>
+    public bool LuftmengenFolgenAuslegung { get; set; }
+
     // ── Migration helpers ────────────────────────────────────────────────────
 
     /// <summary>

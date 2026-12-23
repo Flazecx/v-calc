@@ -217,12 +217,8 @@ public partial class SchemaViewModel
     /// </summary>
     private void EntzerreVerdeckteSchalldaempfer()
     {
-        var gap = Config.SchemaLayout.DeviceGap;
-        var wrgGap = Config.SchemaLayout.WrgGap;
-
         foreach (var spur in Devices.GroupBy(d => d.Medium).ToList())
         {
-            var lim = GetLimit(spur.Key);
             var apparate = spur.OrderBy(d => d.X).ThenBy(d => d.Id).ToList();
 
             for (int i = 1; i < apparate.Count; i++)
@@ -235,38 +231,88 @@ public partial class SchemaViewModel
                 if (daempfer.X >= links.X + links.Width)
                     continue; // liegt frei
 
-                // Erst alle neuen Lagen rechnen, dann – nur wenn alles passt – setzen.
-                var neueLagen = new List<(DeviceViewModel Apparat, double X)>();
-                double rechteKante = links.X + links.Width;
-                bool passt = true;
-
-                for (int k = i; k < apparate.Count; k++)
-                {
-                    var apparat = apparate[k];
-                    double x = Math.Max(apparat.X, rechteKante + gap);
-                    if (x <= apparat.X)
-                        break; // ab hier ist Platz
-
-                    bool umluftPaar = apparat.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff;
-                    if (umluftPaar
-                        || x + apparat.Width + gap > lim.XMax
-                        || OverlapsWrgZone(x, apparat.Width, wrgGap))
-                    {
-                        passt = false;
-                        break;
-                    }
-
-                    neueLagen.Add((apparat, x));
-                    rechteKante = x + apparat.Width;
-                }
-
-                if (!passt)
+                var neueLagen = PlaneNachruecken(spur.Key, apparate.Skip(i), links.X + links.Width);
+                if (neueLagen is null)
                     continue;
 
                 foreach (var (apparat, x) in neueLagen)
                     apparat.X = x;
             }
         }
+    }
+
+    /// <summary>
+    /// Rechnet, wohin Apparate einer Spur rücken müssen, wenn links von ihnen bis
+    /// <paramref name="rechteKante"/> belegt ist: der erste so weit nach rechts, dass der Abstand
+    /// stimmt, die folgenden nur soweit nötig. Die Reihenfolge bleibt gleich – und damit die Rechnung.
+    /// </summary>
+    /// <param name="medium">Spur, deren Grenzen gelten.</param>
+    /// <param name="apparate">Apparate rechts der belegten Stelle, von links nach rechts.</param>
+    /// <param name="rechteKante">Rechte Kante dessen, was links von ihnen steht.</param>
+    /// <returns>
+    /// Die neuen Lagen (leer, wenn nichts rücken muss) oder <c>null</c>, wenn die Spur dafür nicht
+    /// reicht oder ein Umluft-Paar auseinanderrücken müsste. Verschoben wird hier nichts.
+    /// </returns>
+    private List<(DeviceViewModel Apparat, double X)>? PlaneNachruecken(
+        Medium medium, IEnumerable<DeviceViewModel> apparate, double rechteKante)
+    {
+        var gap = Config.SchemaLayout.DeviceGap;
+        var wrgGap = Config.SchemaLayout.WrgGap;
+        var lim = GetLimit(medium);
+        var neueLagen = new List<(DeviceViewModel Apparat, double X)>();
+
+        foreach (var apparat in apparate)
+        {
+            double x = Math.Max(apparat.X, rechteKante + gap);
+            if (x <= apparat.X)
+                break; // ab hier ist Platz
+
+            bool umluftPaar = apparat.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff;
+            if (umluftPaar
+                || x + apparat.Width + gap > lim.XMax
+                || OverlapsWrgZone(x, apparat.Width, wrgGap))
+                return null;
+
+            neueLagen.Add((apparat, x));
+            rechteKante = x + apparat.Width;
+        }
+
+        return neueLagen;
+    }
+
+    /// <summary>
+    /// Rechnet, welche Apparate einer Spur rücken müssen, damit an der Stelle <paramref name="x"/>
+    /// ein Apparat der Breite <paramref name="breite"/> Platz hat. Was ganz links davon steht, bleibt.
+    /// </summary>
+    /// <returns>Die neuen Lagen oder <c>null</c>, wenn es nicht geht – siehe <see cref="PlaneNachruecken"/>.</returns>
+    private List<(DeviceViewModel Apparat, double X)>? PlanePlatz(Medium medium, double x, double breite)
+    {
+        var lim = GetLimit(medium);
+        if (x + breite + Config.SchemaLayout.DeviceGap > lim.XMax)
+            return null;
+
+        var betroffene = Devices
+            .Where(d => d.Medium == medium && d.X + d.Width > x)
+            .OrderBy(d => d.X).ThenBy(d => d.Id);
+
+        return PlaneNachruecken(medium, betroffene, x + breite);
+    }
+
+    /// <summary>Erster Platz einer Spur: am linken Ende, aber nicht in der Zone der Wärmerückgewinnung.</summary>
+    private double ErsterPlatz(Medium medium, double deviceWidth)
+    {
+        var gap = Config.SchemaLayout.DeviceGap;
+        var wrgGap = Config.SchemaLayout.WrgGap;
+        var lim = GetLimit(medium);
+
+        double minX = lim.XMin + gap;
+        double maxX = lim.XMax - deviceWidth - gap;
+
+        double start = minX;
+        if (OverlapsWrgZone(start, deviceWidth, wrgGap))
+            start = WrgX + WrgWidth + wrgGap;
+
+        return Math.Clamp(start, minX, maxX);
     }
 
     /// <summary>
@@ -301,13 +347,7 @@ public partial class SchemaViewModel
 
         // 1) Wenn noch keine Geräte: starte links, aber nicht in WRG-Zone
         if (belegt.Count == 0)
-        {
-            double start = minX;
-            if (OverlapsWrgZone(start, deviceWidth, wrgGap))
-                start = wrgRightStart;
-
-            return Math.Clamp(start, minX, maxX);
-        }
+            return ErsterPlatz(medium, deviceWidth);
 
         // 2) Kandidat: rechts neben dem Apparat, der am weitesten rechts endet
         double xCandidate = belegt.Max(b => b.Rechts) + gap;

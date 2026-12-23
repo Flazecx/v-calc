@@ -82,6 +82,24 @@ public partial class SchemaViewModel
         GeraetHeight = Math.Max(GeraetMinHeight, b - y);
     }
 
+    /// <summary>
+    /// Lässt das Gehäuse nach rechts mitwachsen, wenn Apparate nachgerückt sind. Nur, wenn es die
+    /// Apparate vorher rechts umschloss – ein bewusst enger gezogener Rahmen bleibt, wie er ist.
+    /// </summary>
+    /// <param name="rechtsVorher">Rechte Kante des äussersten Apparats vor dem Nachrücken.</param>
+    private void WeiteGeraetRahmenNachRechts(double rechtsVorher)
+    {
+        if (GeraetWidth <= 0 || Devices.Count == 0)
+            return;
+
+        double rechtsNachher = Devices.Max(d => d.X + d.Width);
+        double zuwachs = rechtsNachher - rechtsVorher;
+        if (zuwachs <= 0 || GeraetX + GeraetWidth < rechtsVorher)
+            return;
+
+        GeraetWidth = Math.Min(GeraetCanvasWidth - GeraetX, GeraetWidth + zuwachs);
+    }
+
     /// <summary>Rahmen neu um die aktuelle Apparatekette legen (Button/Befehl).</summary>
     [RelayCommand]
     private void GeraetRahmenAutoFit() => InitGeraetRahmenDefault(force: true);
