@@ -46,7 +46,8 @@
                     </Grid.RowDefinitions>
 
                     <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
-                              IsChecked="{Binding SafetySeqFrostschutzEnabled, Mode=TwoWay}">
+                              IsChecked="{Binding SafetySeqFrostschutzEnabled, Mode=TwoWay}"
+                              ToolTip="Frostschutz der wasserführenden Register. Schalter, Grenzwert und Strategie sind dieselben wie im Editor des Lufterhitzers. Voraussetzung ist der Schalter «Frostschutz» im Schema.">
                         <TextBlock Text="Frostschutz aktiv" FontSize="12"/>
                     </CheckBox>
 
@@ -105,7 +106,8 @@
                     </Grid.RowDefinitions>
 
                     <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
-                              IsChecked="{Binding SafetySeqBrandfallEnabled, Mode=TwoWay}">
+                              IsChecked="{Binding SafetySeqBrandfallEnabled, Mode=TwoWay}"
+                              ToolTip="Derselbe Schalter wie die Regelfunktion «Brandfall» im Register «Konfiguration».">
                         <TextBlock Text="Brandfallsteuerung aktiv" FontSize="12"/>
                     </CheckBox>
 

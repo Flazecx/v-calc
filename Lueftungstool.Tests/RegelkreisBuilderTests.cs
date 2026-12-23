@@ -22,6 +22,7 @@ public class RegelkreisBuilderTests
     {
         var cc = new ControlConceptDefinition
         {
+            Functions = new FunctionConfig { WrgEnabled = true },
             WrgSequence = new WrgSequenceDefinition { Prioritaet = WrgPrioritaet.VorHeizregister },
             HeaterSequence = new HeaterSequenceDefinition(), // Sollwert 20 °C
             CoolerSequence = new CoolerSequenceDefinition(),
@@ -44,6 +45,7 @@ public class RegelkreisBuilderTests
     {
         var cc = new ControlConceptDefinition
         {
+            Functions = new FunctionConfig { WrgEnabled = true },
             WrgSequence = new WrgSequenceDefinition { Prioritaet = WrgPrioritaet.NachHeizregister },
             HeaterSequence = new HeaterSequenceDefinition(),
         };
@@ -84,7 +86,9 @@ public class RegelkreisBuilderTests
 
         Assert.Equal(Regelgroesse.Feuchte, feuchte.Regelgroesse);
         Assert.Equal("MC", feuchte.ReglerKuerzel);
-        Assert.Equal(45.0, feuchte.DefaultSollwert);
+        // Der Befeuchter hebt die Feuchte auf den unteren Grenzwert an: dieser ist der Sollwert,
+        // nicht die Mitte des Bandes (der obere Grenzwert ist die Begrenzung).
+        Assert.Equal(30.0, feuchte.DefaultSollwert);
         Assert.Equal(3, feuchte.Stellglieder.Single().DeviceId); // Befeuchter-Gerät
     }
 

@@ -409,18 +409,21 @@
                         <CheckBox Content="Frostschutz"
                           VerticalAlignment="Center"
                           Margin="0,0,10,0"
+                          ToolTip="Frostschutz der Anlage: Vereisungsschutz der Wärmerückgewinnung und Frostschutz der wasserführenden Register. Hauptschalter für das Kapitel «Frostschutz» im Funktionsbeschrieb."
                           IsChecked="{Binding FrostschutzEnabled}"/>
 
                         <TextBlock Text="FOL min [°C]" VerticalAlignment="Center" Margin="0,0,6,0"/>
 
                         <TextBox Width="60"
+                             ToolTip="Tiefste zulässige Fortlufttemperatur nach der Wärmerückgewinnung. Die Auslegung wendet den Wert beim Plattentauscher im Winterfall an; im Funktionsbeschrieb ist er dort die Frostgrenze der Wärmerückgewinnung."
                              VerticalContentAlignment="Center"
                              PreviewTextInput="NumberOnly_PreviewTextInput"
                             DataObject.Pasting="NumberOnly_Pasting">
                             <TextBox.Text>
                                 <Binding Path="FrostLimit_C_text" UpdateSourceTrigger="PropertyChanged">
                                     <Binding.ValidationRules>
-                                        <val:NumberValidationRule Min="-20" Max="20" AllowEmpty="True" FieldName="FOL min"/>
+                                        <!-- derselbe Bereich, auf den die Berechnung den Wert begrenzt -->
+                                        <val:NumberValidationRule Min="-20" Max="10" AllowEmpty="True" FieldName="FOL min"/>
                                     </Binding.ValidationRules>
                                 </Binding>
                             </TextBox.Text>

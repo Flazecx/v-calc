@@ -44,4 +44,11 @@ public class SafetyConfig
     /// Only relevant when <see cref="FrostschutzEnabled"/> is <c>true</c>.
     /// </summary>
     public FrostrategieTyp Froststrategie { get; set; } = FrostrategieTyp.VentilatorAus;
+
+    /// <summary>
+    /// Frostgrenze der Wärmerückgewinnung: tiefste zulässige Fortlufttemperatur nach dem
+    /// Übertrager [°C] – der Wert «FOL min» der Auslegung. Nur gesetzt, wenn die Auslegung ihn
+    /// anwendet; sonst <c>null</c>. Wird bei jedem Aufbau aus dem Schema abgeleitet.
+    /// </summary>
+    public double? WrgFolMin_C { get; set; }
 }

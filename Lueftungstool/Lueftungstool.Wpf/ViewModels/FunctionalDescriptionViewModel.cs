@@ -263,6 +263,17 @@ public partial class FunctionalDescriptionViewModel : ObservableObject
     private void OnOptionsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_suppressOptionsForward) return;
+        // Der Zuluft-Sollwert steht auch im Sequenz-Editor: eine Eingabe hier gilt für beide Stellen.
+        if (e.PropertyName is nameof(FunctionalDescriptionOptions.SollZulufttemperaturHeizfall)
+                           or nameof(FunctionalDescriptionOptions.SollZulufttemperaturKuehlung))
+            Schema?.UebernehmeSollwerteAusDetails();
+        // Ebenso der Frost-Grenzwert der Register und die Schalter der Wärmerückgewinnung.
+        else if (e.PropertyName is nameof(FunctionalDescriptionOptions.FrostschutzAusloesetemperatur))
+            Schema?.UebernehmeFrostgrenzwertAusDetails();
+        else if (e.PropertyName is nameof(FunctionalDescriptionOptions.WrgFeuchterueckgewinnung)
+                                or nameof(FunctionalDescriptionOptions.WrgSpuelzone)
+                                or nameof(FunctionalDescriptionOptions.WrgDrehzahlregelung))
+            Schema?.UebernehmeWrgAngabenAusDetails();
         Schema?.RebuildFunctionBlocks();
     }
 
@@ -642,6 +653,9 @@ public partial class FunctionalDescriptionViewModel : ObservableObject
         {
             _suppressOptionsForward = false;
         }
+
+        // Detailkarten und Sequenz-Editoren zeigen dieselben Angaben: nach dem Laden abgleichen.
+        Schema?.GleicheDetailkartenNachLadenAb();
 
         // Legacy-Migration: geschützter KI-/Handtext aus dem früheren Freitext-Tab
         // wird als manuelles Kapitel übernommen, damit nichts verloren geht.

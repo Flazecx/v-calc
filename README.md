@@ -271,6 +271,19 @@ eingeben), je Liste eine Datei: `klimadaten.json`, `nutzungsdaten.json`,
   Blatt. Der PDF-Bericht führt die manuellen und die importierten Positionen.
 - **Schall:** Der Grenzwert eines Raums wird mit dem Schalldruckpegel im Raum
   verglichen, nicht mit der Schallleistung am Auslass.
+- **Funktionsbeschrieb:** Jede Zahl im Text lässt sich eingeben: Zuluft-Sollwert,
+  Frostgrenzwert und Stufengrenzen im Register «Sequenzen», die CO₂-Schwellen
+  im Register «Konfiguration» bei der Regelfunktion «CO₂-Steuerung». Jedes Feld
+  der Sequenz-Editoren (Wärmerückgewinnung, Lufterhitzer, Luftkühler, Befeuchter,
+  Sicherheit) steht im Text seines Kapitels und in den Funktionssequenzen.
+  Angaben, die an mehreren Stellen stehen, sind dieselbe Angabe: die
+  Kaskadenregelung und die Regelart des Apparats, die Brandfallsteuerung und die
+  Regelfunktion «Brandfall», der Frost-Grenzwert im Editor des Lufterhitzers, im
+  Editor «Sicherheit» und in der Detailkarte. Die Frostgrenze der
+  Wärmerückgewinnung ist «FOL min» aus dem Schema – die Zahl, mit der auch die
+  Auslegung rechnet (beim Plattentauscher). Die Startwerte sind frei gewählt und
+  für jede Anlage anzupassen. Beschrieben wird nur, was die Anlage hat: ein
+  Heizventil zum Beispiel nur mit Lufterhitzer.
 - **Projektdatei:** Ein Projekt rechnet nach dem Öffnen so wie beim Speichern.
   Die Werte der Räume stehen in der Datei und werden nicht aus den Listen auf
   dem Rechner überschrieben.

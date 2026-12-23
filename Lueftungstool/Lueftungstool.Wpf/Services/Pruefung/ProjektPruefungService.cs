@@ -42,6 +42,8 @@ public static class ProjektPruefungService
         bool WrgEpsBegrenzt = false,
         // Wärmerückgewinnung eingeschaltet, aber keine Rückwärmzahl eingetragen
         bool WrgEpsFehlt = false,
+        // Zuluft-Sollwert der Detailkarte weicht von dem der Sequenz ab; leer = kein Widerspruch
+        string SollwertKonflikt = "",
         // Register, deren Wassertemperaturen die verlangte Luftänderung nicht leisten können
         IReadOnlyList<KondensatEintrag>? Wasserseite = null);
 
@@ -174,6 +176,18 @@ public static class ProjektPruefungService
                 a.AnlageName, a.AnlageId,
                 $"Wasserseite prüfen: {w.DeviceName}",
                 w.WarningText.Trim() + ". Mit diesen Wassertemperaturen kann das Register die Luft nicht so erwärmen bzw. kühlen, wie es die Luftseite verlangt."));
+        }
+
+        // 7c) Sollwert oder Grenzwert an zwei Stellen verschieden eingetragen (ältere Projektdatei)
+        if (!string.IsNullOrWhiteSpace(a.SollwertKonflikt))
+        {
+            eintraege.Add(new ProjektPruefEintrag(
+                PruefSeverity.Warnung, PruefKategorie.Msrl,
+                a.AnlageName, a.AnlageId,
+                "Sollwert widersprüchlich",
+                "Ein Wert der Regelung ist an zwei Stellen verschieden eingetragen – "
+                + a.SollwertKonflikt.Trim()
+                + ". Der Funktionsbeschrieb nennt den Wert der Sequenz; eine Eingabe an einer der beiden Stellen gleicht sie ab."));
         }
 
         // 8) Energiebewertung rechnet mit eigenen statt übernommenen Werten (bewusste Eingabe = informativ)

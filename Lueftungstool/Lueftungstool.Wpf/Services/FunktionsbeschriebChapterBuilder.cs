@@ -147,7 +147,7 @@ public static class FunktionsbeschriebChapterBuilder
 
     /// <summary>
     /// Auslegungs-Kapitel mit echten Werten aus der Berechnung (Volumenströme,
-    /// WRG-Rückwärmgrad, Druckverluste) plus den erfassten Sollwerten.
+    /// Rückwärmzahl der WRG, Druckverluste) plus den erfassten Sollwerten.
     /// </summary>
     public static FunctionTextBlock? BuildAuslegung(
         double supplyVdot_m3h,
@@ -157,7 +157,14 @@ public static class FunktionsbeschriebChapterBuilder
         string? wrgEpsT,
         double supplyPressure_Pa,
         double extractPressure_Pa,
-        FunctionalDescriptionOptions? o)
+        FunctionalDescriptionOptions? o,
+        double supplyNetwork_Pa = 0,
+        double extractNetwork_Pa = 0,
+        bool? frostschutzRegister = null,
+        double? wrgFolMin_C = null,
+        double? sequenzHeizen_C = null,
+        double? sequenzKuehlen_C = null,
+        double? sequenzFrost_C = null)
     {
         var lines = new List<string>();
 
@@ -169,24 +176,30 @@ public static class FunktionsbeschriebChapterBuilder
             lines.Add($"Volumenstrom: {totalVdot_m3h:N0} m³/h");
 
         if (wrgEnabled && !string.IsNullOrWhiteSpace(wrgEpsT))
-            lines.Add($"WRG Temperatur-Rückwärmgrad: {wrgEpsT} %");
+            lines.Add($"WRG Rückwärmzahl: {wrgEpsT} %");
 
         if (supplyPressure_Pa > 0)
-            lines.Add($"Externer Druckverlust Zuluft: {supplyPressure_Pa:N0} Pa");
+            lines.Add(DruckZeile("Zuluft", supplyPressure_Pa, supplyNetwork_Pa));
         if (extractPressure_Pa > 0)
-            lines.Add($"Externer Druckverlust Abluft: {extractPressure_Pa:N0} Pa");
+            lines.Add(DruckZeile("Abluft", extractPressure_Pa, extractNetwork_Pa));
 
         if (o != null)
         {
             if (!string.IsNullOrWhiteSpace(o.SollZulufttemperaturHeizfall))
-                lines.Add($"Soll-Zulufttemperatur Heizfall: {o.SollZulufttemperaturHeizfall} °C");
+                lines.Add($"Soll-Zulufttemperatur Heizfall: {Geltend(o.SollZulufttemperaturHeizfall, sequenzHeizen_C)} °C");
             if (!string.IsNullOrWhiteSpace(o.SollZulufttemperaturKuehlung))
-                lines.Add($"Soll-Zulufttemperatur Kühlfall: {o.SollZulufttemperaturKuehlung} °C");
+                lines.Add($"Soll-Zulufttemperatur Kühlfall: {Geltend(o.SollZulufttemperaturKuehlung, sequenzKuehlen_C)} °C");
             if (!string.IsNullOrWhiteSpace(o.VavCo2Grenzwert))
                 lines.Add($"CO₂-Grenzwert: {o.VavCo2Grenzwert} ppm");
-            if (!string.IsNullOrWhiteSpace(o.FrostschutzAusloesetemperatur))
-                lines.Add($"Frostschutz-Auslösetemperatur: {o.FrostschutzAusloesetemperatur} °C");
+            // Die Auslösetemperatur ist der Frost-Grenzwert der Register (Sequenz-Editor und
+            // Detailkarte zeigen dieselbe Zahl). Hat die Anlage keinen solchen Frostschutz,
+            // gibt es die Zeile nicht.
+            if (frostschutzRegister != false && !string.IsNullOrWhiteSpace(o.FrostschutzAusloesetemperatur))
+                lines.Add($"Frostschutz-Auslösetemperatur: {Geltend(o.FrostschutzAusloesetemperatur, sequenzFrost_C)} °C");
         }
+
+        if (wrgFolMin_C is double folMin)
+            lines.Add($"Frostgrenze Wärmerückgewinnung (FOL min): {folMin:0.0} °C");
 
         if (lines.Count == 0)
             return null;
@@ -204,6 +217,29 @@ public static class FunktionsbeschriebChapterBuilder
             SourceKey  = "ChapterBuilder.Auslegung",
             Origin     = FunctionTextBlockOrigin.Generated,
         };
+    }
+
+    /// <summary>
+    /// Gesamtdruck einer Luftseite, mit dem externen Anteil (Leitungsnetz ohne Apparate und WRG),
+    /// wo er bekannt ist – so wie ihn der Druckverlust-Tab ausweist.
+    /// </summary>
+    private static string DruckZeile(string seite, double gesamt_Pa, double extern_Pa)
+        => extern_Pa > 0 && extern_Pa < gesamt_Pa
+            ? $"Gesamtdruckverlust {seite}: {gesamt_Pa:N0} Pa (davon extern, Leitungsnetz: {extern_Pa:N0} Pa)"
+            : $"Gesamtdruckverlust {seite}: {gesamt_Pa:N0} Pa";
+
+    /// <summary>
+    /// Die Zahl der Detailkarte, so wie sie eingetragen ist – oder der Wert der Sequenz, wenn
+    /// diese eine andere führt: Der Beschrieb nennt in jedem Kapitel dieselbe Zahl.
+    /// </summary>
+    private static string Geltend(string karte, double? sequenz)
+    {
+        if (sequenz is not double s || !double.IsFinite(s))
+            return karte;
+
+        return Lueftungstool.Core.Parsing.Parse.DoubleOrNull(karte) is double k && Math.Abs(k - s) < 0.005
+            ? karte
+            : s.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     // ── 6. Funktionssequenzen ────────────────────────────────────────────────

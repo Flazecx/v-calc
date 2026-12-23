@@ -63,6 +63,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="8"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="Priorität"
@@ -90,11 +91,25 @@
                                    Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Frost-Grenzwert"
+                    <!-- Die Frostgrenze der Wärmerückgewinnung ist «FOL min» der Auslegung: eine Zahl für
+                         Berechnung, Funktionsbeschrieb und Regelkreis. Eingabe im Schema. -->
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Frostgrenze"
                                FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal">
-                        <TextBox Text="{Binding WrgSeqMinAussentemperaturFrost, UpdateSourceTrigger=LostFocus}"
-                                 Width="70" FontSize="12" Padding="6,4"/>
+                    <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding WrgFrostgrenzeText, Mode=OneWay}"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               ToolTip="Tiefste zulässige Fortlufttemperatur nach der Wärmerückgewinnung. Der Wert steht im Schema bei der Wärmerückgewinnung («FOL min») und gilt auch für die Berechnung."/>
+
+                    <!-- Ohne Lufterhitzer und Luftkühler führt die WRG den Temperaturregelkreis
+                         allein; der Sollwert der Zuluft steht dann hier. -->
+                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Sollwert Zuluft" Margin="0,8,0,0"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"
+                               Visibility="{Binding ZeigtZuluftSollwertOhneRegister, Converter={StaticResource BoolToVis}}"/>
+                    <StackPanel Grid.Row="7" Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0"
+                                Visibility="{Binding ZeigtZuluftSollwertOhneRegister, Converter={StaticResource BoolToVis}}">
+                        <TextBox Text="{Binding SetpointZuluftOhneRegister, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"
+                                 ToolTip="Sollwert des Regelkreises «Zulufttemperatur», solange die Anlage weder Lufterhitzer noch Luftkühler hat."/>
                         <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
@@ -126,11 +141,8 @@
                     <CheckBox IsChecked="{Binding WrgSeqBypassEnabled, Mode=TwoWay}" Margin="0,0,0,6">
                         <TextBlock Text="Bypass-Klappe vorhanden" FontSize="12"/>
                     </CheckBox>
-                    <CheckBox IsChecked="{Binding WrgSeqFreigabeNachAussen, Mode=TwoWay}" Margin="0,0,0,6">
+                    <CheckBox IsChecked="{Binding WrgSeqFreigabeNachAussen, Mode=TwoWay}" Margin="0,0,0,0">
                         <TextBlock Text="Freigabe nach Aussentemperatur" FontSize="12"/>
-                    </CheckBox>
-                    <CheckBox IsChecked="{Binding WrgSeqFrostschutzIntegration, Mode=TwoWay}" Margin="0,0,0,0">
-                        <TextBlock Text="Frostschutz-Integration (WRG-Abtauung)" FontSize="12"/>
                     </CheckBox>
                 </StackPanel>
             </DockPanel>

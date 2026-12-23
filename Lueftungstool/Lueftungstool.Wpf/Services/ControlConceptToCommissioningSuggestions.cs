@@ -52,21 +52,22 @@ public static class ControlConceptToCommissioningSuggestions
                 "Zulufttemperatur Heizen",
                 "Lufterhitzer",
                 "°C",
-                Fmt(concept.Setpoints.SollZulufttemperaturHeizen, "F1")));
+                // der Sollwert der Sequenz gilt; nur ohne Sequenz der Startwert
+                Fmt(concept.HeaterSequence?.SollwertZuluft_C ?? concept.Setpoints.SollZulufttemperaturHeizen, "F1")));
 
         if (concept.Functions.KuehlregisterEnabled)
             points.Add(Make(ref nr,
                 "Zulufttemperatur Kühlen",
                 "Luftkühler",
                 "°C",
-                Fmt(concept.Setpoints.SollZulufttemperaturKuehlen, "F1")));
+                Fmt(concept.CoolerSequence?.SollwertZuluft_C ?? concept.Setpoints.SollZulufttemperaturKuehlen, "F1")));
 
         if (concept.Functions.BefeuchterEnabled)
             points.Add(Make(ref nr,
                 "Zuluftfeuchte",
                 "Befeuchter",
                 "%",
-                Fmt(concept.Setpoints.FeuchteSollwertMin, "F0")));
+                Fmt(concept.HumidifierSequence?.SollwertMin_Percent ?? concept.Setpoints.FeuchteSollwertMin, "F0")));
 
         // ── Control-function measurements ─────────────────────────────────
 

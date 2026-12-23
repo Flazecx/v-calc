@@ -18,11 +18,14 @@ public partial class SchemaViewModel
     partial void OnFrostLimit_C_textChanged(string value)
     {
         OnPropertyChanged(nameof(FrostLimit_C));
+        OnPropertyChanged(nameof(WrgFrostgrenzeText));
         RequestRecalc(); // vorerst direkt; später debouncen
     }
     partial void OnFrostschutzEnabledChanged(bool value)
     {
         OnPropertyChanged(nameof(FrostLimitUiEnabled));
+        OnPropertyChanged(nameof(WrgFolMinWirksam));
+        OnPropertyChanged(nameof(WrgFrostgrenzeText));
         OnPropertyChanged(nameof(WrgFrostActive));
         RequestRecalc();
     }
@@ -33,6 +36,7 @@ public partial class SchemaViewModel
         OnPropertyChanged(nameof(WrgXEnabled));
         OnPropertyChanged(nameof(FrostUiVisible));
         OnPropertyChanged(nameof(FrostLimitUiEnabled));
+        OnPropertyChanged(nameof(WrgFolMinWirksam));
         OnPropertyChanged(nameof(WrgFrostActive));
         OnPropertyChanged(nameof(ShowBalancedTracksNoWrg));
         OnPropertyChanged(nameof(ShowBalancedTracksWrg));
@@ -51,12 +55,37 @@ public partial class SchemaViewModel
     public double FrostLimit_C =>
         Math.Clamp(Parse.DoubleOrDefault(FrostLimit_C_text, DEFAULT_FROSTLIMIT_C), -20.0, 10.0);
     public bool FrostLimitUiEnabled => FrostUiVisible && FrostschutzEnabled;
+
+    /// <summary>
+    /// Die Auslegung begrenzt die Fortlufttemperatur nach der Wärmerückgewinnung auf «FOL min»:
+    /// beim Plattentauscher mit eingeschaltetem Frostschutz. Derselbe Wert steht dann als
+    /// Frostgrenze der Wärmerückgewinnung im Funktionsbeschrieb und im Regelkreis – unabhängig
+    /// davon, ob gerade der Winter- oder der Sommerfall gerechnet wird.
+    /// </summary>
+    public bool WrgFolMinWirksam =>
+        WrgEnabled && FrostschutzEnabled && SelectedWrgTyp == WrgTyp.Plattentauscher;
+
+    /// <summary>Was im Editor der Wärmerückgewinnung zur Frostgrenze steht (nur Anzeige).</summary>
+    public string WrgFrostgrenzeText
+    {
+        get
+        {
+            if (!FrostschutzEnabled)
+                return "aus – Schalter «Frostschutz» im Schema";
+            if (SelectedWrgTyp != WrgTyp.Plattentauscher)
+                return "ohne Grenzwert – «FOL min» wirkt beim Plattentauscher";
+            return FrostLimit_C.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)
+                   + " °C – «FOL min» im Schema";
+        }
+    }
     partial void OnSelectedWrgTypChanged(WrgTyp value)
     {
         OnPropertyChanged(nameof(WrgTitle));
         OnPropertyChanged(nameof(WrgXEnabled));
         OnPropertyChanged(nameof(FrostUiVisible));
         OnPropertyChanged(nameof(FrostLimitUiEnabled));
+        OnPropertyChanged(nameof(WrgFolMinWirksam));
+        OnPropertyChanged(nameof(WrgFrostgrenzeText));
         OnPropertyChanged(nameof(WrgFrostActive));
         OnPropertyChanged(nameof(WrgIsCrossed));
 

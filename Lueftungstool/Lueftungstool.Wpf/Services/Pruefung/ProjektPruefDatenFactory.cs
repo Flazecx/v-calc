@@ -89,6 +89,7 @@ public static class ProjektPruefDatenFactory
             schema.WrgBilanzText ?? string.Empty,
             schema.WrgEpsBegrenzt,
             schema.WrgEnabled && schema.WrgEpsT_Fehlt,
+            schema.SollwertKonfliktText,
             wasserseite);
     }
 }

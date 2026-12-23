@@ -21,7 +21,17 @@ public partial class SchemaViewModel
     /// Identifikation). Gleiche Instanz wie <c>FunctionalDescriptionViewModel.Options</c>;
     /// wird von <c>AnlageContentVm</c> gesetzt.
     /// </summary>
-    public FunctionalDescriptionOptions? FunktionsbeschriebDetails { get; set; }
+    public FunctionalDescriptionOptions? FunktionsbeschriebDetails
+    {
+        get => _funktionsbeschriebDetails;
+        set
+        {
+            _funktionsbeschriebDetails = value;
+            // Die Schalter der Wärmerückgewinnung stehen auch im Sequenz-Editor: gleich abgleichen.
+            SpiegleSequenzenInDetails();
+        }
+    }
+    private FunctionalDescriptionOptions? _funktionsbeschriebDetails;
 
     /// <summary>
     /// Zentrale Komponenten-Registry der Anlage (gleiche Instanz wie
@@ -142,7 +152,14 @@ public partial class SchemaViewModel
                 SupplyVdot_m3h, ExtractVdot_m3h, Volumenstrom_m3h,
                 WrgEnabled, WrgEpsT_text,
                 DuctLoss.TotalSupplyPa, DuctLoss.TotalExhaustPa,
-                o) is { } auslegung)
+                o, DuctLoss.NetworkSupplyPa, DuctLoss.NetworkExhaustPa,
+                frostschutzRegister: RegisterFrostschutzAktuell() is not null,
+                wrgFolMin_C: Services.Regeltechnik.FrostschutzLogik.WrgFolMin(DerivedControlConcept),
+                sequenzHeizen_C: DerivedControlConcept.Functions.HeizregisterEnabled
+                    ? DerivedControlConcept.HeaterSequence?.SollwertZuluft_C : null,
+                sequenzKuehlen_C: DerivedControlConcept.Functions.KuehlregisterEnabled
+                    ? DerivedControlConcept.CoolerSequence?.SollwertZuluft_C : null,
+                sequenzFrost_C: RegisterFrostschutzAktuell()?.Grenzwert_C) is { } auslegung)
             blocks.Add(auslegung);
 
         if (FunktionsbeschriebChapterBuilder.BuildSequenzen(FunktionsSequenzen) is { } sequenzen)

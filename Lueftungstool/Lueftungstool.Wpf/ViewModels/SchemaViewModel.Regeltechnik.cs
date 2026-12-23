@@ -665,7 +665,11 @@ public partial class SchemaViewModel
         if (RegeltechnikRows.Any(r => r.Device.Typ == ApparatTyp.Befeuchter))
             AvailableSequenceModules.Add(SequenceModuleHumidifier);
 
-        if (ReglFrostschutzSteuerung || ReglBrandfall || ReglFreigabeNachlauf)
+        // Der Frostgrenzwert der Sicherheitssequenz steht im Regelkreis «Frostschutz», sobald der
+        // Frostschutz der Anlage eingeschaltet ist – auch ohne die Schalter der Regelfunktionen.
+        // Der Editor ist darum immer erreichbar, wenn es die Sequenz gibt.
+        if (ReglFrostschutzSteuerung || ReglBrandfall || ReglFreigabeNachlauf
+            || DerivedControlConcept.SafetySequence is not null)
             AvailableSequenceModules.Add(SequenceModuleSafety);
 
         SelectedSequenceModule = AvailableSequenceModules.Contains(previousSelection)
@@ -930,7 +934,28 @@ public partial class SchemaViewModel
             ProjectRegeltechnikRows(),
             DerivedControlConcept.FanSequence,
             OperatingStageRows.Select(r => r.ToDefinition()).ToList(),
-            SnapshotRegeltechnikFlags());
+            SnapshotRegeltechnikFlags(),
+            SequenzAngabenAktuell());
+    }
+
+    /// <summary>
+    /// Angaben der Sequenz-Editoren für die Funktionssequenzen: dieselben Zeiten, Grenzwerte und
+    /// Schutzaktionen, die auch in den Kapiteln des Funktionsbeschriebs stehen.
+    /// </summary>
+    private SequenzAngaben SequenzAngabenAktuell()
+    {
+        var cc = DerivedControlConcept;
+        var sicherheit = cc.SafetySequence;
+
+        return new SequenzAngaben(
+            Freigabe: sicherheit?.FreigabeLogik ?? cc.OperatingMode.Startlogik,
+            Vorlaufzeit_min: sicherheit is { VorlaufEnabled: true } ? sicherheit.Vorlaufzeit_min : null,
+            Nachlaufzeit_min: sicherheit is { NachlaufEnabled: true } ? sicherheit.Nachlaufzeit_min : null,
+            Frost: RegisterFrostschutzAktuell(),
+            Ventil: FrostschutzLogik.VentilName(cc.HeaterSequence?.Medium ?? HeaterMedium.Wasser),
+            BrandfallVentilatorenStop: sicherheit?.BrandfallVentilatorenStop ?? true,
+            BrandfallKlappenSchliessen: sicherheit?.BrandfallKlappenSchliessen ?? true,
+            BrandfallVerzoegerung_s: sicherheit?.BrandfallVerzoegerung_s ?? 0);
     }
 
     // ── Override management ───────────────────────────────────────────────────

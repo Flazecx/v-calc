@@ -76,6 +76,8 @@
                                FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal">
                         <TextBox Text="{Binding HeaterSeqVorlaufMax, UpdateSourceTrigger=LostFocus}"
+                                 IsEnabled="{Binding HeaterSeqMitWasser}"
+                                 ToolTip="Gilt für Lufterhitzer mit Heizwasser."
                                  Width="70" FontSize="12" Padding="6,4"/>
                         <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
                                    VerticalAlignment="Center"/>
@@ -86,6 +88,8 @@
                     <ComboBox Grid.Row="8" Grid.Column="1"
                               ItemsSource="{Binding AvailableFroststrategien}"
                               SelectedItem="{Binding HeaterSeqFroststrategie, Mode=TwoWay}"
+                              IsEnabled="{Binding HeaterSeqKannEinfrieren}"
+                              ToolTip="Schutzaktion des Frostschutzes – dieselbe Angabe wie im Editor «Sicherheit». Ein Elektro-Lufterhitzer kann nicht einfrieren."
                               FontSize="12" Padding="6,4"/>
                 </Grid>
             </DockPanel>
@@ -114,14 +118,16 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                               TextWrapping="Wrap"
                                FontSize="12" Foreground="{DynamicResource TextSecondary}">
-                        <Run Text="Frost-Grenzwert:"/>
+                        <Run Text="Auslösetemperatur am Frostschutzthermostat – dieselbe Zahl wie im Editor «Sicherheit» und in der Detailkarte «Frostschutzsteuerung»."/>
                     </TextBlock>
 
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="Grenzwert"
                                FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
                         <TextBox Text="{Binding HeaterSeqFrostGrenzwert, UpdateSourceTrigger=LostFocus}"
+                                 IsEnabled="{Binding HeaterSeqKannEinfrieren}"
                                  Width="70" FontSize="12" Padding="6,4"/>
                         <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
                                    VerticalAlignment="Center"/>
@@ -142,16 +148,24 @@
                                Foreground="{DynamicResource TextSecondary}"/>
                 </Border>
                 <StackPanel Margin="12,10">
-                    <CheckBox IsChecked="{Binding HeaterSeqKaskade, Mode=TwoWay}" Margin="0,0,0,6">
-                        <TextBlock Text="Kaskadenregelung (WRG → Heizregister)" FontSize="12"/>
+                    <!-- derselbe Schalter wie die Regelart «Kaskadenregelung» des Apparats -->
+                    <CheckBox IsChecked="{Binding HeaterSeqKaskade, Mode=TwoWay}" Margin="0,0,0,6"
+                              ToolTip="Die Raumtemperatur führt, die Zulufttemperatur folgt. Derselbe Schalter wie die Regelart «Kaskadenregelung» des Lufterhitzers im Register «Konfiguration».">
+                        <TextBlock Text="Kaskadenregelung (Raumtemperatur führt die Zulufttemperatur)" FontSize="12"/>
                     </CheckBox>
-                    <CheckBox IsChecked="{Binding HeaterSeqWrgVorrang, Mode=TwoWay}" Margin="0,0,0,6">
+                    <!-- derselbe Schalter wie die Priorität «Vor Heizregister» der Wärmerückgewinnung -->
+                    <CheckBox IsChecked="{Binding HeaterSeqWrgVorrang, Mode=TwoWay}" Margin="0,0,0,6"
+                              IsEnabled="{Binding WrgEnabled}"
+                              ToolTip="Stellt die Priorität der Wärmerückgewinnung: ein = «Vor Heizregister». Ohne Wärmerückgewinnung ohne Wirkung.">
                         <TextBlock Text="WRG-Vorrang (WRG vor Heizregister nutzen)" FontSize="12"/>
                     </CheckBox>
                     <CheckBox IsChecked="{Binding HeaterSeqFreigabeNachAussen, Mode=TwoWay}" Margin="0,0,0,6">
                         <TextBlock Text="Freigabe nach Aussentemperatur" FontSize="12"/>
                     </CheckBox>
-                    <CheckBox IsChecked="{Binding HeaterSeqFrostschutzEnabled, Mode=TwoWay}" Margin="0,0,0,0">
+                    <!-- derselbe Schalter wie «Frostschutz aktiv» im Editor «Sicherheit» -->
+                    <CheckBox IsChecked="{Binding HeaterSeqFrostschutzEnabled, Mode=TwoWay}" Margin="0,0,0,0"
+                              IsEnabled="{Binding HeaterSeqKannEinfrieren}"
+                              ToolTip="Derselbe Schalter wie «Frostschutz aktiv» im Editor «Sicherheit». Voraussetzung ist der Schalter «Frostschutz» im Schema.">
                         <TextBlock Text="Frostschutzüberwachung aktiv" FontSize="12"/>
                     </CheckBox>
                 </StackPanel>

@@ -55,6 +55,9 @@ public partial class SchemaViewModel
     {
         var derived = SchemaToControlConceptMapper.Map(this);
         MergeUserValues(derived, _controlConceptUserValues);
+        // Sequenzen, die es noch nicht gibt, entstehen gleich mit Startwerten
+        var heizSequenzNeu = derived.HeaterSequence is null;
+        var kuehlSequenzNeu = derived.CoolerSequence is null;
         EnsureDefaultOperatingStagePrograms(derived);
         EnsureDefaultFanSequence(derived);
         EnsureDefaultWrgSequence(derived);
@@ -62,10 +65,16 @@ public partial class SchemaViewModel
         EnsureDefaultCoolerSequence(derived);
         EnsureDefaultHumidifierSequence(derived);
         EnsureDefaultSafetySequence(derived);
+        UebernehmeDetailSollwerte(derived, heizSequenzNeu, kuehlSequenzNeu);
+        // Schalter, die auch an anderer Stelle stehen (Regelart, Regelfunktion), folgen ihrer Quelle
+        GleicheVerknuepfteSchalterAb(derived);
         _derivedControlConcept = derived;
         OnPropertyChanged(nameof(DerivedControlConcept));
         RebuildOperatingStageRows();
         SyncSequenceModulesFromModel();
+        SpiegleSequenzenInDetails();
+        // die Funktionssequenzen nennen Zeiten und Grenzwerte der Sequenz-Editoren
+        UpdateFunktionsSequenzen();
         RebuildFunctionBlocks();
         RebuildRegelkreise();
     }
@@ -84,6 +93,13 @@ public partial class SchemaViewModel
     {
         _controlConceptUserValues = saved;
         RebuildDerivedControlConcept();
+
+        // Der Sequenztext und die Auswahl der Sequenz-Editoren hängen am eben geladenen
+        // Stufenprogramm. Ohne diesen Neuaufbau nannte der Funktionsbeschrieb nach dem Öffnen
+        // einer Projektdatei die Startwerte der Stufen statt der gespeicherten.
+        RebuildSequenceEditorModules();
+        UpdateFunktionsSequenzen();
+        RebuildFunctionBlocks();
     }
 
     /// <summary>
@@ -96,6 +112,24 @@ public partial class SchemaViewModel
         var trigger = LastChangeTrigger;
         LastChangeTrigger = null;
         return trigger;
+    }
+
+    /// <summary>
+    /// Eine neu entstandene Sequenz beginnt mit dem Zuluft-Sollwert, der in der Detailkarte des
+    /// Apparats schon eingetragen ist – nicht mit dem Startwert daneben.
+    /// </summary>
+    private void UebernehmeDetailSollwerte(ControlConceptDefinition derived, bool heizSequenzNeu, bool kuehlSequenzNeu)
+    {
+        var o = FunktionsbeschriebDetails;
+        if (o is null) return;
+
+        if (heizSequenzNeu && derived.HeaterSequence is { } h
+            && Lueftungstool.Core.Parsing.Parse.DoubleOrNull(o.SollZulufttemperaturHeizfall) is double heizen)
+            h.SollwertZuluft_C = heizen;
+
+        if (kuehlSequenzNeu && derived.CoolerSequence is { } k
+            && Lueftungstool.Core.Parsing.Parse.DoubleOrNull(o.SollZulufttemperaturKuehlung) is double kuehlen)
+            k.SollwertZuluft_C = kuehlen;
     }
 
     // ── Private merge helper ─────────────────────────────────────────────────
@@ -260,11 +294,9 @@ public partial class SchemaViewModel
 
     private static void EnsureDefaultSafetySequence(ControlConceptDefinition derived)
     {
+        // Die Sequenz gibt es immer: ihr Editor ist stets erreichbar, und eine Eingabe dort
+        // braucht ein Ziel. Was eingeschaltet ist, bestimmen weiterhin die Schalter darin.
         if (derived.SafetySequence is not null) return;
-        if (!derived.Safety.FrostschutzEnabled &&
-            !derived.Safety.BrandfallEnabled &&
-            derived.OperatingMode.Startlogik == StartlogikTyp.Manuell)
-            return;
         derived.SafetySequence = new SafetySequenceDefinition
         {
             FrostschutzEnabled = derived.Safety.FrostschutzEnabled,
@@ -286,6 +318,12 @@ public partial class SchemaViewModel
                 nameof(FrostschutzEnabled))
             {
                 OnRegeltechnikStateChanged();
+            }
+            else if (e.PropertyName is nameof(FrostLimit_C_text))
+            {
+                // «FOL min» der Auslegung ist die Frostgrenze der Wärmerückgewinnung im
+                // Funktionsbeschrieb und im Regelkreis: beide folgen der Eingabe.
+                RebuildDerivedControlConcept();
             }
         };
 

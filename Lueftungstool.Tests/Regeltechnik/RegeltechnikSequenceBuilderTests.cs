@@ -126,7 +126,7 @@ public class RegeltechnikSequenceBuilderTests
             false, false, false, false, false, false, false, false, false,
             FreigabeNachlauf: true));
 
-        Assert.Contains("4. Ventilatoren stoppen", text);
+        Assert.Contains("1. Ventilatoren stoppen", text);
         Assert.Contains("Nachlaufzeit aktiv", text);
     }
 
@@ -181,8 +181,8 @@ public class RegeltechnikSequenceBuilderTests
             "  4. Heizregister freigeben: Lufterhitzer",
             "",
             "=== Ausschalt-Sequenz ===",
-            "  2. Heizregister auf Minimalstellung",
-            "  4. Ventilatoren stoppen",
+            "  1. Heizregister auf Minimalstellung",
+            "  2. Ventilatoren stoppen",
             "     → Nachlaufzeit aktiv (gemäss Einstellung)",
             "",
             "=== Frostschutz-Sequenz ===",
@@ -193,5 +193,140 @@ public class RegeltechnikSequenceBuilderTests
             "  Wiederanlauf: Nur nach Quittierung und Temperaturprüfung");
 
         Assert.Equal(expected, text);
+    }
+
+    // ── Mit den Angaben der Sequenz-Editoren ─────────────────────────────────
+
+    private static SequenzAngaben Angaben(
+        StartlogikTyp freigabe = StartlogikTyp.Zeitprogramm,
+        int? vorlauf = null,
+        int? nachlauf = null,
+        RegisterFrostschutz? frost = null,
+        string ventil = "Heizventil",
+        bool stop = true,
+        bool klappen = true,
+        int brandVerzoegerung = 0)
+        => new(freigabe, vorlauf, nachlauf, frost, ventil, stop, klappen, brandVerzoegerung);
+
+    [Fact]
+    public void Schritte_SindFortlaufendNummeriert()
+    {
+        // Ohne Lufterhitzer keine Lücke in der Nummerierung
+        var rows = new[]
+        {
+            new RegeltechnikRowData(ApparatTyp.Ventilator,  "ZUL-V1", "FU"),
+            new RegeltechnikRowData(ApparatTyp.Luftkuehler, "LK-1",   "Stetig"),
+        };
+
+        var text = Build(rows: rows);
+
+        Assert.Contains("  3. Ventilatoren starten: ZUL-V1", text);
+        Assert.Contains("  4. Kühlregister freigeben: LK-1", text);
+        Assert.Contains("  1. Kühlregister sperren", text);
+        Assert.Contains("  2. Ventilatoren stoppen", text);
+    }
+
+    [Fact]
+    public void MitAngaben_OhneFrostschutzDerRegister_KeineFrostpruefungUndKeineFrostsequenz()
+    {
+        // Regelfunktion «Frostschutz» ein, aber nichts, was einfrieren kann
+        var flags = new RegeltechnikFlags(
+            false, false, false, false, false,
+            FrostschutzSteuerung: true,
+            false, false, false, false);
+
+        var text = RegeltechnikSequenceBuilder.Build(
+            Array.Empty<RegeltechnikRowData>(), null, Array.Empty<OperatingStageDefinition>(), flags, Angaben());
+
+        Assert.DoesNotContain("Frostschutz", text);
+        Assert.Contains("  1. Freigabeprüfung: Zeitprogramm aktiv?", text);
+        Assert.Contains("  2. Ventilatoren starten", text);
+    }
+
+    [Fact]
+    public void MitAngaben_Frostsequenz_NenntGrenzwertVerzoegerungUndSchutzaktion()
+    {
+        var frost = new RegisterFrostschutz(6.5, FrostrategieTyp.Umluft, 45, AmLufterhitzer: true);
+
+        var text = RegeltechnikSequenceBuilder.Build(
+            Array.Empty<RegeltechnikRowData>(), null, Array.Empty<OperatingStageDefinition>(),
+            default, Angaben(frost: frost, ventil: "Dampfventil"));
+
+        Assert.Contains("Frostschutzprüfung: Frostschutzthermostat OK?", text);
+        Assert.Contains($"  Auslösung: Frostschutzthermostat unterschreitet Grenzwert ({6.5:F1} °C), Verzögerung 45 s", text);
+        Assert.Contains("  2. Dampfventil vollständig öffnen (100 %)", text);
+        Assert.Contains("  3. Anlage auf Umluftbetrieb umstellen", text);
+    }
+
+    [Fact]
+    public void MitAngaben_FrostNurAmLuftkuehler_OhneVentil()
+    {
+        var frost = new RegisterFrostschutz(5, FrostrategieTyp.VentilatorAus, null, AmLufterhitzer: false);
+
+        var text = RegeltechnikSequenceBuilder.Build(
+            Array.Empty<RegeltechnikRowData>(), null, Array.Empty<OperatingStageDefinition>(),
+            default, Angaben(frost: frost));
+
+        Assert.DoesNotContain("ventil", text);
+        Assert.Contains("  2. Ventilatoren sperren (Verriegelung aktiv)", text);
+    }
+
+    [Theory]
+    [InlineData(StartlogikTyp.ExterneFreigabe, "Freigabeprüfung: externes Freigabesignal aktiv?")]
+    [InlineData(StartlogikTyp.Kombiniert, "Freigabeprüfung: Zeitprogramm und externes Freigabesignal aktiv?")]
+    [InlineData(StartlogikTyp.Manuell, "Anlage von Hand eingeschaltet")]
+    public void MitAngaben_Freigabe_FolgtDerFreigabelogik(StartlogikTyp logik, string erwartet)
+    {
+        var text = RegeltechnikSequenceBuilder.Build(
+            Array.Empty<RegeltechnikRowData>(), null, Array.Empty<OperatingStageDefinition>(),
+            default, Angaben(freigabe: logik));
+
+        Assert.Contains("  1. " + erwartet, text);
+    }
+
+    [Fact]
+    public void MitAngaben_VorUndNachlauf_MitIhrerZeit()
+    {
+        var mit = RegeltechnikSequenceBuilder.Build(
+            Array.Empty<RegeltechnikRowData>(), null, Array.Empty<OperatingStageDefinition>(),
+            default, Angaben(vorlauf: 4, nachlauf: 12));
+
+        Assert.Contains("  2. Vorlaufzeit 4 min: Luftklappen öffnen, Register vorwärmen", mit);
+        Assert.Contains("  3. Ventilatoren starten", mit);
+        Assert.Contains("     → Nachlaufzeit 12 min, danach Luftklappen schliessen", mit);
+
+        // Regelfunktion «Freigabe/Nachlauf» ein, Nachlauf im Editor aus: kein Nachlauf im Text
+        var ohne = RegeltechnikSequenceBuilder.Build(
+            Array.Empty<RegeltechnikRowData>(), null, Array.Empty<OperatingStageDefinition>(),
+            new RegeltechnikFlags(false, false, false, false, false, false, false, false, false, FreigabeNachlauf: true),
+            Angaben());
+
+        Assert.DoesNotContain("Nachlauf", ohne);
+        Assert.DoesNotContain("Vorlauf", ohne);
+    }
+
+    [Fact]
+    public void MitAngaben_Brandfall_FolgtDenEingaben()
+    {
+        var flags = new RegeltechnikFlags(
+            false, false, false, false, false, false, false, false,
+            Brandfall: true,
+            false);
+
+        var nurKlappen = RegeltechnikSequenceBuilder.Build(
+            Array.Empty<RegeltechnikRowData>(), null, Array.Empty<OperatingStageDefinition>(),
+            flags, Angaben(stop: false, brandVerzoegerung: 20));
+
+        Assert.DoesNotContain("Ventilatoren", nurKlappen.Substring(nurKlappen.IndexOf("=== Brandfall-Sequenz ===", StringComparison.Ordinal)));
+        Assert.Contains("  1. Brandschutzklappen (BSK) nach 20 s schliessen", nurKlappen);
+        Assert.Contains("  3. Alarm ausgeben: Brandfall aktiv", nurKlappen);
+
+        var nurStop = RegeltechnikSequenceBuilder.Build(
+            Array.Empty<RegeltechnikRowData>(), null, Array.Empty<OperatingStageDefinition>(),
+            flags, Angaben(klappen: false));
+
+        Assert.Contains("  1. Alle Ventilatoren sofort stoppen", nurStop);
+        Assert.DoesNotContain("Brandschutzklappen", nurStop);
+        Assert.Contains("  2. Alarm ausgeben: Brandfall aktiv", nurStop);
     }
 }

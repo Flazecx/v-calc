@@ -454,7 +454,7 @@ public static class IoListGenerator
     private static void AddBrandfallIo(AddFunc add)
     {
         const string src = "Brandfallsteuerung (global)";
-        add("B-BMA", "Brandfallsignal EMA", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Freigabe, "EMA", "Potentialfreier Kontakt", sourceDescription: src);
+        add("B-BMA", "Brandfallsignal BMA", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Freigabe, "BMA", "Potentialfreier Kontakt", sourceDescription: src);
         add("A-BFK", "Klappenbefehl Brandfall", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Aktor, "BSK", "Brandschutzklappen schliessen", sourceDescription: src);
         add("A-BFV", "Ventilatoren Stop Brandfall", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Verriegelung, "DDC", "Alle Ventilatoren stoppen", sourceDescription: src);
         add("B-BFR", "Rückmeldung Klappen Brandfall", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "BSK", "Klappenstellung kontrollieren", sourceDescription: src);

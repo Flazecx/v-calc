@@ -114,6 +114,8 @@ public static class SchemaToControlConceptMapper
         {
             FrostschutzEnabled = schema.FrostschutzEnabled,
             BrandfallEnabled   = schema.ReglBrandfall,
+            // Frostgrenze der Wärmerückgewinnung: der Wert der Auslegung, dort wo sie ihn anwendet.
+            WrgFolMin_C        = schema.WrgFolMinWirksam ? schema.FrostLimit_C : null,
             // Filterüberwachung nur beschreiben, wenn auch ein Filter im Schema ist —
             // sonst behauptet der Funktionsbeschrieb eine Überwachung ohne Gerät.
             FilteralarmEnabled = schema.Devices.Any(d => d.Typ == ApparatTyp.Filter),

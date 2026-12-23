@@ -144,6 +144,7 @@ public class ControlConceptGeneratorTests
         var concept = new ControlConceptDefinition
         {
             Safety = new SafetyConfig { FrostschutzEnabled = true },
+            Functions = new FunctionConfig { HeizregisterEnabled = true },
         };
         var result = new ControlConceptGenerator(new[] { new FrostProtectionRule() }).Generate(concept);
 

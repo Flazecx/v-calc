@@ -219,7 +219,7 @@ public partial class SchemaViewModel
     }
 
     /// <summary>
-    /// Orthogonale (Manhattan-)Führung wie im Siemens-Regelschema: vom Regler-Knoten waagrecht auf
+    /// Orthogonale (Manhattan-)Führung wie in einem üblichen Regelschema: vom Regler-Knoten waagrecht auf
     /// der Grundlinie (Reglerhöhe <paramref name="trunkY"/>) bis über/unter den Sensor/Aktor, dann
     /// senkrecht auf dessen Anschluss. Angedockt wird an die AUSSENKANTE des Kopfes (zur Reglerseite),
     /// damit der senkrechte Teil NEBEN dem Fühlerstiel liegt und ihn nicht verdeckt.

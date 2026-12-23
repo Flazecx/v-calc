@@ -18,6 +18,4 @@ public class WrgSequenceDefinition
     public double BypassUmschaltpunkt_C { get; set; } = 18.0;
     public bool FreigabeNachAussentemperatur { get; set; } = true;
     public double FreigabeGrenzwert_C { get; set; } = 5.0;
-    public bool FrostschutzIntegration { get; set; } = true;
-    public double MinAussentemperaturFrost_C { get; set; } = -5.0;
 }

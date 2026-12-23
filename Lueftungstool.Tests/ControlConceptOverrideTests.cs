@@ -29,10 +29,12 @@ public class ControlConceptOverrideTests
         var concept = new ControlConceptDefinition
         {
             Safety = new SafetyConfig { FrostschutzEnabled = true },
+            Functions = new FunctionConfig { WrgEnabled = true },
         };
 
         var result = new ControlConceptGenerator(new IControlRule[]
         {
+            new HeatRecoveryRule(),
             new FrostProtectionRule(),
         }).Generate(concept);
 

@@ -27,7 +27,13 @@ public static class RegelkreisBuilder
         var fans = apparate.Where(a => a.Typ == ApparatTyp.Ventilator).ToList();
 
         // ── Zulufttemperatur-Kreis (Sequenz/Split-Range über Kühler/WRG/Erhitzer) ──
-        if (cc.HeaterSequence != null || cc.CoolerSequence != null || cc.WrgSequence != null)
+        // Sequenzen bleiben in den Nutzerwerten erhalten, auch wenn ihr Apparat aus dem Schema
+        // entfernt wurde. Ein Regelkreis entsteht nur für das, was die Anlage hat.
+        bool mitWrg = cc.WrgSequence != null && cc.Functions.WrgEnabled;
+        bool mitErhitzer = cc.HeaterSequence != null && heater != null;
+        bool mitKuehler = cc.CoolerSequence != null && cooler != null;
+
+        if (mitErhitzer || mitKuehler || mitWrg)
             result.Add(BuildZulufttemperatur(cc, heater, cooler));
 
         // ── Feuchte-Kreis ──
@@ -41,12 +47,16 @@ public static class RegelkreisBuilder
             result.Add(BuildVolumenstrom(fans, cc.Functions.DruckregelungEnabled));
 
         // ── Überlagerte Begrenzer ──
-        if ((cc.HeaterSequence?.FrostschutzEnabled ?? false)
-            || (cc.SafetySequence?.FrostschutzEnabled ?? false)
-            || (cc.WrgSequence?.FrostschutzIntegration ?? false))
-        {
-            result.Add(BuildFrostBegrenzer(cc, heater));
-        }
+        // Zwei verschiedene Dinge (siehe FrostschutzLogik): der Frostschutz der Register und der
+        // Schutz der Wärmerückgewinnung vor Vereisung mit «FOL min» der Auslegung als Grenze.
+        if (FrostschutzLogik.Register(cc, heater != null, cooler != null) is { Grenzwert_C: double frostGrenzwert } registerFrost)
+            result.Add(BuildFrostBegrenzer(
+                registerFrost.AmLufterhitzer ? heater : null,
+                frostGrenzwert,
+                FrostschutzLogik.VentilName(cc.HeaterSequence?.Medium ?? HeaterMedium.Wasser)));
+
+        if (FrostschutzLogik.WrgFolMin(cc) is double folMin)
+            result.Add(BuildVereisungsBegrenzer(folMin));
 
         if ((cc.CoolerSequence?.TaupunktbegrenzungEnabled ?? false) && cooler != null)
             result.Add(BuildTaupunktBegrenzer(cc.CoolerSequence!, cooler));
@@ -69,20 +79,24 @@ public static class RegelkreisBuilder
         // Wärmequellen (WRG, Erhitzer) im oberen Bereich (50..100 %), Reihenfolge nach Priorität.
         bool wrgNachHeizer = cc.WrgSequence?.Prioritaet == WrgPrioritaet.NachHeizregister;
         var waerme = new List<(string Label, int? Dev, int Rank)>();
-        if (cc.WrgSequence != null) waerme.Add(("WRG", null, wrgNachHeizer ? 30 : 20));
+        if (cc.WrgSequence != null && cc.Functions.WrgEnabled) waerme.Add(("WRG", null, wrgNachHeizer ? 30 : 20));
         if (cc.HeaterSequence != null && heater != null) waerme.Add(("Heizregister", heater.DeviceId, wrgNachHeizer ? 20 : 30));
         waerme = waerme.OrderBy(w => w.Rank).ToList();
 
+        // «Parallel»: Wärmerückgewinnung und Lufterhitzer teilen sich denselben Bereich des
+        // Reglerausgangs und werden gleichzeitig ausgesteuert.
+        bool parallel = cc.WrgSequence?.Prioritaet == WrgPrioritaet.Parallel && waerme.Count > 1;
+
         const double heatStart = 50;
-        double span = (100 - heatStart) / Math.Max(1, waerme.Count);
+        double span = parallel ? 100 - heatStart : (100 - heatStart) / Math.Max(1, waerme.Count);
         for (int i = 0; i < waerme.Count; i++)
         {
             stell.Add(new Stellglied
             {
                 DeviceId = waerme[i].Dev,
                 Label = waerme[i].Label,
-                SplitVon = Math.Round(heatStart + i * span),
-                SplitBis = Math.Round(heatStart + (i + 1) * span),
+                SplitVon = Math.Round(parallel ? heatStart : heatStart + i * span),
+                SplitBis = Math.Round(parallel ? 100 : heatStart + (i + 1) * span),
             });
         }
 
@@ -95,8 +109,12 @@ public static class RegelkreisBuilder
                 Reihenfolge = i + 1, SplitVon = ordered[i].SplitVon, SplitBis = ordered[i].SplitBis,
             };
 
-        bool kaskade = (cc.HeaterSequence?.KaskadenregelungEnabled ?? false)
-                       || (cc.CoolerSequence?.KaskadenregelungEnabled ?? false);
+        // Nur Sequenzen, deren Apparat die Anlage hat (siehe Build).
+        var erhitzerSeq = heater != null ? cc.HeaterSequence : null;
+        var kuehlerSeq = cooler != null ? cc.CoolerSequence : null;
+
+        bool kaskade = (erhitzerSeq?.KaskadenregelungEnabled ?? false)
+                       || (kuehlerSeq?.KaskadenregelungEnabled ?? false);
 
         var art = kaskade ? ReglerArt.Kaskade
                  : ordered.Count > 1 ? ReglerArt.Sequenz
@@ -105,7 +123,11 @@ public static class RegelkreisBuilder
         // Messgröße sitzt nach dem letzten temperaturbeeinflussenden Apparat.
         var downstreamDev = ordered.LastOrDefault(s => s.DeviceId != null)?.DeviceId ?? heater?.DeviceId ?? cooler?.DeviceId;
 
-        double sollwert = cc.HeaterSequence?.SollwertZuluft_C ?? cc.CoolerSequence?.SollwertZuluft_C ?? 20.0;
+        // Ohne Lufterhitzer und Luftkühler führt die Wärmerückgewinnung den Kreis allein; ihr
+        // Sollwert steht dann bei den allgemeinen Sollwerten und ist im WRG-Editor einzutragen.
+        double sollwert = erhitzerSeq?.SollwertZuluft_C
+                          ?? kuehlerSeq?.SollwertZuluft_C
+                          ?? cc.Setpoints.SollZulufttemperaturHeizen;
 
         return new Regelkreis
         {
@@ -145,7 +167,8 @@ public static class RegelkreisBuilder
             {
                 new Stellglied { DeviceId = humidifier.DeviceId, Label = "Befeuchter", Reihenfolge = 1, SplitVon = 0, SplitBis = 100 },
             },
-            DefaultSollwert = Math.Round((seq.SollwertMin_Percent + seq.SollwertMax_Percent) / 2.0),
+            // Der Befeuchter hält die untere Grenze des Feuchtebands – so steht es auch im Kapitel.
+            DefaultSollwert = seq.SollwertMin_Percent,
             SollwertEinheit = "%",
         };
 
@@ -173,13 +196,11 @@ public static class RegelkreisBuilder
         };
     }
 
-    private static Regelkreis BuildFrostBegrenzer(ControlConceptDefinition cc, ApparatInfo? heater)
+    private static Regelkreis BuildFrostBegrenzer(ApparatInfo? heater, double grenz, string ventil)
     {
         var stell = heater != null
-            ? new[] { new Stellglied { DeviceId = heater.DeviceId, Label = "Heizventil (auf)", Reihenfolge = 1, SplitVon = 0, SplitBis = 100 } }
+            ? new[] { new Stellglied { DeviceId = heater.DeviceId, Label = ventil + " (auf)", Reihenfolge = 1, SplitVon = 0, SplitBis = 100 } }
             : Array.Empty<Stellglied>();
-
-        double grenz = cc.HeaterSequence?.FrostGrenzwert_C ?? cc.SafetySequence?.FrostGrenzwert_C ?? 5.0;
 
         return new Regelkreis
         {
@@ -192,13 +213,39 @@ public static class RegelkreisBuilder
             Vorrang = 100,
             Messgroesse = new RegelkreisEndpoint
             {
-                Label = "Frostschutz (Register/Fortluft)", Rolle = EndpointRolle.Messgroesse, SensorSubtype = SensorSubtype.Frost,
+                Label = "Frostschutzthermostat Register", Rolle = EndpointRolle.Messgroesse, SensorSubtype = SensorSubtype.Frost,
             },
             Stellglieder = stell,
             DefaultSollwert = grenz,
             SollwertEinheit = "°C",
         };
     }
+
+    /// <summary>
+    /// Schutz der Wärmerückgewinnung vor Vereisung: hält die Fortluft nach dem Übertrager über
+    /// «FOL min» der Auslegung und nimmt dazu die Leistung der Wärmerückgewinnung zurück.
+    /// </summary>
+    private static Regelkreis BuildVereisungsBegrenzer(double folMin)
+        => new()
+        {
+            Key = "VereisungsschutzWrg",
+            Label = "Vereisungsschutz WRG (überlagert)",
+            Regelgroesse = Regelgroesse.Frostschutz,
+            ReglerArt = ReglerArt.Begrenzer,
+            ReglerKuerzel = "TS",
+            IstBegrenzer = true,
+            Vorrang = 95,
+            Messgroesse = new RegelkreisEndpoint
+            {
+                Label = "Fortlufttemperatur nach WRG", Rolle = EndpointRolle.Messgroesse, SensorSubtype = SensorSubtype.Temperature,
+            },
+            Stellglieder = new[]
+            {
+                new Stellglied { Label = "WRG (zurücknehmen)", Reihenfolge = 1, SplitVon = 0, SplitBis = 100 },
+            },
+            DefaultSollwert = folMin,
+            SollwertEinheit = "°C",
+        };
 
     private static Regelkreis BuildTaupunktBegrenzer(CoolerSequenceDefinition seq, ApparatInfo cooler)
         => new()
