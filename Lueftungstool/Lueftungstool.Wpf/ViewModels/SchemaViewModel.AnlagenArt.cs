@@ -56,6 +56,9 @@ public partial class SchemaViewModel
 
     partial void OnAnlagenArtChanged(AnlagenArt value)
     {
+        // Ein zurückgeholter Apparat könnte in einem Luftweg liegen, den es nicht mehr gibt.
+        _historyService?.Clear();
+
         // WRG ist bei unidirektionalen Anlagen nicht sinnvoll → zwangsweise aus.
         // (Löst über OnWrgEnabledChanged einen eigenen Snap/Recalc aus.)
         if (value != AnlagenArt.ZuUndAbluft && WrgEnabled)

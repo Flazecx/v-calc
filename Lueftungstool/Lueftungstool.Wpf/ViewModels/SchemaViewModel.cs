@@ -25,21 +25,24 @@ public partial class SchemaViewModel : ObservableObject
     
     private record ParamChange(int DeviceId, string Key, string? OldValue, string? NewValue, bool Seasonal);
 
-    private readonly Stack<List<ParamChange>> _undo = new();
-    private readonly Stack<List<ParamChange>> _redo = new();
-
-    // Sammeln von Changes pro Interaktion (ein Drag = ein Batch)
+    // Fängt beim Ziehen eines h-x-Punkts auf, welche Werte sich dabei ändern
     private List<ParamChange>? _currentBatch;
-    private bool _isApplyingUndoRedo = false;
 
-    // Pluggable history service for IChange-based undo/redo (Hx drag edits etc.)
+    // Verlauf der umkehrbaren Schritte dieser Anlage: Punkt im h-x-Diagramm verschieben,
+    // Apparat löschen
     private readonly IHistoryService _historyService;
 
-    /// <summary>Undo-Befehl für den History-Dienst (Hx-Drag-Edits etc.).</summary>
+    /// <summary>Nimmt den letzten aufgezeichneten Schritt dieser Anlage zurück.</summary>
     public IRelayCommand UndoCommand { get; }
 
-    /// <summary>Redo-Befehl für den History-Dienst (Hx-Drag-Edits etc.).</summary>
+    /// <summary>Stellt den zuletzt zurückgenommenen Schritt wieder her.</summary>
     public IRelayCommand RedoCommand { get; }
+
+    /// <summary>Was «Rückgängig» als Nächstes zurücknimmt; <c>null</c>, wenn es nichts gibt.</summary>
+    public string? UndoBeschreibung => _historyService.UndoDescription;
+
+    /// <summary>Was «Wiederholen» als Nächstes wieder herstellt; <c>null</c>, wenn es nichts gibt.</summary>
+    public string? RedoBeschreibung => _historyService.RedoDescription;
 
     // Sichtbarkeit der Frostschutz-Zeile (wann macht Frostschutz überhaupt Sinn)
     public bool FrostUiVisible =>
@@ -344,20 +347,7 @@ public partial class SchemaViewModel : ObservableObject
                 d.LinkId == device.LinkId);
         }
 
-        if (SelectedDevice == device) SelectedDevice = null;
-        if (partner != null && SelectedDevice == partner) SelectedDevice = null;
-
-        // Remove IO points attached to this device (and partner if any)
-        RemoveIoPointsForDevice(device.Id);
-        if (partner != null)
-            RemoveIoPointsForDevice(partner.Id);
-
-        Devices.Remove(device);
-        if (partner != null)
-            Devices.Remove(partner);
-        RequestSnap();
-        RequestRecalc();
-        DevicesView?.Refresh();
+        _historyService.Execute(new ApparatLoeschung(this, device, partner));
     }
 
 
@@ -423,7 +413,7 @@ public partial class SchemaViewModel : ObservableObject
         }
 
         // Nur loggen, wenn sich wirklich was ändert
-        if (!_isApplyingUndoRedo && _currentBatch != null && old != value)
+        if (_currentBatch != null && old != value)
             _currentBatch.Add(new ParamChange(d.Id, key, old, value, seasonal));
 
 
@@ -489,8 +479,8 @@ public partial class SchemaViewModel : ObservableObject
     public SchemaViewModel(IHistoryService historyService)
     {
         _historyService = historyService;
-        UndoCommand = new RelayCommand(_historyService.Undo, () => _historyService.CanUndo);
-        RedoCommand = new RelayCommand(_historyService.Redo, () => _historyService.CanRedo);
+        UndoCommand = new RelayCommand(NimmSchrittZurueck, () => _historyService.CanUndo);
+        RedoCommand = new RelayCommand(StelleSchrittWiederHer, () => _historyService.CanRedo);
         _historyService.HistoryChanged += (_, _) =>
         {
             UndoCommand.NotifyCanExecuteChanged();
@@ -608,94 +598,22 @@ public partial class SchemaViewModel : ObservableObject
         InitControlConcept();
     }
 
-    public void BeginParamBatch()
+    private void NimmSchrittZurueck()
     {
-        if (_isApplyingUndoRedo) return;
-        _currentBatch = new List<ParamChange>();
+        var schritt = _historyService.UndoDescription;
+        if (schritt is null) return;
+
+        _historyService.Undo();
+        Services.ChangeLogService.Instance.Record($"Rückgängig: {schritt}", null, "zurückgenommen", tab: "Schema");
     }
 
-    public void CommitParamBatch()
+    private void StelleSchrittWiederHer()
     {
-        if (_isApplyingUndoRedo) return;
-        if (_currentBatch == null) return;
+        var schritt = _historyService.RedoDescription;
+        if (schritt is null) return;
 
-        if (_currentBatch.Count > 0)
-        {
-            _undo.Push(_currentBatch);
-            _redo.Clear();
-        }
-
-        _currentBatch = null;
-    }
-
-    public bool CanUndo => _undo.Count > 0;
-    public bool CanRedo => _redo.Count > 0;
-
-    public void Undo()
-    {
-        if (_undo.Count == 0) return;
-
-        _isApplyingUndoRedo = true;
-        try
-        {
-            var batch = _undo.Pop();
-            ApplyBatch(batch, reverse: true);
-            _redo.Push(batch);
-        }
-        finally
-        {
-            _isApplyingUndoRedo = false;
-        }
-
-        RequestRecalc();
-    }
-
-    public void Redo()
-    {
-        if (_redo.Count == 0) return;
-
-        _isApplyingUndoRedo = true;
-        try
-        {
-            var batch = _redo.Pop();
-            ApplyBatch(batch, reverse: false);
-            _undo.Push(batch);
-        }
-        finally
-        {
-            _isApplyingUndoRedo = false;
-        }
-
-        RequestRecalc();
-    }
-
-    private void ApplyBatch(List<ParamChange> batch, bool reverse)
-    {
-        foreach (var c in batch)
-        {
-            var dev = Devices.FirstOrDefault(d => d.Id == c.DeviceId);
-            if (dev == null) continue;
-
-            var value = reverse ? c.OldValue : c.NewValue;
-
-            if (c.Seasonal && IsSeasonalParam(dev.Typ, c.Key))
-            {
-                var sd = SeasonDict(dev);
-                if (string.IsNullOrWhiteSpace(value))
-                    sd.Remove(c.Key);
-                else
-                    sd[c.Key] = value;
-            }
-            else
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                    dev.Params.Remove(c.Key);
-                else
-                    dev.Params[c.Key] = value;
-            }
-
-            dev.NotifyParamsChanged();
-        }
+        _historyService.Redo();
+        Services.ChangeLogService.Instance.Record($"Wiederholen: {schritt}", null, "wiederhergestellt", tab: "Schema");
     }
 
     public void ResetForNewProject(bool recalc = false)

@@ -8,7 +8,8 @@ public partial class SchemaViewModel
 {
     // ── Hydraulischer Abgleich (luftseitig, "light") ──────────────────────
 
-    private const double RoomLinkWidth = 46.0;
+    /// <summary>Breite der Marke eines Raumanschlusses im Schema.</summary>
+    internal const double RoomLinkWidth = 46.0;
     private const double PressureTolerancePa = 0.01;
 
     /// <summary>

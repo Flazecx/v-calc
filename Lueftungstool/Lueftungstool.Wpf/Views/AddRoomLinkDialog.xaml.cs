@@ -12,9 +12,17 @@ public partial class AddRoomLinkDialog : DialogBase
     public RoomAssignmentViewModel? SelectedRoom { get; private set; }
     public Medium SelectedMedium { get; private set; }
 
-    public AddRoomLinkDialog(IReadOnlyList<RoomAssignmentViewModel> rooms)
+    /// <param name="rooms">Räume der Anlage; angeboten werden die zugewiesenen.</param>
+    /// <param name="zuluft">Hat die Anlage Zuluft?</param>
+    /// <param name="abluft">Hat die Anlage Abluft?</param>
+    public AddRoomLinkDialog(IReadOnlyList<RoomAssignmentViewModel> rooms, bool zuluft = true, bool abluft = true)
     {
         InitializeComponent();
+
+        RbZul.IsEnabled = zuluft;
+        RbAbl.IsEnabled = abluft;
+        RbZul.IsChecked = zuluft;
+        RbAbl.IsChecked = !zuluft;
 
         RoomCombo.ItemsSource = rooms.Where(r => r.IsAssigned).ToList();
 

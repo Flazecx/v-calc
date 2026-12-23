@@ -265,6 +265,11 @@ public partial class SchemaViewModel
             foreach (DeviceViewModel dev in e.OldItems)
                 dev.PropertyChanged -= Device_PropertyChanged;
 
+        // Die ganze Kette wurde ersetzt (anderes Projekt, Vorlage, Assistent): Die Schritte
+        // davor beziehen sich auf Apparate, die es nicht mehr gibt.
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+            _historyService.Clear();
+
         // Entfernte Apparate aus den eigenen Schall-Reihenfolgen nehmen
         if (e.Action != NotifyCollectionChangedAction.Add)
             PruneSoundOrder();

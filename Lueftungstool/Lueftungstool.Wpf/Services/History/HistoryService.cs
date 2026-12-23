@@ -13,6 +13,9 @@ public sealed class HistoryService : IHistoryService
     public bool CanUndo => _undoStack.Count > 0;
     public bool CanRedo => _redoStack.Count > 0;
 
+    public string? UndoDescription => _undoStack.TryPeek(out var schritt) ? schritt.Description : null;
+    public string? RedoDescription => _redoStack.TryPeek(out var schritt) ? schritt.Description : null;
+
     public event EventHandler? HistoryChanged;
 
     public void Execute(IChange change)
@@ -38,6 +41,14 @@ public sealed class HistoryService : IHistoryService
         var change = _redoStack.Pop();
         change.Apply();
         _undoStack.Push(change);
+        HistoryChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Clear()
+    {
+        if (!CanUndo && !CanRedo) return;
+        _undoStack.Clear();
+        _redoStack.Clear();
         HistoryChanged?.Invoke(this, EventArgs.Empty);
     }
 }

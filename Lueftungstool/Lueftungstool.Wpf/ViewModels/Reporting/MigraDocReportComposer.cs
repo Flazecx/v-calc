@@ -3098,8 +3098,7 @@ public static class MigraDocReportComposer
 
     /// <summary>
     /// Druckt die HX-Legende (Achsenbeschriftung + Medienzuordnung) als eigene
-    /// Seite. Die Farben entsprechen den Brushes in App.xaml (BrushAUL/ABL/
-    /// ZUL/FOL) und der MEDIUM_COLOR-Map in hx-diagram.html.
+    /// Seite. Die Farben sind jene des Diagramms (<see cref="Config.LuftartFarben"/>).
     /// </summary>
     private static void AddHxLegendPage(Section section)
     {
@@ -3156,11 +3155,11 @@ public static class MigraDocReportComposer
             row.Cells[2].AddParagraph(desc);
         }
 
-        // Farben gemäss App.xaml / hx-diagram.html (MEDIUM_COLOR)
-        var aulColor = Color.FromRgb(0x2E, 0x7D, 0x32); // BrushAUL
-        var ablColor = Color.FromRgb(0xFF, 0xA7, 0x26); // BrushABL
-        var zulColor = Color.FromRgb(0xE5, 0x39, 0x35); // BrushZUL
-        var folColor = Color.FromRgb(0x6D, 0x4C, 0x41); // BrushFOL
+        static Color Farbe(int rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+        var aulColor = Farbe(Config.LuftartFarben.Aussenluft);
+        var ablColor = Farbe(Config.LuftartFarben.Abluft);
+        var zulColor = Farbe(Config.LuftartFarben.Zuluft);
+        var folColor = Farbe(Config.LuftartFarben.Fortluft);
 
         AddMediumRow("AUL", "Aussenluft", "Eintritt in die Anlage von aussen",                        aulColor);
         AddMediumRow("ZUL", "Zuluft",     "Aufbereitete Luft zum Raum (nach WRG / Heizung / Kühlung)", zulColor);

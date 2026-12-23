@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Lueftungstool.Wpf"
              xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+             xmlns:cfg="clr-namespace:Lueftungstool.Wpf.Config"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime">
     <Application.Resources>
         <ResourceDictionary>
@@ -78,15 +79,11 @@
         <SolidColorBrush x:Key="WarningColor" Color="#E65100"/>
         <SolidColorBrush x:Key="ErrorColor" Color="#B71C1C"/>
 
-        <!-- Air Flow Colors (Enhanced) -->
-        <SolidColorBrush x:Key="BrushAUL" Color="#2E7D32"/>
-        <!-- Aussenluft (modern green) -->
-        <SolidColorBrush x:Key="BrushABL" Color="#FFA726"/>
-        <!-- Abluft (modern orange) -->
-            <SolidColorBrush x:Key="BrushZUL" Color="#E53935"/>
-            <!-- Zuluft (modern red) -->
-        <SolidColorBrush x:Key="BrushFOL" Color="#6D4C41"/>
-        <!-- Fortluft (modern brown) -->
+        <!-- Luftarten: ein Farbsatz für alle Ansichten, siehe Config/LuftartFarben.cs -->
+        <SolidColorBrush x:Key="BrushAUL" Color="{x:Static cfg:LuftartFarben.FarbeAussenluft}"/>
+        <SolidColorBrush x:Key="BrushABL" Color="{x:Static cfg:LuftartFarben.FarbeAbluft}"/>
+        <SolidColorBrush x:Key="BrushZUL" Color="{x:Static cfg:LuftartFarben.FarbeZuluft}"/>
+        <SolidColorBrush x:Key="BrushFOL" Color="{x:Static cfg:LuftartFarben.FarbeFortluft}"/>
 
         <!-- ══════════════════════════════════════════════════════════════
              Elevation Styles (shadows replace hard borders)

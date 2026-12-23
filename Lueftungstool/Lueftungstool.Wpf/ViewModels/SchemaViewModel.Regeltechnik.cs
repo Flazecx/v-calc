@@ -863,6 +863,9 @@ public partial class SchemaViewModel
             // Preserve existing entry ID so IoPoint links survive regeneration.
             if (existingIdsBySourceKey.TryGetValue(e.SourceKey, out var existingId))
                 e.Id = existingId;
+            else if (_zurueckgeholteIoIds is not null
+                     && _zurueckgeholteIoIds.TryGetValue(e.SourceKey, out var frueher))
+                e.Id = frueher; // Apparat kommt durch «Rückgängig» zurück, samt seinen Anpassungen
 
             // Apply manual field-level override if one exists for this entry.
             if (_ioPointOverrides.TryGetValue(e.Id, out var ovr))

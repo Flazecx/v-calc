@@ -84,7 +84,7 @@ public static class ProjektPruefDatenFactory
             schema.HasVdotFallbackWarning,
             schema.VdotFallbackWarningText ?? string.Empty,
             schema.WrgFrostActive,
-            schema.WrgStatusText ?? string.Empty,
+            string.IsNullOrEmpty(schema.WrgFrostText) ? schema.WrgStatusText ?? string.Empty : schema.WrgFrostText,
             schema.EnergyReport.EigeneWerteText ?? string.Empty,
             schema.WrgBilanzText ?? string.Empty,
             schema.WrgEpsBegrenzt,

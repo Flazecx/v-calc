@@ -219,7 +219,7 @@ public class UmluftPaarTests
         // Der Hinweis steht da, obwohl die Anlage normal gerechnet wird.
         Assert.StartsWith("⚠ Umluft-Hinweise:", vm.UmluftIssuesText);
         Assert.Contains("nicht miteinander verbunden", vm.UmluftIssuesText);
-        Assert.Contains("«UML +»", vm.UmluftIssuesText);
+        Assert.Contains("«Paar verbinden»", vm.UmluftIssuesText);
 
         // Gerechnet wird ohne Umluft – und das steht am Apparat.
         Assert.False(klappe.UmluftTapState.HasValue);
@@ -259,6 +259,32 @@ public class UmluftPaarTests
         Assert.Equal("", vm.UmluftIssuesText);
         Assert.StartsWith("MIX UML", klappe.StatusText);
         Assert.InRange(klappe.OutletState!.Value.T_C, 6.0, 8.5);
+    }
+
+    /// <summary>
+    /// «Paar verbinden» neben dem Umluft-Hinweis: Früher blieb nur, beide Apparate zu löschen und
+    /// samt ihren Werten neu einzugeben.
+    /// </summary>
+    [Fact]
+    public void PaarVerbinden_NurAngeboten_WennBeideHaelftenDaSind()
+    {
+        var vm = NeueAnlage();
+        var klappe = Einzeln(vm, 2, Medium.Zuluft, ApparatTyp.Mischbox, 900);
+        vm.Recalculate();
+        Assert.False(vm.UmluftVerbindbar);
+        Assert.Contains("neu anlegen", vm.UmluftIssuesText);
+
+        Einzeln(vm, 1, Medium.Abluft, ApparatTyp.UmluftAbgriff, 900);
+        vm.Recalculate();
+        Assert.True(vm.UmluftVerbindbar);
+        Assert.Contains("«Paar verbinden»", vm.UmluftIssuesText);
+
+        vm.VerbindeUmluftCommand.Execute(null);
+        vm.Recalculate();
+
+        Assert.False(vm.UmluftVerbindbar);
+        Assert.Equal("", vm.UmluftIssuesText);
+        Assert.StartsWith("MIX UML", klappe.StatusText);
     }
 
     [Fact]

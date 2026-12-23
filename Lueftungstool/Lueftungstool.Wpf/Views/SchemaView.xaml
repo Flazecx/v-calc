@@ -325,13 +325,18 @@
                             </StackPanel>
                         </Button>
                     </UniformGrid>
-                    <Button Content="UML +"
-        Margin="0,8,0,0"
-        HorizontalAlignment="Stretch"
-        Command="{Binding AddUmlCommand}"
-        Style="{StaticResource ToolbarButtonStyle}"
-        ToolTip="Umluft-Verbindung hinzufügen (Abgriff + Mischbox)"
-        AutomationProperties.Name="Umluft-Verbindung hinzufügen"/>
+                    <UniformGrid Rows="1" Columns="2" Margin="0,8,0,0">
+                        <Button Content="UML +"
+                                Command="{Binding AddUmlCommand}"
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                ToolTip="Umluft-Verbindung hinzufügen (Abgriff + Mischbox)"
+                                AutomationProperties.Name="Umluft-Verbindung hinzufügen"/>
+                        <Button Content="Raum +"
+                                Click="AddRoomLink_Click"
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                ToolTip="Raumanschluss an die Zuluft oder Abluft setzen – für den luftseitigen Abgleich im Bericht"
+                                AutomationProperties.Name="Raumanschluss hinzufügen"/>
+                    </UniformGrid>
                 </StackPanel>
             </Border>
 
@@ -345,7 +350,7 @@
                     </DockPanel>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <ComboBox Width="170"
+                        <ComboBox Width="240"
                       Padding="6,2"
                       VerticalContentAlignment="Center"
                       Height="28"
@@ -453,6 +458,25 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+
+                    <!-- Frostschutz: was der Bypass im Auslegungsfall bewirkt -->
+                    <TextBlock Text="{Binding WrgFrostText}"
+                               Margin="0,8,0,0"
+                               MaxWidth="460"
+                               HorizontalAlignment="Left"
+                               FontSize="11"
+                               Foreground="Gray"
+                               TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding WrgFrostText}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </StackPanel>
             </Border>
 
@@ -504,28 +528,9 @@
                 </StackPanel>
             </Border>
 
-                    <!-- Platzhalter: weitere Darstellungsarten folgen in späterer Phase -->
-                    <Border Style="{StaticResource ToolbarGroupBorderStyle}" Margin="0,0,6,6">
-                        <StackPanel>
-                            <TextBlock Text="Darstellungsart" Style="{StaticResource ToolbarGroupHeaderStyle}"/>
-                            <TextBlock Text="Weitere Ansichten folgen (2D-/3D-Gebäude)"
-                                       Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
-                        </StackPanel>
-                    </Border>
                 </WrapPanel>
             </TabItem>
 
-            <!-- ── Etappe 4: Export ────────────────────────────────────────── -->
-            <TabItem Header="Export">
-                <Border Style="{StaticResource ToolbarGroupBorderStyle}" Margin="0,0,6,6" HorizontalAlignment="Left">
-                    <StackPanel>
-                        <TextBlock Text="Export" Style="{StaticResource ToolbarGroupHeaderStyle}"/>
-                        <TextBlock Text="Export-Funktionen (DXF/PDF, pro Stockwerk) folgen in einer späteren Phase."
-                                   Foreground="{DynamicResource TextSecondary}" FontSize="11"
-                                   TextWrapping="Wrap" MaxWidth="300"/>
-                    </StackPanel>
-                </Border>
-            </TabItem>
         </TabControl>
 
         <!-- Row 1: Schema-Canvas (links) + Inspector-Sidebar (rechts) -->
@@ -611,7 +616,7 @@
       Visibility="{Binding ShowBalancedTracksWrg, Converter={StaticResource BoolToVis}}">
                                 <Line.Style>
                                     <Style TargetType="Line" BasedOn="{StaticResource TrackFrostStyle}">
-                                        <Setter Property="Stroke" Value="#006400"/>
+                                        <Setter Property="Stroke" Value="{StaticResource BrushAUL}"/>
                                     </Style>
                                 </Line.Style>
                             </Line>
@@ -624,11 +629,11 @@
       Visibility="{Binding ShowBalancedTracksWrg, Converter={StaticResource BoolToVis}}">
                                 <Line.Style>
                                     <Style TargetType="Line" BasedOn="{StaticResource TrackFrostStyle}">
-                                        <Setter Property="Stroke" Value="#FFB90F"/>
+                                        <Setter Property="Stroke" Value="{StaticResource BrushABL}"/>
                                         <!-- Platte: ABL -->
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding WrgIsCrossed}" Value="False">
-                                                <Setter Property="Stroke" Value="#EE0000"/>
+                                                <Setter Property="Stroke" Value="{StaticResource BrushZUL}"/>
                                                 <!-- Rotor/KVS: ZUL -->
                                             </DataTrigger>
                                         </Style.Triggers>
@@ -644,7 +649,7 @@
       Visibility="{Binding ShowBalancedTracksWrg, Converter={StaticResource BoolToVis}}">
                                 <Line.Style>
                                     <Style TargetType="Line" BasedOn="{StaticResource TrackFrostStyle}">
-                                        <Setter Property="Stroke" Value="#8B4513"/>
+                                        <Setter Property="Stroke" Value="{StaticResource BrushFOL}"/>
                                     </Style>
                                 </Line.Style>
                             </Line>
@@ -657,11 +662,11 @@
       Visibility="{Binding ShowBalancedTracksWrg, Converter={StaticResource BoolToVis}}">
                                 <Line.Style>
                                     <Style TargetType="Line" BasedOn="{StaticResource TrackFrostStyle}">
-                                        <Setter Property="Stroke" Value="#EE0000"/>
+                                        <Setter Property="Stroke" Value="{StaticResource BrushZUL}"/>
                                         <!-- Platte: ZUL -->
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding WrgIsCrossed}" Value="False">
-                                                <Setter Property="Stroke" Value="#FFB90F"/>
+                                                <Setter Property="Stroke" Value="{StaticResource BrushABL}"/>
                                                 <!-- Rotor/KVS: ABL -->
                                             </DataTrigger>
                                         </Style.Triggers>
@@ -725,20 +730,18 @@
                                    ToolTip="{Binding DisplayName}">
                                             <Thumb.Template>
                                                 <ControlTemplate TargetType="Thumb">
-                                                    <Grid Width="{Binding Width}" Height="{Binding Height}">
-                                                        <!-- Hintergrund: Medium-Farbe -->
+                                                    <Grid Width="46" Height="26">
+                                                        <!-- Hintergrund: Farbe des Luftwegs -->
                                                         <Border CornerRadius="4"
                                                     BorderThickness="2">
                                                             <Border.Style>
                                                                 <Style TargetType="Border">
-                                                                    <!-- Default: Zuluft = Blau -->
-                                                                    <Setter Property="Background"   Value="#1A3A6E"/>
-                                                                    <Setter Property="BorderBrush"  Value="#4A7ABE"/>
+                                                                    <Setter Property="Background"   Value="White"/>
+                                                                    <Setter Property="BorderBrush"  Value="{StaticResource BrushZUL}"/>
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding Medium}"
                                                                          Value="Abluft">
-                                                                            <Setter Property="Background"  Value="#6E1A1A"/>
-                                                                            <Setter Property="BorderBrush" Value="#BE4A4A"/>
+                                                                            <Setter Property="BorderBrush" Value="{StaticResource BrushABL}"/>
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
@@ -749,7 +752,7 @@
                                                                 <!-- Pfeil-Symbol: ↓ für ZUL, ↑ für ABL -->
                                                                 <TextBlock FontSize="10"
                                                                FontWeight="Bold"
-                                                               Foreground="White"
+                                                               Foreground="#222222"
                                                                HorizontalAlignment="Center">
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="TextBlock">
@@ -765,10 +768,10 @@
                                                                 </TextBlock>
                                                                 <!-- Raumname (gekürzt) -->
                                                                 <TextBlock Text="{Binding DisplayName}"
-                                                               FontSize="7"
-                                                               Foreground="White"
+                                                               FontSize="8"
+                                                               Foreground="#222222"
                                                                HorizontalAlignment="Center"
-                                                               MaxWidth="44"
+                                                               MaxWidth="40"
                                                                TextTrimming="CharacterEllipsis"
                                                                TextWrapping="NoWrap"/>
                                                             </StackPanel>
@@ -1197,6 +1200,36 @@
                 </Border>
             </ScrollViewer>
 
+            <!-- Umluft-Hinweis (oben links über dem Canvas): Er stand in der Apparate-Liste, die meist zugeklappt ist -->
+            <Border Grid.Column="0"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="12" Padding="10,8" MaxWidth="520"
+                    Background="{DynamicResource SurfaceColor}"
+                    BorderBrush="{DynamicResource WarningColor}" BorderThickness="1"
+                    CornerRadius="4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding UmluftIssuesText}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock Text="{Binding UmluftIssuesText}"
+                               Foreground="{DynamicResource WarningColor}"
+                               TextWrapping="Wrap"/>
+                    <Button Content="Paar verbinden"
+                            Command="{Binding VerbindeUmluftCommand}"
+                            Visibility="{Binding UmluftVerbindbar, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            HorizontalAlignment="Left"
+                            Margin="0,8,0,0"
+                            ToolTip="Umluftklappe und Umluft-Abgriff verbinden. Danach wird Umluft beigemischt – die Ergebnisse ändern sich."/>
+                </StackPanel>
+            </Border>
+
             <!-- Zoom-Steuerung (unten rechts über dem Canvas); zusätzlich Strg+Mausrad -->
             <Border Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                     Margin="0,0,18,14" Panel.ZIndex="30"
@@ -1387,23 +1420,6 @@
                                 Padding="6,1" VerticalAlignment="Center"
                                 ToolTip="Rahmen um die aktuelle Apparatekette legen"/>
                     </StackPanel>
-
-                    <TextBlock DockPanel.Dock="Top"
-           Text="{Binding UmluftIssuesText}"
-           Foreground="Orange"
-           Margin="0,0,0,6"
-           TextWrapping="Wrap">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Visible"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding UmluftIssuesText}" Value="">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
 
                     <!-- Inspector: Details jetzt in der Sidebar neben dem Canvas -->
 

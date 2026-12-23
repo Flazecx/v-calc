@@ -230,18 +230,6 @@ public partial class DeviceViewModel : ObservableObject
     };
 
 
-    public Brush FillBrush
-        => (Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff)
-            ? Brushes.Orange
-            : Medium switch
-            {
-                Medium.Aussenluft => new SolidColorBrush(Color.FromRgb(6, 153, 0)),
-                Medium.Abluft => new SolidColorBrush(Color.FromRgb(255, 233, 85)),
-                Medium.Zuluft => new SolidColorBrush(Color.FromRgb(223, 31, 31)),
-                Medium.Fortluft => new SolidColorBrush(Color.FromRgb(102, 51, 0)),
-                _ => Brushes.DimGray
-            };
-
     /// <summary>
     /// Controls whether an outer device frame is drawn around this device in the schema UI.
     /// Only <see cref="ApparatTyp.Leerteil"/> and <see cref="ApparatTyp.Geraet"/> intentionally

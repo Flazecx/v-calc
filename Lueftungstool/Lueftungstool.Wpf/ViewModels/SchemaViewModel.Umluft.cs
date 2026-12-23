@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using Lueftungstool.Core.Parsing;
 using Lueftungstool.Wpf.Models;
+using Lueftungstool.Wpf.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -199,6 +200,35 @@ public partial class SchemaViewModel
 
         return paare;
     }
+
+    /// <summary>
+    /// Stehen eine Umluftklappe und ein Umluft-Abgriff unverbunden im Schema? Dann bietet der
+    /// Umluft-Hinweis an, sie zu verbinden.
+    /// </summary>
+    public bool UmluftVerbindbar =>
+        Devices.Any(d => d.Typ == ApparatTyp.UmluftAbgriff && d.Medium == Medium.Abluft
+                         && string.IsNullOrWhiteSpace(d.LinkId))
+        && Devices.Any(d => d.Typ == ApparatTyp.Mischbox && d.Medium == Medium.Zuluft
+                            && string.IsNullOrWhiteSpace(d.LinkId));
+
+    /// <summary>
+    /// Verbindet auf Wunsch des Anwenders, was unverbunden dasteht. Feldwerte und Plätze bleiben;
+    /// ab jetzt wird gemischt, die Ergebnisse ändern sich also.
+    /// </summary>
+    [RelayCommand]
+    private void VerbindeUmluft()
+    {
+        var paare = PairUnlinkedUmluft();
+        if (paare == 0) return;
+
+        ChangeLogService.Instance.Record("Umluft", null,
+            paare == 1 ? "Umluft-Paar verbunden" : $"{paare} Umluft-Paare verbunden", tab: "Schema");
+
+        RequestSnap();
+        RequestRecalc();
+        DevicesView?.Refresh();
+    }
+
     private int NextUmlIndex()
     {
         var max = Devices

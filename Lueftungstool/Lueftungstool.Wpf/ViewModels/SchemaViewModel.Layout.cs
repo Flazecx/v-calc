@@ -123,6 +123,8 @@ public partial class SchemaViewModel
             var yLine = ResolveYLine(d);
             d.Y = Math.Round(yLine - d.Height / 2.0);
         }
+
+        SnapRoomLinksToTracks();
     }
 
     // ------------------------------------------------------------

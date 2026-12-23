@@ -51,10 +51,10 @@ public sealed class DxfExportService
 
     // Medien-Farben als echte RGB-Werte (group 420 / TrueColor) — exakt wie im Schema am Bildschirm,
     // damit die Spuren im DXF die "richtigen" Farben tragen (ACI-Index nur als Fallback).
-    private const int RgbAul = 0x006400; // Aussenluft – dunkelgrün
-    private const int RgbAbl = 0xFFB90F; // Abluft – gelb/gold
-    private const int RgbZul = 0xEE0000; // Zuluft – rot
-    private const int RgbFol = 0x8B4513; // Fortluft – braun
+    private const int RgbAul = Config.LuftartFarben.Aussenluft;
+    private const int RgbAbl = Config.LuftartFarben.Abluft;
+    private const int RgbZul = Config.LuftartFarben.Zuluft;
+    private const int RgbFol = Config.LuftartFarben.Fortluft;
     private const int RgbTrack = 0x444444; // neutrale Spur (ohne WRG / unidirektional)
     private const int RgbSensor = 0xE8820C; // MSRL-Fühler – orange (wie am Bildschirm)
     private const byte ColorOrange = 30;    // ACI-Fallback orange
@@ -573,7 +573,7 @@ public sealed class DxfExportService
     {
         foreach (var link in vm.RoomLinks)
         {
-            var cx = link.X;
+            var cx = link.X + SchemaViewModel.RoomLinkWidth / 2.0; // Mitte der Marke am Bildschirm
             var cy = FlipY(link.Y);
 
             // Arrow symbol (small triangle)

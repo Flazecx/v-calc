@@ -152,8 +152,8 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- Row 5: NPK-Hinweis -->
-                <TextBlock Text="NPK-Hinweis" Style="{StaticResource FieldLabel}"/>
+                <!-- Row 5: Kapitel-Hinweis -->
+                <TextBlock Text="Kapitel-Hinweis" Style="{StaticResource FieldLabel}"/>
                 <TextBox Text="{Binding NpkChapterHint, UpdateSourceTrigger=PropertyChanged}"
                          Style="{StaticResource FormTextBox}"
                          Margin="0,0,0,8"/>

@@ -62,4 +62,39 @@ public class AutosaveServiceTests
             try { Directory.Delete(dir, recursive: true); } catch { }
         }
     }
+
+    // ── Ende der Windows-Sitzung ──────────────────────────────────────────────
+
+    [Fact]
+    public void SichereJetzt_SchreibtSofort_AuchWennDieAutomatikAusgeschaltetIst()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var dienst = new AutosaveService(
+                System.Windows.Threading.Dispatcher.CurrentDispatcher, intervalMinutes: 0, dir);
+            Assert.False(dienst.HasRecovery());
+
+            Assert.True(dienst.SichereJetzt("""{"v":3}"""));
+
+            Assert.True(dienst.HasRecovery());
+            Assert.Equal("""{"v":3}""", File.ReadAllText(dienst.GetRecoveryPath()!));
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    /// <summary>Ohne Inhalt entsteht keine leere Sicherung – sie überschriebe eine brauchbare.</summary>
+    [Fact]
+    public void SichereJetzt_OhneInhalt_SchreibtNichts()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        using var dienst = new AutosaveService(
+            System.Windows.Threading.Dispatcher.CurrentDispatcher, intervalMinutes: 0, dir);
+
+        Assert.False(dienst.SichereJetzt("  "));
+        Assert.False(Directory.Exists(dir));
+    }
 }

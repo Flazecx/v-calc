@@ -36,11 +36,17 @@ public partial class SchemaViewModel
 
     [ObservableProperty] private string umluftIssuesText = "";
 
+    // Der Hinweis und seine Schaltfläche «Paar verbinden» gehören zusammen
+    partial void OnUmluftIssuesTextChanged(string value) => OnPropertyChanged(nameof(UmluftVerbindbar));
+
     /// <summary>
     /// Hinweis zur Wärmebilanz der WRG bei ungleichen Luftmengen; leer bei gleichen
     /// Luftmengen oder ohne WRG.
     /// </summary>
     [ObservableProperty] private string wrgBilanzText = "";
+
+    /// <summary>Wirkung des Frostschutzes im Auslegungsfall; leer, wenn der Bypass geschlossen bleibt.</summary>
+    [ObservableProperty] private string wrgFrostText = "";
 
     /// <summary>
     /// Die eingegebene Rückwärmzahl ist mit den Luftmengen der Anlage nicht erreichbar;
@@ -446,6 +452,7 @@ public partial class SchemaViewModel
             WrgTextBottom = "";
             WrgBilanzText = "";
             WrgEpsBegrenzt = false;
+            WrgFrostText = "";
             LegendAul = LegendAbl = LegendZul = LegendFol = LegendWrg = "—";
 
             HxSeries = Array.Empty<HxSeries>();
@@ -543,6 +550,7 @@ public partial class SchemaViewModel
             WrgBypassPct = bypassPct;
             WrgEpsT_Eff = epsT * (1.0 - bypassPct / 100.0);
             WrgEpsX_Eff = epsX * (1.0 - bypassPct / 100.0);
+            WrgFrostText = FrostschutzText(bypassPct, epsT, zul_base, zul_start, fol_base, fol_start);
         }
         else
         {
@@ -551,6 +559,7 @@ public partial class SchemaViewModel
             WrgEpsX_Eff = 0.0;
             WrgBilanzText = "";
             WrgEpsBegrenzt = false;
+            WrgFrostText = "";
         }
 
         // 4) ZUL/FOL nach WRG (Mischbox liest umlTaps)
@@ -789,7 +798,9 @@ public partial class SchemaViewModel
                     ? "Die Umluftklappe ist mit keinem Umluft-Abgriff verbunden"
                     : "Der Umluft-Abgriff ist mit keiner Umluftklappe verbunden";
             issues.Add($"{wer} – es wird keine Umluft beigemischt. "
-                     + "Die Apparate löschen und das Paar mit «UML +» neu anlegen.");
+                     + (UmluftVerbindbar
+                         ? "«Paar verbinden» schliesst sie zusammen; ab dann rechnet die Anlage mit Umluft."
+                         : "Den Apparat löschen und das Paar mit «UML +» neu anlegen."));
         }
 
         var groups = uml
@@ -920,6 +931,26 @@ public partial class SchemaViewModel
             $"WRG mit ungleichen Luftmengen: {mengen} durch den Übertrager. " +
             $"Die Rückwärmzahl {epsT_user:0.#} % gilt für die Zuluftseite; die Fortluft ändert sich nach der Wärmebilanz " +
             $"um {epsFol:0.#} % der Temperaturdifferenz. Die Rückwärmzahl muss für diese Luftmengen gelten.";
+    }
+
+    /// <summary>
+    /// Was der Frostschutz im Auslegungsfall bewirkt: Anteil der Aussenluft am Wärmetauscher vorbei
+    /// und die Zustände, die sich daraus ergeben. Leer, wenn der Bypass geschlossen bleibt.
+    /// </summary>
+    private string FrostschutzText(
+        double bypassPct, double epsT, AirState zulOhne, AirState zul, AirState folOhne, AirState fol)
+    {
+        if (bypassPct <= 0.0) return "";
+
+        // Gerechnet wird der kleinste Bypass, der genügt. Erst bei kälterer Abluft reicht auch
+        // der ganz offene nicht.
+        var ziel = fol.T_C < FrostLimit_C - 0.05
+            ? $"Die Fortluft bleibt trotzdem bei {fol.T_C:0.0} °C und damit unter FOL min ({FrostLimit_C:0.#} °C), weil die Abluft nicht wärmer ist."
+            : $"Damit fällt die Fortluft nicht unter {FrostLimit_C:0.#} °C (ohne Bypass {folOhne.T_C:0.0} °C).";
+
+        return $"Frostschutz: {bypassPct:0} % der Aussenluft umgehen den Plattenwärmetauscher. {ziel} "
+             + $"Wirksam bleibt eine Rückwärmzahl von {WrgEpsT_Eff:0.#} % statt {epsT:0.#} %; "
+             + $"die Zuluft verlässt die Wärmerückgewinnung mit {zul.T_C:0.0} °C statt {zulOhne.T_C:0.0} °C.";
     }
 
     private void UpdateWrgStatus(AirState zul_base, AirState fol_base)

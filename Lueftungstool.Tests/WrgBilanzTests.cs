@@ -350,6 +350,17 @@ public class WrgBilanzTests
         Assert.Equal(100 * (1 - (19.0 / 30) / 0.9375), vm.WrgBypassPct, 4);
         Assert.Equal(3.0, inFortluft.InletState!.Value.T_C, 3);
 
+        // Das Schema sagt, was der Frostschutz bewirkt: 75 % · (1 − 0.324) = 50.7 %,
+        // Zuluft −8 + 0.507 · 30 = 7.2 °C statt −8 + 0.75 · 30 = 14.5 °C.
+        Assert.Contains("32 % der Aussenluft", vm.WrgFrostText);
+        Assert.Contains("nicht unter 3 °C (ohne Bypass -6.1 °C)", vm.WrgFrostText);
+        Assert.Contains("50.7 % statt 75 %", vm.WrgFrostText);
+        Assert.Contains("7.2 °C statt 14.5 °C", vm.WrgFrostText);
+
+        vm.FrostschutzEnabled = false;
+        vm.Recalculate();
+        Assert.Equal("", vm.WrgFrostText);
+
         // Beide Seiten mit demselben Bypass: die Bilanz bleibt erhalten
         var aufgenommen = 5000 * (inZuluft.InletState!.Value.T_C - Aul.T_C);
         var abgegeben = 4000 * (Abl.T_C - inFortluft.InletState!.Value.T_C);

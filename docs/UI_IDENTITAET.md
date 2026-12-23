@@ -62,7 +62,9 @@ Normalsicht-Trennung ΔE 17.1, Kontrast ≥ 3:1 — alle bestanden.
 **Wer die Farben ändert, prüft erneut statt zu schätzen.**
 
 Die Luftarten-Farben (`BrushAUL/ABL/ZUL/FOL`) sind ein davon getrenntes System und
-bleiben den Medien vorbehalten.
+bleiben den Medien vorbehalten. Einzige Quelle ist `Config\LuftartFarben.cs`: Schema,
+h-x-Diagramm, PDF und DXF lesen dort. Die beiden Webseiten unter `Assets\Web` führen
+dieselben Werte; `LuftartFarbenTests` hält sie gleich.
 
 ## Zeichenbausteine
 

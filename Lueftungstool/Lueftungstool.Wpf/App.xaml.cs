@@ -51,7 +51,6 @@ namespace Lueftungstool.Wpf
 
             services.AddSingleton<IDialogService, WpfDialogService>();
             services.AddSingleton<IProjectService, ProjectService>();
-            services.AddSingleton<IUndoRedoService, UndoRedoService>();
             services.AddSingleton<ProjectLockService>();
             services.AddSingleton<IAutosaveService>(_ => new AutosaveService(
                 Current.Dispatcher,
@@ -220,17 +219,34 @@ namespace Lueftungstool.Wpf
             }
         }
 
+        // Beim Abmelden oder Herunterfahren gesichert: Die Sicherung muss das Beenden überdauern.
+        private bool _sicherungBehalten;
+
+        /// <summary>
+        /// Windows meldet ab oder fährt herunter. Eine Rückfrage käme zu spät – Windows wartet nur
+        /// kurz. Ungespeicherte Änderungen werden darum gesichert; beim nächsten Start fragt
+        /// v-calc, ob es sie wiederherstellen soll.
+        /// </summary>
+        protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+        {
+            if (MainWindow?.DataContext is MainViewModel vm)
+                _sicherungBehalten = vm.SichereVorSitzungsende();
+
+            base.OnSessionEnding(e);
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
             // Bei normalem App-Exit die Autosave-Recovery löschen,
             // damit beim nächsten Start kein irreführender Dialog erscheint.
-            // Die Recovery-Datei soll nur nach echten Crashes überleben.
+            // Die Recovery-Datei soll nur nach echten Crashes und nach einem Sitzungsende
+            // mit ungespeicherten Änderungen überleben.
             try
             {
                 var autosavePath = System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "v-calc", "autosave.json");
-                if (System.IO.File.Exists(autosavePath))
+                if (!_sicherungBehalten && System.IO.File.Exists(autosavePath))
                     System.IO.File.Delete(autosavePath);
             }
             catch (Exception ex)

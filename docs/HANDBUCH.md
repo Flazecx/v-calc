@@ -290,17 +290,22 @@ Hinweise:
 - Mehrere Änderungen desselben Feldes innerhalb von 30 Sekunden ergeben einen einzigen Eintrag.
   Steht das Feld danach wieder auf dem Wert von vorher, entfällt der Eintrag.
 - «Protokoll leeren» löscht alle Einträge ohne Rückfrage. «Datei → Neu» beginnt ein neues Protokoll.
-- «Rückgängig» und «Wiederholen» (Symbole in der Titelzeile, Menü «Bearbeiten») sind in dieser
-  Version nicht belegt: v-calc zeichnet keine Bearbeitungsschritte auf. Eine Eingabe lässt sich
-  nur von Hand zurücksetzen. Vor grösseren Umbauten empfiehlt sich deshalb
-  «Datei → Speichern unter…».
+- «Rückgängig» und «Wiederholen» (Symbole in der Titelzeile, Menü «Bearbeiten») gelten für zwei
+  Schritte: einen Apparat im Schema löschen und einen Punkt im h-x-Diagramm verschieben. Ein
+  gelöschter Apparat kommt samt seinen IO-Punkten an seinen Platz zurück, bei der Umluft das
+  ganze Paar. Der Tooltip nennt den Schritt, um den es geht.
+- Jede Anlage hat ihre eigene Folge von Schritten. Die Symbole sind nur wählbar, solange der
+  Reiter einer Anlage offen ist. Die Folge beginnt neu, wenn man ein Projekt öffnet, die
+  Apparatekette durch Assistent oder Vorlage ersetzt oder die Anlagenart ändert.
+- Alle übrigen Eingaben lassen sich nur von Hand zurücksetzen. Vor grösseren Umbauten empfiehlt
+  sich deshalb «Datei → Speichern unter…».
 
 ## 5 Menüs
 
 | Menü | Eintrag | Kürzel | Wirkung |
 |---|---|---|---|
 | Datei | «Neu» | Ctrl+N | Setzt v-calc auf ein leeres Projekt zurück: ein Raum «Raum 1», eine Anlage «Anlage 1». Bei ungespeicherten Änderungen fragt v-calc vorher nach. |
-| Datei | «Öffnen…» | Ctrl+O | Öffnet eine Projektdatei. Bei ungespeicherten Änderungen fragt v-calc vorher nach. |
+| Datei | «Öffnen…» | Ctrl+O | Öffnet eine Projektdatei. Bei ungespeicherten Änderungen fragt v-calc nach, bevor man die Datei wählt. |
 | Datei | «Speichern» | Ctrl+S | Speichert in die geöffnete Datei. Hat das Projekt noch keine Datei, fragt v-calc nach Ort und Namen. |
 | Datei | «Speichern unter…» | Ctrl+Shift+S | Speichert unter neuem Namen. Danach arbeitet v-calc mit der neuen Datei. |
 | Datei | «Projekte…» | – | Öffnet das Fenster «Projekt wechseln» mit den zuletzt verwendeten Projekten. |
@@ -309,8 +314,8 @@ Hinweise:
 | Datei | «Materialauszug exportieren…» | Ctrl+Shift+M | Exportiert den Materialauszug als Excel- oder CSV-Datei und öffnet sie: aus einer Anlage heraus diese Anlage, aus dem Reiter «Projekt» alle Anlagen. |
 | Datei | «Einstellungen» | Ctrl+, | Öffnet die Einstellungen. |
 | Datei | «Beenden» | – | Beendet v-calc. Bei ungespeicherten Änderungen fragt v-calc vorher nach. |
-| Bearbeiten | «Rückgängig», «Wiederholen» | Ctrl+Z, Ctrl+Y | In dieser Version nicht belegt (siehe Änderungsprotokoll, Hinweise). |
-| Bearbeiten | «Löschen» | – | Entfernt den im Schema gewählten Apparat samt seinen Datenpunkten, ohne Rückfrage. |
+| Bearbeiten | «Rückgängig», «Wiederholen» | Ctrl+Z, Ctrl+Y | Nimmt das Löschen eines Apparats oder das Verschieben eines Punkts im h-x-Diagramm zurück oder führt es wieder aus (siehe Änderungsprotokoll, Hinweise). |
+| Bearbeiten | «Löschen» | – | Entfernt den im Schema gewählten Apparat samt seinen Datenpunkten, ohne Rückfrage. «Rückgängig» holt ihn zurück. |
 | Bearbeiten | «Umbenennen…» | – | Öffnet den Dialog «Umbenennen» für den im Schema gewählten Apparat. |
 | Daten | «Nutzungsdaten…» | – | Auslegungswerte je Raumnutzung. |
 | Daten | «Personendaten…» | – | Wärme- und Feuchteabgabe von Personen je Tätigkeit. |
@@ -320,6 +325,7 @@ Hinweise:
 | Berechnung | «Neu berechnen» | F5 | Rechnet die Luftzustände, die aktuelle Anlage und das Dashboard neu. |
 | Hilfe | «Online-Hilfe» | F1 | Öffnet die Webseite `https://v-calc.ch` im Standardbrowser. |
 | Hilfe | «Tastaturkürzel…» | – | Zeigt die Liste der Tastaturkürzel. |
+| Hilfe | «Support» | – | Öffnet die Seite für Fehlermeldungen und Fragen auf GitHub im Standardbrowser. Zum Schreiben braucht es dort ein Konto; was man schreibt, ist öffentlich. |
 | Hilfe | «Über v-calc…» | – | Zeigt Version, Webadresse und Lizenzhinweis. |
 
 Hinweise:
@@ -414,7 +420,8 @@ Die Tabelle führt die Geschosse des Gebäudes. Im Raumbuch stehen genau diese G
 
 Hinweise:
 - Geschosse zuerst hier anlegen, dann im Raumbuch zuweisen. Leere Zeilen speichert v-calc nicht.
-- Die lichte Höhe wird mit dem Projekt gespeichert. Die Berechnung greift nicht darauf zu.
+- Die lichte Höhe wird mit dem Projekt gespeichert. Sie wirkt erst, wenn man sie im Raumbuch mit
+  «Extras → Volumen aus lichter Höhe…» in die Raumvolumen übernimmt.
 
 ### Revisionsverzeichnis
 
@@ -499,6 +506,9 @@ Die automatische Sicherung hilft nach einem Absturz. Sie ersetzt das Speichern n
 - Im eingestellten Abstand schreibt v-calc den ganzen Projektstand in eine eigene Sicherungsdatei.
   Die Projektdatei selbst bleibt unverändert.
 - Beim Speichern und beim regulären Beenden löscht v-calc die Sicherung.
+- Meldet man sich von Windows ab oder fährt den Rechner herunter, schreibt v-calc bei
+  ungespeicherten Änderungen noch eine Sicherung, auch wenn das automatische Speichern
+  ausgeschaltet ist. Eine Rückfrage kommt dann nicht; beim nächsten Start wird der Stand angeboten.
 - Findet v-calc beim Start eine Sicherung, fragt es, ob die nicht gespeicherte Sitzung
   wiederhergestellt werden soll. «Ja» lädt den gesicherten Stand, «Nein» löscht die Sicherung.
 - Ein wiederhergestelltes Projekt hat keine Datei mehr. Sofort mit «Datei → Speichern» sichern und
@@ -869,6 +879,10 @@ Bereich der Gruppe oder der Zeile, auf die man sie zieht.
 - Das Suchfeld rechts filtert nach Bezeichnung, Nutzung und Raumnummer.
 - «Eingaben» und «Berechnungen» blenden die Eingabe- und die Rechenspalten ein und aus. Die Spalte
   «V̇ gewählt» bleibt immer sichtbar.
+- «Extras → Volumen aus lichter Höhe…» setzt das Raumvolumen auf Fläche × lichte Höhe des
+  Geschosses aus den Projektdaten. Das gilt für alle Räume mit einer Fläche und einem Geschoss, für
+  das eine lichte Höhe eingetragen ist. v-calc nennt vorher die Anzahl; bisherige Werte werden
+  ersetzt. Ändert sich danach eine Fläche oder eine Höhe, den Befehl erneut ausführen.
 - «Extras → Bereiche verwalten…» öffnet die Liste der Bereiche: Namen eintippen und
   «Hinzufügen», einen Bereich markieren und bei «Name:» umbenennen oder mit «Entfernen» löschen,
   dann «Speichern». Umbenennen gilt für alle zugeordneten Räume; Entfernen hebt die Zuordnung auf.
@@ -913,7 +927,7 @@ Sitzung Nord;Sitzungszimmer;32;10
 ```
 
 Aus einer Tabelle in Excel markiert man die vier Spalten, kopiert sie und fügt sie ein. Eine
-fünfte Spalte mit dem Volumen wird gelesen, aber nicht übernommen.
+fünfte Spalte mit dem Raumvolumen in m³ wird übernommen. Fehlt sie, gilt der Startwert.
 
 ### Summenzeile
 
@@ -974,8 +988,9 @@ V̇ Abluft an Anlage = V̇ Abluft lokal − Überströmung ab + Überströmung z
   Raum. Das gilt auch für «Büro» und für eingefügte oder importierte Räume: Zeile prüfen.
 - Bei «Manuell» zählt der grössere Wert aus Fläche und Personen, bei «Nach RLQ-Stufe» die Summe
   beider Anteile.
-- Das Raumvolumen wird nicht aus der Fläche gerechnet. Wer einen Luftwechsel vorgibt oder den
-  Luftwechsel ablesen will, trägt das Volumen im Detailbereich ein.
+- Das Raumvolumen folgt der Fläche nicht von selbst. Wer einen Luftwechsel vorgibt oder den
+  Luftwechsel ablesen will, trägt das Volumen im Detailbereich ein oder übernimmt es mit
+  «Extras → Volumen aus lichter Höhe…».
 - Wärme- und Feuchteabgabe je Person kommen aus zwei Listen. Es gilt, was zuletzt gewählt wurde:
   zuerst die Nutzung, dann die Aktivität wählen. Ändert man danach die Nutzungsdaten oder wechselt
   den Satz, gelten wieder die Werte der Nutzung, solange sie nicht von Hand geändert wurden.
@@ -1049,13 +1064,13 @@ Name, Fläche und Nutzung.
 | «Form bearbeiten» | Eckpunkte ziehen (rasten ein); ein Doppelklick im Raum fügt einen Punkt ein, ein Rechtsklick auf einen Punkt löscht ihn. Die Fläche wird laufend neu gerechnet und ins Raumbuch übernommen |
 | «Teilen» | zwei Punkte klicken; die Trennlinie muss den Raum durchqueren und genau zwei Kanten schneiden. Der zweite Teil wird ein neuer Raum mit dem Zusatz «(2)», gleicher Nutzung und gleichem Geschoss |
 | «Verschmelzen» | den zweiten Raum anklicken. Fläche, Volumen und Personen werden zusammengezählt, der zweite Eintrag im Raumbuch entfällt; beide Umrisse bleiben sichtbar |
-| «Raum löschen» | löscht den gewählten Raum im Plan und im Raumbuch, ohne Rückfrage |
-| «Entfernen» | entfernt den Plan und alle Umrisse; die Räume im Raumbuch bleiben |
+| «Raum löschen» | löscht den gewählten Raum nach Rückfrage im Plan und im Raumbuch |
+| «Entfernen» | entfernt den Plan und alle Umrisse; die Räume im Raumbuch bleiben. Sind Räume eingezeichnet, fragt v-calc vorher nach |
 
 ### Geschosse
 
-Der Grundriss hält einen einzigen Plan. Ein weiterer Import ersetzt ihn; die Umrisse des
-bisherigen Plans verschwinden, die Räume im Raumbuch bleiben. Ein gezeichneter Raum hat noch kein
+Der Grundriss hält einen einzigen Plan. Ein weiterer Import ersetzt ihn nach Rückfrage; die Umrisse
+des bisherigen Plans verschwinden, die Räume im Raumbuch bleiben. Ein gezeichneter Raum hat noch kein
 Geschoss. Man trägt es im Raumbuch ein, für mehrere Räume am schnellsten mit
 «Auf Auswahl anwenden…». Die Geschosse selbst legt man in den Projektdaten mit
 «Geschoss hinzufügen» an.
@@ -1087,7 +1102,8 @@ Schritt.
   Kreise fehlen im Plan. Aus einer PDF-Datei liest es die geraden Linien der ersten Seite; ein
   eingescannter Plan bleibt leer.
 - Die geschätzte Personenzahl im Raumbuch prüfen, besonders bei Räumen ohne ständige Belegung.
-- Das Raumvolumen eines gezeichneten Raums ist der Startwert des Raumbuchs und nachzutragen.
+- Das Raumvolumen eines gezeichneten Raums ist der Startwert des Raumbuchs. Man trägt es nach oder
+  übernimmt es im Raumbuch mit «Extras → Volumen aus lichter Höhe…».
 - Name und Nutzung im Plan zeigen den Stand beim Einzeichnen. Spätere Änderungen im Raumbuch
   erscheinen im Plan nicht. Wird ein Raum im Raumbuch gelöscht, bleibt sein Umriss im Plan stehen.
 - Plan, Massstab und Umrisse werden mit dem Projekt gespeichert.
@@ -1277,9 +1293,8 @@ Aufruf: Seitenleiste «Anlage → Schema» (Gruppe «Berechnung»).
 
 ### Aufbau der Ansicht
 
-- **Werkzeugleiste** mit vier Registern: «Erzeugen» (Gruppen «Starten», «Vorlagen», «Anlagenart»),
-  «Bearbeiten» (Gruppen «Geräte hinzufügen», «WRG», «Saison»), «Darstellung» (Gruppe «Ansicht»)
-  und «Export».
+- **Werkzeugleiste** mit drei Registern: «Erzeugen» (Gruppen «Starten», «Vorlagen», «Anlagenart»),
+  «Bearbeiten» (Gruppen «Geräte hinzufügen», «WRG», «Saison») und «Darstellung» (Gruppe «Ansicht»).
 - **Zeichenfläche:** Die Luftwege sind Linien, mit aktiver Wärmerückgewinnung farbig: Aussenluft
   grün, Zuluft rot, Abluft gelb, Fortluft braun. In der Mitte sitzt die Wärmerückgewinnung. Beim
   Plattenwärmetauscher kreuzen sich die Luftwege: Aussenluft oben links, Zuluft unten rechts, Abluft
@@ -1347,7 +1362,8 @@ Zeichenfläche. Die Pfeile ▲ und ▼ in der «Apparate-Liste» ändern nur die
 (Eingabetaste bestätigt, Esc verwirft) oder über Menü «Bearbeiten → Umbenennen…».
 
 **Löschen:** über das Kontextmenü «Löschen» oder für den gewählten Apparat über Menü
-«Bearbeiten → Löschen». Mit dem Apparat verschwinden seine IO-Punkte.
+«Bearbeiten → Löschen». Mit dem Apparat verschwinden seine IO-Punkte. «Rückgängig» (Ctrl+Z) holt
+beides zurück.
 
 ### Apparatetypen
 
@@ -1446,6 +1462,11 @@ Die Gruppe «WRG» im Register «Bearbeiten» ist nur bei der Anlagenart «Zu-/A
 Unter den Feldern steht bei ungleichen Luftmengen ein Hinweistext zur Wärmebilanz. Er wird
 orange, wenn die Rückwärmzahl fehlt oder mit den Luftmengen nicht erreichbar ist.
 
+Greift beim Plattenwärmetauscher der Frostschutz, steht darunter, was er kostet: der Anteil der
+Aussenluft, der über den Bypass geht, die Rückwärmzahl, die dabei noch wirkt, und die Temperatur
+nach der Wärmerückgewinnung mit und ohne Frostschutz. Der Prüfbericht nennt dieselben Werte. Für
+den Lufterhitzer zählt die Temperatur mit Frostschutz.
+
 ### Umluft
 
 1. Im Register «Bearbeiten» auf «UML +» klicken.
@@ -1464,9 +1485,9 @@ Umluftklappe selbst: Ihre Anzeige beginnt dann mit «MIX UML» und dem Anteil.
 In Projekten aus älteren Versionen kann ein Paar aus dem Assistenten oder aus einer Vorlage
 unverbunden sein. v-calc verbindet es beim Öffnen nicht von selbst, weil sich sonst die
 Ergebnisse ohne Zutun änderten, weist aber darauf hin: An der Umluftklappe steht «KEINE UMLUFT
-(nicht verbunden)», im Schema erscheint ein oranger Hinweis, und der Prüfbericht meldet
-«Umluft-Verdrahtung prüfen». Dann die beiden Apparate löschen und das Paar mit «UML +» neu
-anlegen.
+(nicht verbunden)», über der Zeichenfläche erscheint ein oranger Hinweis, und der Prüfbericht
+meldet «Umluft-Verdrahtung prüfen». «Paar verbinden» neben dem Hinweis verbindet Umluftklappe und
+Abgriff; von da an wird Umluft beigemischt, und die Ergebnisse ändern sich.
 
 ### Vorlagen und eigene Symbole
 
@@ -1525,9 +1546,17 @@ und I/O-Liste folgt, beschreibt das Kapitel zum Bereich «Funktion & Regelung».
 
 ### Raumanschlüsse
 
-Enthält ein Projekt Raumanschlüsse, erscheinen sie als Marken am Luftweg: blau für Zuluft, rot für
-Abluft. Man verschiebt sie entlang des Luftwegs und entfernt sie über das Kontextmenü
-«Raumanschluss entfernen». Eine Schaltfläche zum Anlegen neuer Raumanschlüsse hat die Ansicht nicht.
+Ein Raumanschluss zeigt, an welcher Stelle ein Raum an der Zuluft oder an der Abluft hängt. Er
+dient dem luftseitigen Abgleich im Bericht und ändert die Luftzustände nicht.
+
+1. Der Anlage in der Anlagenaufteilung mindestens einen Raum zuweisen.
+2. Im Register «Bearbeiten» auf «Raum +» klicken, den Raum und «Zuluft» oder «Abluft» wählen und mit
+   «OK» bestätigen.
+
+Der Anschluss erscheint als Marke mit dem Namen des Raums am Luftweg, umrandet in dessen Farbe: rot
+für Zuluft, gelb für Abluft. Neue Marken setzt v-calc an das Ende des Luftwegs auf der Raumseite.
+Man verschiebt sie entlang des Luftwegs und entfernt sie über das Kontextmenü «Raumanschluss
+entfernen». Heisst der Raum im Raumbuch neu, übernimmt die Marke den Namen.
 
 ### Ergebnisse ablesen
 
@@ -1622,8 +1651,9 @@ Anströmgeschwindigkeit = Geschwindigkeit × φ.
 
 ### Hinweise
 
-- Eine Vorlage anzuklicken ersetzt die ganze Apparatekette ohne Rückfrage. Auch das Löschen
-  eines Apparats geschieht ohne Rückfrage.
+- Eine Vorlage anzuklicken ersetzt die ganze Apparatekette ohne Rückfrage; «Rückgängig» holt sie
+  nicht zurück. Auch das Löschen eines Apparats geschieht ohne Rückfrage, lässt sich aber rückgängig
+  machen.
 - Die Ventilatorwärme folgt aus dem Gesamtdruck der Luftseite (Bereich «Druckverlust»). Solange
   dort das Kanalnetz fehlt, zählen nur die Apparate, und die Erwärmung fällt zu klein aus.
 - Vor dem Bearbeiten saisonaler Felder die Saison prüfen: Der Dialog ändert nur den Wert der
@@ -1632,8 +1662,7 @@ Anströmgeschwindigkeit = Geschwindigkeit × φ.
   Hinweistext in der Gruppe «WRG» lesen.
 - Die Wärmerückgewinnung ist trocken gerechnet, ohne Kondensation in der Fortluft.
 - Für ein anderes Medium als Wasser im Register Wärmekapazität und Dichte im Dialog eintragen.
-- Das Register «Export» der Werkzeugleiste enthält keine Funktion. Der DXF-Export liegt über der
-  Zeichenfläche, der Bericht unter Menü «Datei → Ausgabe / Report…».
+- Der DXF-Export liegt über der Zeichenfläche, der Bericht unter Menü «Datei → Ausgabe / Report…».
 
 ## 20 h-x-Diagramm
 
@@ -1669,6 +1698,10 @@ wenn er die Luft um mindestens 0.05 K erwärmt. Saisonal inaktive Apparate ersch
 3. Mit der Maus auf einen Punkt zeigen. Die Spalte rechts nennt den Apparat, den Zustand am
    Eintritt und am Austritt, seine Feldwerte und Hinweise der Rechnung.
 4. «Beschriftungen anzeigen» blendet die Namen an den Punkten ein oder aus.
+5. In der Darstellung «Klassisch» vergrössert und verkleinert das Mausrad an der Stelle des
+   Mauszeigers, mit Shift nur waagrecht, mit Ctrl nur senkrecht. Ziehen auf einer freien Stelle
+   verschiebt den Ausschnitt, ein Rechtsklick stellt den ganzen Bereich wieder her. Die Darstellung
+   «Modern (D3)» zeigt immer den ganzen Bereich.
 
 ### Apparate im Diagramm einstellen
 
@@ -1716,8 +1749,6 @@ Ausschnitt dabei auf die genutzten Zustände ein.
   Die Darstellung «Klassisch» braucht sie nicht, der SVG-Export dagegen schon.
 - Ohne Apparate im Schema zeigt der Bereich «Noch keine Luftzustände». Fehlen Werte im Bereich
   «Temperaturen», bleibt das Diagramm leer.
-- Der dargestellte Bereich ist fest. Zoom und Verschieben, wie sie die Tipp-Zeile unter dem
-  Diagramm nennt, ändern ihn nicht dauerhaft.
 - Ein Punkt lässt sich nur ziehen, wenn sein Apparat in der gewählten Saison aktiv ist. Das
   Ziehen ändert bei saisonalen Feldern den Wert der gewählten Saison.
 
@@ -2951,18 +2982,25 @@ zählen nicht mit. Gibt es keinen Vorschlag, gilt jährlich.
 ### Apparateliste
 
 Die Liste kommt automatisch aus dem Register «Komponenten» des Bereichs «Funktion & Regelung»:
-alle aktiven Bauteile mit Häkchen in der Spalte «Wartung». Alle sind vorgewählt. «Alle
-auswählen» und «Alle abwählen» setzen die Häkchen gesamthaft.
+alle aktiven Bauteile mit Häkchen in der Spalte «Wartung». Ist im Schema die Wärmerückgewinnung
+aktiv, steht sie zuoberst, mit ihrer Bauart. Alle Apparate sind vorgewählt. «Alle auswählen» und
+«Alle abwählen» setzen die Häkchen gesamthaft.
 
-«+ Apparat» fügt von Hand einen Eintrag «Neuer Apparat» an. Seine Art ist «Gerät» und lässt sich
-nicht ändern; das Programm setzt dafür die Wartungsarbeiten einer Wärmerückgewinnung ein.
+Die Wartungsarbeiten der Wärmerückgewinnung richten sich nach der Bauart: Bypassklappe beim
+Plattenwärmetauscher, Antrieb und Lager beim Rotationswärmetauscher, Umwälzpumpe, Regelventil und
+Kreislaufflüssigkeit beim Kreislaufverbundsystem.
+
+«+ Apparat» fügt von Hand einen Eintrag «Neuer Apparat» mit allgemeinen Wartungsarbeiten an. In der
+Liste heisst er so, wie man ihn unter «Bezeichnung» nennt. Trägt man einen «WRG-Typ» ein, gelten die
+Arbeiten einer Wärmerückgewinnung. «Entfernen» löscht den gewählten, von Hand angefügten Eintrag;
+Apparate der Anlage wählt man ab.
 
 | Bezeichnung | Bedeutung | Einheit |
 |-------------|-----------|---------|
 | «Bezeichnung», «Einbauort», «Luftstrang / Medium» | Stehen im Abschnitt des Apparats. | – |
 | «Filterklasse» | Nur bei Filtern. Ergänzt eine Wartungszeile. | – |
 | «Antriebsart» | Nur bei Ventilatoren. Ergänzt eine Wartungszeile. | – |
-| «WRG-Typ» | Nur bei der Art «Gerät». Ergänzt eine Wartungszeile. | – |
+| «WRG-Typ» | Nur bei der Wärmerückgewinnung und bei von Hand angefügten Apparaten. Bestimmt die Wartungsarbeiten. | – |
 | «Heiz-/Kühlmedium» | Nur bei Lufterhitzer und Luftkühler. Ergänzt eine Wartungszeile. | – |
 | «Brandschutzrelevant», «Hygienerelevant» | Ergänzen Sicherheitshinweise. | – |
 | «Zugänglichkeit / Revisionsöffnung» | Steht als eigene Zeile im Abschnitt des Apparats. | – |
@@ -2981,16 +3019,15 @@ verantwortliche Stelle und das Datum aus diesem Bereich übernimmt er nicht.
 
 ### Hinweise
 
-- Gespeichert werden nur das von Hand gesetzte Wartungsintervall, die verantwortliche Stelle und
-  das Datum. Die Auswahl der Apparate, die Zusatzangaben, von Hand angefügte Apparate und der
-  erzeugte Text werden nicht gespeichert.
-- Die Apparateliste wird neu aufgebaut, sobald sich das Schema oder das Regelkonzept ändert.
-  Auswahl und Zusatzangaben gehen dabei verloren. Den Text deshalb zuletzt erzeugen und sofort
-  kopieren.
+- Gespeichert werden das von Hand gesetzte Wartungsintervall, die verantwortliche Stelle, das Datum,
+  die Auswahl der Apparate, die Zusatzangaben und von Hand angefügte Apparate. Der erzeugte Text
+  wird nicht gespeichert; man erzeugt ihn neu.
+- Ändert sich das Schema oder das Regelkonzept, passt sich die Apparateliste an. Auswahl und
+  Zusatzangaben bleiben beim Apparat. Verloren gehen sie nur, wenn man die ganze Apparatekette durch
+  Assistent oder Vorlage ersetzt. Der erzeugte Text folgt nicht von selbst: nach Änderungen erneut
+  «▶ Dokument generieren» drücken.
 - «↺ Zurücksetzen» setzt Intervall, verantwortliche Stelle und Datum zurück, leert die Vorschau
   und wählt alle Apparate ab.
-- Die Wärmerückgewinnung steht nicht im Register «Komponenten» und fehlt darum in der
-  Apparateliste. Man fügt sie mit «+ Apparat» an.
 - Das Wartungsintervall im Kopf und das empfohlene Intervall je Apparat sind zwei getrennte
   Angaben. Das Intervall je Apparat ist ein fester Text je Apparateart.
 - Die Wartungsarbeiten sind allgemeine Richtwerte. Massgebend sind die Unterlagen der
@@ -3537,7 +3574,7 @@ anzeigen». Die Suche durchsucht alle Textfelder ohne Rücksicht auf Gross- und 
 | «Ausschreibungstext *» | Langtext der Position. | – |
 | «Einheit *» | Mengeneinheit. | – |
 | «Standardmenge» | Menge, mit der die Position einer Anlage zugewiesen wird; leer heisst 1. | – |
-| «NPK-Hinweis» | Freier Verweis. | – |
+| «Kapitel-Hinweis» | Freier Verweis. | – |
 | «Mengenbezeichnung» | Text vor der Menge in der Ausgabe; leer heisst: die Einheit. | – |
 | «Preisfelder anzeigen» | Druckt Spalten für Einheitspreis und Gesamtpreis. | – |
 | «Platzhalter EP», «Platzhalter Total» | Text in den Preisfeldern; leer heisst: eine Punktlinie. | – |
@@ -3832,7 +3869,7 @@ unplausiblen Eingaben des ganzen Projekts und nennt in den meisten Fällen die U
 | Nach einem Programm-Update haben sich Zahlen verschoben. | Die Release-Notizen nennen die berichtigten Rechenwege. Ergebnisse neu prüfen. |
 | Das h-x-Diagramm oder die 3D-Ansicht bleibt leer. | Es fehlt die «Microsoft Edge WebView2 Runtime». Sie lässt sich bei Microsoft kostenlos nachinstallieren. |
 | Der Funktionsbeschrieb nennt einen Apparat nicht. | Beschrieben wird nur, was im Schema der Anlage vorhanden ist. |
-| Die Umluft verändert die Zuluft nicht; an der Umluftklappe steht «KEINE UMLUFT (nicht verbunden)». | Umluftklappe und Umluft-Abgriff sind nicht als Paar verbunden (Projekt aus einer älteren Version). Beide löschen und im Schema mit «UML +» neu anlegen. |
+| Die Umluft verändert die Zuluft nicht; an der Umluftklappe steht «KEINE UMLUFT (nicht verbunden)». | Umluftklappe und Umluft-Abgriff sind nicht als Paar verbunden (Projekt aus einer älteren Version). Im Schema neben dem orangen Hinweis «Paar verbinden» klicken. |
 | Die Ventilatorwärme ist auffallend klein. | Sie folgt aus dem Gesamtdruck der Luftseite. Solange im Bereich «Druckverlust» das Kanalnetz fehlt, zählen nur die Apparate. |
 
 Fehler im Programm bitte als Issue im Repository melden, mit der Programmversion aus

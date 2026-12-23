@@ -33,7 +33,6 @@ public partial class MainViewModel : ObservableObject
     private readonly IDialogService _dialogService;
     private readonly IProjectService _projectService;
     private readonly IAutosaveService _autosaveService;
-    private readonly IUndoRedoService _undoRedoService;
     private readonly ProjectLockService _projectLock;
     private readonly AnlageModuleFactory _anlageModuleFactory;
 
@@ -103,6 +102,32 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public void SchliessenWiderrufen() => _beendenBestaetigt = false;
 
+    /// <summary>
+    /// Windows meldet ab oder fährt herunter: Ungespeicherte Änderungen werden ohne Rückfrage
+    /// gesichert. Gelingt es, fragt auch das schliessende Fenster nicht mehr.
+    /// </summary>
+    /// <returns><c>true</c>, wenn eine Sicherung liegt, die das Beenden überdauern muss.</returns>
+    public bool SichereVorSitzungsende()
+    {
+        try
+        {
+            if (_beendenBestaetigt || !_aenderungen.HatAenderungen(AktuellesAbbild()))
+                return false;
+
+            if (!_autosaveService.SichereJetzt(ProjectSerializer.ToJson(BuildProjectDto())))
+                return false;
+
+            _beendenBestaetigt = true;
+            Log.Information("Sitzungsende: ungespeicherte Änderungen gesichert");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Sitzungsende: ungespeicherte Änderungen konnten nicht gesichert werden");
+            return false;
+        }
+    }
+
     private string AktuellesAbbild() => ProjectSerializer.Fingerabdruck(BuildProjectDto());
 
     /// <summary>Der jetzige Projektstand gilt als gespeichert (nach Laden, neuem Projekt, Start).</summary>
@@ -136,6 +161,26 @@ public partial class MainViewModel : ObservableObject
 
     // ── Hilfe ────────────────────────────────────────────────────────────────
     private const string HelpUrl = "https://v-calc.ch";
+    private const string SupportUrl = "https://github.com/Flazecx/v-calc/issues";
+
+    /// <summary>Öffnet die Seite, auf der man Fehler meldet und Fragen stellt.</summary>
+    [RelayCommand]
+    private void OpenSupport()
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = SupportUrl,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Support-Seite konnte nicht geöffnet werden");
+            _dialogService.ShowInfo($"Fehler melden und Fragen stellen:\n{SupportUrl}", "Support");
+        }
+    }
 
     [RelayCommand]
     private void OpenOnlineHelp()
@@ -169,12 +214,37 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
-    private void Undo() => _undoRedoService.Undo();
-    private bool CanUndo() => _undoRedoService.CanUndo;
+    private void Undo() => Schema.UndoCommand.Execute(null);
+    private bool CanUndo() => AnlageImBlick && Schema.UndoCommand.CanExecute(null);
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
-    private void Redo() => _undoRedoService.Redo();
-    private bool CanRedo() => _undoRedoService.CanRedo;
+    private void Redo() => Schema.RedoCommand.Execute(null);
+    private bool CanRedo() => AnlageImBlick && Schema.RedoCommand.CanExecute(null);
+
+    // Der Verlauf gehört zur Anlage. Im Projektbereich nähme «Rückgängig» sonst etwas zurück,
+    // das man gerade nicht sieht.
+    private bool AnlageImBlick => SelectedTopLevelTab is AnlageContentVm;
+
+    private const string UmkehrbareSchritte =
+        "Umkehrbar sind das Löschen eines Apparats im Schema und das Verschieben eines Punkts im h-x-Diagramm.";
+
+    /// <summary>Hinweis der Schaltfläche «Rückgängig»: nennt den Schritt, den sie zurücknimmt.</summary>
+    public string UndoHinweis => AnlageImBlick && Schema.UndoBeschreibung is { } schritt
+        ? $"Rückgängig (Ctrl+Z): {schritt}"
+        : $"Rückgängig (Ctrl+Z)\n{UmkehrbareSchritte}";
+
+    /// <summary>Hinweis der Schaltfläche «Wiederholen»: nennt den Schritt, den sie wieder herstellt.</summary>
+    public string RedoHinweis => AnlageImBlick && Schema.RedoBeschreibung is { } schritt
+        ? $"Wiederholen (Ctrl+Y): {schritt}"
+        : $"Wiederholen (Ctrl+Y)\n{UmkehrbareSchritte}";
+
+    private void VerlaufHatSichGeaendert(object? sender, EventArgs e)
+    {
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(UndoHinweis));
+        OnPropertyChanged(nameof(RedoHinweis));
+    }
     public AnlagenInfoViewModel AnlagenInfo { get; } = new();
     public TemperaturenViewModel Temperaturen { get; } = new();
 
@@ -311,6 +381,7 @@ public partial class MainViewModel : ObservableObject
         {
             Anlagenauslegung.SelectedAnlage = anlagTab.Anlage;
         }
+        VerlaufHatSichGeaendert(this, EventArgs.Empty);
 
         // Re-wire breadcrumb sub-tab listener
         if (_breadcrumbSubTabHandler != null)
@@ -343,21 +414,14 @@ public partial class MainViewModel : ObservableObject
         IDialogService dialogService,
         IProjectService projectService,
         IAutosaveService autosaveService,
-        IUndoRedoService undoRedoService,
         AppNotificationService notifications,
         ProjectLockService? projectLock = null)
     {
         _dialogService = dialogService;
         _projectService = projectService;
         _autosaveService = autosaveService;
-        _undoRedoService = undoRedoService;
         _projectLock = projectLock ?? new ProjectLockService();
         Notifications = notifications;
-        _undoRedoService.StateChanged += (_, _) =>
-        {
-            UndoCommand.NotifyCanExecuteChanged();
-            RedoCommand.NotifyCanExecuteChanged();
-        };
         _debouncer = new Debouncer(TimeSpan.FromMilliseconds(150), Application.Current.Dispatcher);
         Anlagenauslegung = new SystemSizingViewModel(Rooms);
         _anlageModuleFactory = new AnlageModuleFactory(AnlagenInfo, Notifications);
@@ -1031,12 +1095,17 @@ public partial class MainViewModel : ObservableObject
         };
         schema.PropertyChanged += _schemaInputHandler;
         schema.PropertyChanged += _schemaUseWinterHandler;
+        schema.UndoCommand.CanExecuteChanged += VerlaufHatSichGeaendert;
+        schema.RedoCommand.CanExecuteChanged += VerlaufHatSichGeaendert;
+        VerlaufHatSichGeaendert(schema, EventArgs.Empty);
     }
 
     private void UnhookSchemaEvents(SchemaViewModel schema)
     {
         if (_schemaInputHandler != null) schema.PropertyChanged -= _schemaInputHandler;
         if (_schemaUseWinterHandler != null) schema.PropertyChanged -= _schemaUseWinterHandler;
+        schema.UndoCommand.CanExecuteChanged -= VerlaufHatSichGeaendert;
+        schema.RedoCommand.CanExecuteChanged -= VerlaufHatSichGeaendert;
     }
 
     /// <summary>
@@ -1266,7 +1335,6 @@ public partial class MainViewModel : ObservableObject
             _currentProjectPath = null;
             _projectLock.Release();
             LastSavedText = null;
-            _undoRedoService.Clear();
             _autosaveService.ClearRecovery();
         }
         finally
@@ -1397,6 +1465,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand] 
     private void LoadProject()
     {
+        // Zuerst klären, was mit dem bisherigen Projekt geschieht – nicht erst nach der Dateiwahl.
+        if (!UngespeicherteAenderungenKlaeren()) return;
+
         var dlg = new OpenFileDialog
         {
             Filter = "v-calc Projekt (*.vcalc;*.json)|*.vcalc;*.json|Alle Dateien (*.*)|*.*",
@@ -1405,7 +1476,7 @@ public partial class MainViewModel : ObservableObject
         StartOrdner.FuerProjekt(dlg);
 
         if (dlg.ShowDialog() != true) return;
-        LoadProjectFromPath(dlg.FileName);
+        LoadProjectFromPath(dlg.FileName, aenderungenGeklaert: true);
     }
 
     /// <summary>
@@ -1443,7 +1514,7 @@ public partial class MainViewModel : ObservableObject
         NavigateToProjektSubTab(Config.NavigationIndex.Projekt_Projektdaten);
     }
 
-    private void LoadProjectFromPath(string fileName, bool wiederherstellung = false)
+    private void LoadProjectFromPath(string fileName, bool wiederherstellung = false, bool aenderungenGeklaert = false)
     {
         try
         {
@@ -1456,7 +1527,7 @@ public partial class MainViewModel : ObservableObject
 
             // Ungespeicherte Änderungen des bisherigen Projekts klären, bevor es ersetzt wird.
             // Eine Sicherung wird nur beim Programmstart wiederhergestellt – über dem leeren Projekt.
-            if (!wiederherstellung && !UngespeicherteAenderungenKlaeren())
+            if (!wiederherstellung && !aenderungenGeklaert && !UngespeicherteAenderungenKlaeren())
                 return;
 
             // Exklusiv-Lock: verhindert stillen Datenverlust, wenn das Projekt

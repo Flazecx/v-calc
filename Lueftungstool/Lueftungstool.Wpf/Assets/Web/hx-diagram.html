@@ -253,16 +253,15 @@
       hStep:      5,    // kJ/kg – e.g. change to 2 for one line per 2 kJ/kg
     };
 
-    // Medium colours – must match the CSS classes above AND the WPF App.xaml
-    // brushes (BrushAUL, BrushABL, …).
+    // Farben der Luftarten – dieselben Werte wie Config/LuftartFarben.cs (ein Test hält sie gleich).
     const MEDIUM_COLOR = {
-      Aussenluft: '#43A047',  // Grün  (AUL)
-      Abluft:     '#FDD835',  // Gelb  (ABL)
-      Zuluft:     '#E53935',  // Rot   (ZUL)
-      Fortluft:   '#795548',  // Braun (FOL)
+      Aussenluft: '#006400',  // Grün  (AUL)
+      Abluft:     '#FFB90F',  // Gelb  (ABL)
+      Zuluft:     '#EE0000',  // Rot   (ZUL)
+      Fortluft:   '#8B4513',  // Braun (FOL)
     };
     const MEDIUM_LABEL = {
-      Aussenluft: 'Außenluft',
+      Aussenluft: 'Aussenluft',
       Abluft:     'Abluft',
       Zuluft:     'Zuluft',
       Fortluft:   'Fortluft',
@@ -836,7 +835,8 @@
         // the saturation curve already exits the right boundary at moderate T.
         const t = CFG.tMin + (CFG.tMax - CFG.tMin + 10) * i / 120;
         const x = absHumidity_gPerKg(t, 100, _ambientPressure_hPa);
-        if (x < CFG.xMin - 0.1 || x > CFG.xMax + 0.1) continue;
+        // Ein Stück über den rechten Rand hinaus; der Ausschnitt schneidet dort ab
+        if (x < CFG.xMin - 0.1 || x > CFG.xMax + 2) continue;
         if (t < CFG.tMin - 0.1 || t > CFG.tMax + 0.1) continue;
         pts.push([x, t]);
       }
@@ -884,6 +884,7 @@
         if (lk.label) {
           const labelColor = lk.color || 'var(--line)';
           g.append('text')
+            .attr('class', 'link-label')
             .attr('x', (a.px + b.px) / 2 + 4)
             .attr('y', (a.py + b.py) / 2 - 4)
             .attr('fill', labelColor)
@@ -956,6 +957,8 @@
           // Label displayed next to the dot
           if (pt.label) {
             grp.append('text')
+              .attr('class', 'point-label')
+              .datum({ px, py, start: pt.deviceId == null })
               .attr('dx', 8).attr('dy', 4)
               .attr('fill', color)
               .text(pt.label);
@@ -1338,6 +1341,49 @@
     }
 
     // =========================================================================
+    //  Beschriftungen auseinanderrücken
+    //  Liegen zwei Zustände fast aufeinander (Ventilator nach Lufterhitzer),
+    //  stünden ihre Namen übereinander. Zuerst kommen die Namen der Luftarten,
+    //  dann die Apparate, zuletzt die Verbindungen.
+    // =========================================================================
+    function spreadLabels() {
+      const besetzt = [];
+      const frei = r => !besetzt.some(o => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
+      const breite = el => {
+        const b = el.getBBox().width;
+        return b > 0 ? b : el.textContent.length * 5.5;
+      };
+      const HOEHE = 11;
+
+      // x, y = Bezugspunkt, abstand = seitlicher Abstand davon, setze = übernimmt die Lage
+      function platziere(el, x, y, abstand, setze) {
+        const w = breite(el);
+        for (const links of [false, true]) {
+          for (const dy of [0, -12, 12, -24, 24]) {
+            const r = { x: links ? x - abstand - w : x + abstand, y: y + dy - HOEHE / 2, w, h: HOEHE };
+            if (r.x < 0 || r.x + r.w > W || r.y < 0 || r.y + r.h > H || !frei(r)) continue;
+            besetzt.push(r);
+            setze(links, dy);
+            return;
+          }
+        }
+      }
+
+      const punkte = layerPoints.selectAll('text.point-label').nodes()
+        .map(el => ({ el, d: d3.select(el).datum() }))
+        .sort((a, b) => (b.d.start ? 1 : 0) - (a.d.start ? 1 : 0));
+      punkte.forEach(({ el, d }) => platziere(el, d.px, d.py, 8, (links, dy) =>
+        d3.select(el).attr('text-anchor', links ? 'end' : 'start').attr('dx', links ? -8 : 8).attr('dy', 4 + dy)));
+
+      layerLinks.selectAll('text.link-label').each(function () {
+        const t = d3.select(this);
+        const x = +t.attr('x') - 4, y = +t.attr('y');
+        platziere(this, x, y - 3, 4, (links, dy) =>
+          t.attr('text-anchor', links ? 'end' : 'start').attr('x', links ? x - 4 : x + 4).attr('y', y + dy));
+      });
+    }
+
+    // =========================================================================
     //  Full redraw
     // =========================================================================
     function redraw() {
@@ -1367,6 +1413,7 @@
       drawSaturationCurve();
       drawLinks();
       drawSeries();
+      spreadLabels();
       drawAxes();
       renderLegend();
     }

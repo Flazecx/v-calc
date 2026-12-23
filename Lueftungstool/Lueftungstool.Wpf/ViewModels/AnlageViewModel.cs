@@ -88,6 +88,7 @@ public partial class AnlageViewModel : ObservableObject
                 ra.Room.PropertyChanged -= Room_PropertyChanged;
             }
 
+        Schema.AktualisiereRaumnamen();
         RaiseVdot();
     }
 
@@ -99,6 +100,9 @@ public partial class AnlageViewModel : ObservableObject
 
     void Room_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(RoomRowViewModel.Name))
+            Schema.AktualisiereRaumnamen();
+
         if (e.PropertyName == nameof(RoomRowViewModel.VdotRequired_m3h)
          || e.PropertyName == nameof(RoomRowViewModel.ExtractAirflowToSystem_m3h)
          || e.PropertyName == nameof(RoomRowViewModel.SupplyAirflow_m3h))

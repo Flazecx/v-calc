@@ -56,24 +56,12 @@ public sealed class HxLink
 }
 
 /// <summary>
-/// Hex-Farben für die HX-Hilfslinien. Müssen mit MEDIUM_COLOR in hx-diagram.html
-/// (Web-Variante) übereinstimmen, damit ADP-Striche dieselbe Farbe wie die
-/// Serienlinie des entsprechenden Mediums haben.
+/// Hex-Farben für die Hilfslinien im h-x-Diagramm: je Luftart dieselbe Farbe wie die
+/// Zustandslinie (<see cref="Config.LuftartFarben"/>), Umluft orange.
 /// </summary>
 internal static class HxLinkColors
 {
-    public const string Aussenluft = "#43A047";
-    public const string Abluft     = "#FDD835";
-    public const string Zuluft     = "#E53935";
-    public const string Fortluft   = "#795548";
     public const string Umluft     = "#F57C00"; // orange (wie klassisch DrawUmluftLinkLines)
 
-    public static string ForMedium(Medium m) => m switch
-    {
-        Medium.Aussenluft => Aussenluft,
-        Medium.Abluft     => Abluft,
-        Medium.Zuluft     => Zuluft,
-        Medium.Fortluft   => Fortluft,
-        _ => "#777777"
-    };
+    public static string ForMedium(Medium m) => Config.LuftartFarben.Hex(m);
 }

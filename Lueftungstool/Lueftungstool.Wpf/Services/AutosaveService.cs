@@ -21,6 +21,13 @@ public interface IAutosaveService : IDisposable
 
     /// <summary>Löscht die Recovery-Datei (nach erfolgreichem Load oder bewusstem Verwerfen).</summary>
     void ClearRecovery();
+
+    /// <summary>
+    /// Schreibt die Sicherung sofort und wartet, bis sie liegt – für das Ende der
+    /// Windows-Sitzung. Wirkt auch, wenn die automatische Sicherung ausgeschaltet ist.
+    /// </summary>
+    /// <returns><c>true</c>, wenn die Sicherung geschrieben ist.</returns>
+    bool SichereJetzt(string json);
 }
 
 public class AutosaveService : IAutosaveService
@@ -31,10 +38,8 @@ public class AutosaveService : IAutosaveService
     // Reentrancy guard: 0 = idle, 1 = write in progress
     private int _writeInProgress;
 
-    private static readonly string AutosaveDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "v-calc");
-    private static readonly string AutosavePath = Path.Combine(AutosaveDir, "autosave.json");
+    private readonly string _verzeichnis;
+    private readonly string _pfad;
 
     private readonly bool _disabled;
 
@@ -44,7 +49,19 @@ public class AutosaveService : IAutosaveService
     /// </param>
     /// <param name="intervalMinutes">Autosave-Intervall in Minuten. 0 = deaktiviert.</param>
     public AutosaveService(Dispatcher dispatcher, int intervalMinutes = 2)
+        : this(dispatcher, intervalMinutes, Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "v-calc"))
     {
+    }
+
+    /// <param name="dispatcher">Der UI-Dispatcher.</param>
+    /// <param name="intervalMinutes">Intervall in Minuten; 0 = ausgeschaltet.</param>
+    /// <param name="verzeichnis">Ordner der Sicherung – Tests legen sie nicht ins Benutzerprofil.</param>
+    internal AutosaveService(Dispatcher dispatcher, int intervalMinutes, string verzeichnis)
+    {
+        _verzeichnis = verzeichnis;
+        _pfad = Path.Combine(verzeichnis, "autosave.json");
+
         _disabled = intervalMinutes == 0;
         var interval = intervalMinutes > 0 ? TimeSpan.FromMinutes(intervalMinutes) : TimeSpan.FromMinutes(2);
         _timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher)
@@ -99,7 +116,7 @@ public class AutosaveService : IAutosaveService
         {
             try
             {
-                AtomicWrite(AutosaveDir, AutosavePath, json);
+                AtomicWrite(_verzeichnis, _pfad, json);
             }
             catch (Exception ex)
             {
@@ -135,17 +152,50 @@ public class AutosaveService : IAutosaveService
         }
     }
 
-    public bool HasRecovery() => File.Exists(AutosavePath);
+    public bool SichereJetzt(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            return false;
 
-    public string? GetRecoveryPath() => HasRecovery() ? AutosavePath : null;
+        _timer.Stop();
+
+        // Eine laufende Sicherung im Hintergrund erst fertig schreiben lassen: Sie benutzt
+        // dieselbe temporäre Datei und trüge einen älteren Stand.
+        if (!SpinWait.SpinUntil(
+                () => Interlocked.CompareExchange(ref _writeInProgress, 1, 0) == 0,
+                TimeSpan.FromSeconds(3)))
+        {
+            Log.Warning("Sicherung beim Sitzungsende: vorheriger Schreibvorgang endet nicht");
+            return false;
+        }
+
+        try
+        {
+            AtomicWrite(_verzeichnis, _pfad, json);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Sicherung beim Sitzungsende fehlgeschlagen");
+            return false;
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _writeInProgress, 0);
+        }
+    }
+
+    public bool HasRecovery() => File.Exists(_pfad);
+
+    public string? GetRecoveryPath() => HasRecovery() ? _pfad : null;
 
     public void ClearRecovery()
     {
-        try { if (File.Exists(AutosavePath)) File.Delete(AutosavePath); }
+        try { if (File.Exists(_pfad)) File.Delete(_pfad); }
         catch (Exception ex)
         {
             // Bleibt die Datei liegen, erscheint beim nächsten Start ein irreführender Recovery-Dialog.
-            Log.Warning(ex, "Recovery-Datei konnte nicht gelöscht werden: {Path}", AutosavePath);
+            Log.Warning(ex, "Recovery-Datei konnte nicht gelöscht werden: {Path}", _pfad);
         }
     }
 

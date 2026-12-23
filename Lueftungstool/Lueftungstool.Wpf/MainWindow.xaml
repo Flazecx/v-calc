@@ -114,14 +114,16 @@
                         <Rectangle Width="1" Height="16" Fill="{DynamicResource ChromeBorder}" Margin="6,0"/>
                         <Button Style="{StaticResource ChromeIconButtonStyle}"
                                 Command="{Binding UndoCommand}"
-                                ToolTip="Rückgängig (Ctrl+Z)"
+                                ToolTip="{Binding UndoHinweis}"
+                                ToolTipService.ShowOnDisabled="True"
                                 AutomationProperties.Name="Rückgängig">
                             <TextBlock Text="&#xE7A7;" FontFamily="Segoe MDL2 Assets" FontSize="14"
                                        Foreground="{DynamicResource ChromeTextSecondary}"/>
                         </Button>
                         <Button Style="{StaticResource ChromeIconButtonStyle}"
                                 Command="{Binding RedoCommand}"
-                                ToolTip="Wiederholen (Ctrl+Y)"
+                                ToolTip="{Binding RedoHinweis}"
+                                ToolTipService.ShowOnDisabled="True"
                                 AutomationProperties.Name="Wiederholen">
                             <TextBlock Text="&#xE7A6;" FontFamily="Segoe MDL2 Assets" FontSize="14"
                                        Foreground="{DynamicResource ChromeTextSecondary}"/>
@@ -219,8 +221,8 @@
                             <MenuItem Header="_Beenden" Command="{Binding ExitCommand}" />
                         </MenuItem>
                         <MenuItem Header="_Bearbeiten">
-                            <MenuItem Header="_Rückgängig" Command="{Binding UndoCommand}" InputGestureText="Strg+Z" />
-                            <MenuItem Header="_Wiederholen" Command="{Binding RedoCommand}" InputGestureText="Strg+Y" />
+                            <MenuItem Header="_Rückgängig" Command="{Binding UndoCommand}" InputGestureText="Strg+Z" ToolTip="{Binding UndoHinweis}" ToolTipService.ShowOnDisabled="True" />
+                            <MenuItem Header="_Wiederholen" Command="{Binding RedoCommand}" InputGestureText="Strg+Y" ToolTip="{Binding RedoHinweis}" ToolTipService.ShowOnDisabled="True" />
                             <Separator/>
                             <MenuItem Header="_Löschen" Command="{Binding Schema.RemoveSelectedCommand}" />
                             <MenuItem Header="_Umbenennen..." Command="{Binding Schema.RenameSelectedCommand}" />
@@ -240,7 +242,7 @@
                         <MenuItem Header="_Hilfe">
                             <MenuItem Header="_Online-Hilfe" Command="{Binding OpenOnlineHelpCommand}" InputGestureText="F1" />
                             <MenuItem Header="_Tastaturkürzel..." Click="MenuItem_Shortcuts_Click" />
-                            <MenuItem Header="_Support" />
+                            <MenuItem Header="_Support" Command="{Binding OpenSupportCommand}" ToolTip="Fehler melden und Fragen stellen (öffnet die Projektseite im Browser)" />
                             <Separator/>
                             <MenuItem Header="Ü_ber v-calc..." Command="{Binding ShowAboutCommand}" />
                         </MenuItem>

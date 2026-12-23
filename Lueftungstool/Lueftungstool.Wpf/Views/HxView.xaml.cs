@@ -378,9 +378,7 @@ public partial class HxView : UserControl
                         Dispatcher.Invoke(() =>
                         {
                             if (DataContext is not SchemaViewModel vm) return;
-                            vm.BeginParamBatch();
                             vm.ApplyHxPointEdit(deviceId, newT, newX);
-                            vm.CommitParamBatch();
                             // Vm_PropertyChanged fires on HxSeries → RequestSendPointsToWebView
                             // is called automatically to push the refreshed diagram.
                         });
@@ -865,6 +863,12 @@ public partial class HxView : UserControl
         || e.PropertyName == nameof(SchemaViewModel.HxOccupantSupplyState)
         || e.PropertyName == nameof(SchemaViewModel.HxOccupantRoomState))
         {
+            // Neue Achsen gelten sofort, auch wenn vorher gezoomt wurde
+            if (e.PropertyName is nameof(SchemaViewModel.HxUseFixedAxes)
+                or nameof(SchemaViewModel.HxFixedTMin) or nameof(SchemaViewModel.HxFixedTMax)
+                or nameof(SchemaViewModel.HxFixedXMin) or nameof(SchemaViewModel.HxFixedXMax))
+                _hasUserView = false;
+
             RequestRedraw();
 
             // Keep the WebView2 diagram in sync (debounced).
@@ -932,7 +936,8 @@ public partial class HxView : UserControl
         PlotCanvas.LostMouseCapture += (_, __) => { CancelInteraction(); Redraw(); };
         PlotCanvas.MouseLeave += (_, __) => { CancelInteraction(); Redraw(); };
 
-        DataContextChanged += (_, __) => { HookVm(); RequestRedraw(); };
+        // Andere Anlage: wieder der ganze Bereich
+        DataContextChanged += (_, __) => { _hasUserView = false; HookVm(); RequestRedraw(); };
         Loaded += (_, __) =>
         {
             HookVm();
@@ -984,14 +989,14 @@ public partial class HxView : UserControl
         {
             if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && e.Key == Key.Z)
             {
-                vm.Undo();
+                vm.UndoCommand.Execute(null);
                 RequestRedraw();
                 e.Handled = true;
                 return;
             }
             if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && (e.Key == Key.Y || (e.Key == Key.Z && (Keyboard.Modifiers & ModifierKeys.Shift) != 0)))
             {
-                vm.Redo();
+                vm.RedoCommand.Execute(null);
                 RequestRedraw();
                 e.Handled = true;
                 return;
@@ -1011,9 +1016,7 @@ public partial class HxView : UserControl
                 && _dragDeviceId is int did
                 && _dragPreview is (double tC, double xg))
             {
-                vm.BeginParamBatch();
                 vm.ApplyHxPointEdit(did, tC, xg);
-                vm.CommitParamBatch();
             }
 
             CancelInteraction();
@@ -1143,71 +1146,29 @@ public partial class HxView : UserControl
         if (_xDataMax - _xDataMin < 5) { _xDataMin = Math.Max(0, _xDataMin - 2.5); _xDataMax += 2.5; }
     }
 
+    /// <summary>
+    /// Legt den gezeigten Bereich fest. Was der Anwender mit Mausrad oder Ziehen eingestellt hat,
+    /// bleibt, bis er es mit der rechten Maustaste zurücksetzt.
+    /// </summary>
     private void AutoScale(SchemaViewModel vm)
     {
         ComputeDataExtents(vm);
-        // 1) Fixed Axes haben Priorität
-        if (vm.HxUseFixedAxes)
+
+        if (_hasUserView)
+        {
+            ClampView();
+        }
+        else if (vm.HxUseFixedAxes)
         {
             _tMin = vm.HxFixedTMin;
             _tMax = vm.HxFixedTMax;
             _xMin = vm.HxFixedXMin;
             _xMax = vm.HxFixedXMax;
-
-            _hasUserView = true;
-            ClampView();
-            return;
-        }
-
-        // 2) Wenn User noch nicht gezoomt hat: Preferred-Fenster, aber auf Daten erweitern
-        if (!_hasUserView)
-        {
-            const double T_MIN_PREF = -20;
-            const double T_MAX_PREF = 50;
-            const double X_MIN_PREF = 0;
-            const double X_MAX_PREF = 20;
-
-            _tMin = Math.Min(T_MIN_PREF, _tDataMin);
-            _tMax = Math.Max(T_MAX_PREF, _tDataMax);
-            _xMin = Math.Min(X_MIN_PREF, _xDataMin);
-            _xMax = Math.Max(X_MAX_PREF, _xDataMax);
-
             ClampView();
         }
         else
-        {
-            // User-Zoom behalten, aber innerhalb Grenzen halten
-            ClampView();
-        }
-
-        // 2) Sonst: wie bisher
-        if (!_hasUserView)
         {
             ResetViewToData();
-        }
-        else
-        {
-            ClampView();
-        }
-
-        if (!_hasUserView)
-        {
-            ResetViewToData();
-        }
-        else
-        {
-            ClampView();
-        }
-
-        // Wenn User noch nicht gezoomt hat -> immer auf Datenbereich springen
-        if (!_hasUserView)
-        {
-            ResetViewToData();
-        }
-        else
-        {
-            // User-Zoom behalten, aber innerhalb der ABS-Grenzen halten
-            ClampView();
         }
     }
 
@@ -1679,11 +1640,7 @@ public partial class HxView : UserControl
         }
     }
 
-    // Color palette for the four air streams
-    private static readonly Brush _brAul = MakeFrozenBrush(Color.FromRgb(0x2E, 0x7D, 0x32)); // green (AUL)
-    private static readonly Brush _brAbl = MakeFrozenBrush(Color.FromRgb(0xCC, 0x99, 0x00)); // yellow/amber (ABL)
-    private static readonly Brush _brZul = MakeFrozenBrush(Color.FromRgb(0xC6, 0x28, 0x28)); // red (ZUL)
-    private static readonly Brush _brFol = MakeFrozenBrush(Color.FromRgb(0x6D, 0x4C, 0x41)); // brown (FOL)
+    // Personenlast; die vier Luftarten stehen in Config/LuftartFarben.cs
     private static readonly Brush _brOccupant = MakeFrozenBrush(Color.FromRgb(0x7B, 0x1F, 0xA2)); // purple (occupant)
 
     private static Brush MakeFrozenBrush(Color c)
@@ -1693,14 +1650,8 @@ public partial class HxView : UserControl
         return b;
     }
 
-    private Brush MediumBrush(Medium m) => m switch
-    {
-        Medium.Aussenluft => _brAul,
-        Medium.Abluft     => _brAbl,
-        Medium.Zuluft     => _brZul,
-        Medium.Fortluft   => _brFol,
-        _ => Brushes.Black
-    };
+    private static Brush MediumBrush(Medium m) => Config.LuftartFarben.Pinsel(m);
+
     private bool InPlot(Rect r, double px, double py)
     {
         return r != Rect.Empty && r.Contains(new Point(px, py));
@@ -1912,21 +1863,31 @@ public partial class HxView : UserControl
             Clip = plotClip
         });
 
-        var midX = (x1 + x2) / 2.0;
-        var midY = (y1 + y2) / 2.0;
-
         var tb = new TextBlock
         {
             Text = link.Label,
             FontSize = 11,
             Foreground = Brushes.Black,
             Background = Brushes.White,
-            Opacity = 0.9
+            Opacity = 0.9,
+            IsHitTestVisible = false
         };
 
-        Canvas.SetLeft(tb, midX + 4);
-        Canvas.SetTop(tb, midY + 4);
-        PlotCanvas.Children.Add(tb);
+        // Der Linie entlang einen Platz suchen, an dem keine andere Beschriftung steht: zuerst
+        // rechts der Linie, sonst links davon
+        tb.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        foreach (var versatz in new[] { 4.0, -tb.DesiredSize.Width - 6.0 })
+        {
+            foreach (var anteil in new[] { 0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8 })
+            {
+                var ort = new Point(x1 + (x2 - x1) * anteil, y1 + (y2 - y1) * anteil);
+                if (!plotRect.Contains(ort)) continue;
+                if (!TryPlaceLabel(tb, ort.X + versatz, ort.Y + 4, plotRect, _labelRects, tries: 4)) continue;
+
+                PlotCanvas.Children.Add(tb);
+                return;
+            }
+        }
     }
     private void DrawUmluftLinkLines(SchemaViewModel vm, IReadOnlyList<HxPoint> hxAbl, IReadOnlyList<HxPoint> hxZul)
     {

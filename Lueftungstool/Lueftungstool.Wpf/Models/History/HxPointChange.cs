@@ -25,7 +25,7 @@ public sealed class HxPointChange : IChange
         _device = device;
         _paramChanges = paramChanges;
         _afterChange = afterChange;
-        Description = $"Hx-Punkt bearbeiten: {device.RefKey}";
+        Description = $"Punkt im h-x-Diagramm verschoben ({device.Name})";
     }
 
     public void Apply()

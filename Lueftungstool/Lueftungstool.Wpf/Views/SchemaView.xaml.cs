@@ -243,8 +243,9 @@ public partial class SchemaView : UserControl
 
     private void RoomLink_DragCompleted(object sender, DragCompletedEventArgs e)
     {
-        // RoomLinks sind read-only für Recalc – kein Recalculate() nötig
-        // (Volumenstrom kommt live aus dem Raumbuch)
+        // Die Anlage rechnet damit nicht anders. Der luftseitige Abgleich schon: Er zählt die
+        // Apparate zwischen Anschluss und Gerät.
+        VM.RecalcHydraulicBalance();
     }
 
     private void RoomLink_MouseRightDown(object sender, MouseButtonEventArgs e)
@@ -260,12 +261,6 @@ public partial class SchemaView : UserControl
 
         vm.RemoveRoomLink(link);
     }
-
-    private void AddZulRoomLink_Click(object sender, RoutedEventArgs e)
-        => OpenAddRoomLinkDialog(Medium.Zuluft);
-
-    private void AddAblRoomLink_Click(object sender, RoutedEventArgs e)
-        => OpenAddRoomLinkDialog(Medium.Abluft);
 
     private void OpenAnlageWizard_Click(object sender, RoutedEventArgs e)
     {
@@ -297,7 +292,7 @@ public partial class SchemaView : UserControl
         vm.ApplyAnlageTemplate(options);
     }
 
-    private void OpenAddRoomLinkDialog(Medium medium)
+    private void AddRoomLink_Click(object sender, RoutedEventArgs e)
     {
         var vm = VM;
         var rooms = vm.AssignedRooms;
@@ -312,22 +307,13 @@ public partial class SchemaView : UserControl
             return;
         }
 
-        var dlg = new AddRoomLinkDialog(rooms)
+        var dlg = new AddRoomLinkDialog(rooms, zuluft: vm.AllowZul, abluft: vm.AllowAbl)
         {
             Owner = Window.GetWindow(this)
         };
 
-        // Pre-select the medium matching the button clicked
-        if (medium == Medium.Zuluft)
-            dlg.RbZul.IsChecked = true;
-        else
-            dlg.RbAbl.IsChecked = true;
-
         if (dlg.ShowDialog() == true && dlg.SelectedRoom is { } room)
-        {
-            vm.AddRoomLink(room.Room.RoomId, medium, room.DisplayName);
-            vm.RecalcHydraulicBalance();
-        }
+            vm.AddRoomLink(room.Room.RoomId, dlg.SelectedMedium, room.DisplayName);
     }
 
     private void Device_MouseDoubleClick(object sender, MouseButtonEventArgs e)
