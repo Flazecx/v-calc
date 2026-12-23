@@ -25,8 +25,10 @@ vollständig lokal auf dem eigenen Rechner und braucht weder Konto noch Lizenzsc
 ## Inhalt
 
 - [Was v-calc kann](#was-v-calc-kann)
+- [Normen und Normdaten](#normen-und-normdaten)
 - [Installation](#installation)
 - [Erste Schritte](#erste-schritte)
+- [Handbuch](docs/HANDBUCH.md)
 - [Eigene Daten hinterlegen](#eigene-daten-hinterlegen)
 - [Gut zu wissen beim Rechnen](#gut-zu-wissen-beim-rechnen)
 - [Fragen und Fehler melden](#fragen-und-fehler-melden)
@@ -50,11 +52,22 @@ vollständig lokal auf dem eigenen Rechner und braucht weder Konto noch Lizenzsc
 
 Ausgabe als **PDF-Bericht**, **DXF** und **Excel**.
 
-v-calc enthält bewusst **keine Norminhalte** und keine Herstellerdaten. Gerechnet
-wird mit den Verfahren der Physik; die hinterlegten Kennwerte sind eigene
-Richtwerte und lassen sich im Programm anpassen. Daten, die vom Standort oder
-vom eigenen Büro abhängen, trägt man einmal selbst ein – siehe
-[Eigene Daten hinterlegen](#eigene-daten-hinterlegen).
+## Normen und Normdaten
+
+Normdaten haben in diesem öffentlichen Repository nichts zu suchen: keine
+Normtexte, keine Tabellenwerte, Klassen und Grenzwerte aus Normen, auch keine
+Herstellerdaten. Das gilt für das Programm ebenso wie für Beiträge, Issues und
+Beispieldateien (siehe [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+v-calc rechnet deshalb mit den Verfahren der Physik und bringt nur einige frei
+gewählte Startwerte mit, die sich im Programm anpassen lassen.
+
+Wer nach Normen arbeitet, löst das privat für sich: Die Werte aus den eigenen
+Unterlagen trägt man selbst im Programm ein – Klimadaten, Nutzungsdaten und die
+eigenen Vorgaben, mit denen v-calc die Ergebnisse vergleicht. Sie liegen nur
+auf dem eigenen Rechner und gelangen nicht ins Repository, siehe
+[Eigene Daten hinterlegen](#eigene-daten-hinterlegen). Wo kein eigener Wert
+hinterlegt ist, rechnet v-calc, bewertet aber nicht.
 
 ## Installation
 
@@ -147,16 +160,19 @@ sich per Doppelklick direkt im Programm.
 
 ## Erste Schritte
 
-1. v-calc starten. Es öffnet sich das **Dashboard**.
+1. v-calc starten. Es öffnet sich das Fenster **«v-calc — Projekt wählen»**.
 2. Rechts unter «Beispielprojekte» das Projekt **«Buerogebaeude Muster»**
    öffnen. v-calc legt eine Arbeitskopie an, in der sich gefahrlos alles
-   ausprobieren lässt.
+   ausprobieren lässt, und zeigt das **Dashboard**.
 3. Oben zwischen **Projekt** und den einzelnen **Anlagen** wechseln, links die
    Bereiche wählen (Raumbuch, Schema, h-x-Diagramm, Druckverlust, Schall …).
 4. Über «Datei → Ausgabe / Report…» einen PDF-Bericht zusammenstellen.
 
-Für ein eigenes Projekt: «Datei → Neu», zuerst Projektdaten und Raumbuch
-erfassen, dann die Räume auf Anlagen aufteilen.
+Für ein eigenes Projekt: im Startfenster «Neues Projekt…» wählen, zuerst
+Projektdaten und Raumbuch erfassen, dann die Räume auf Anlagen aufteilen.
+
+Alle Bereiche mit ihren Eingaben, Rechenwegen und Hinweisen beschreibt das
+[Handbuch](docs/HANDBUCH.md).
 
 ## Eigene Daten hinterlegen
 
@@ -302,7 +318,7 @@ Fehler, Wünsche und Fragen bitte als [Issue](../../issues) erfassen. Hilfreich 
 - die Programmversion («Hilfe → Über v-calc…»),
 - was erwartet wurde und was stattdessen passiert ist,
 - wenn möglich eine kleine Projektdatei, mit der sich der Fehler zeigen lässt
-  (bitte ohne vertrauliche Daten).
+  (bitte ohne vertrauliche Daten und ohne Normdaten).
 
 ## Für Entwicklerinnen und Entwickler
 
