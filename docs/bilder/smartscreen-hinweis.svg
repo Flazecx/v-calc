@@ -28,7 +28,7 @@
       <tspan x="514" y="100">Von Microsoft Defender SmartScreen wurde der Start einer</tspan>
       <tspan x="514" y="118">unbekannten App verhindert. Die Ausführung dieser App</tspan>
       <tspan x="514" y="136">stellt u. U. ein Risiko für den PC dar.</tspan>
-      <tspan x="514" y="172">App:</tspan><tspan x="600" y="172">v-calc-setup-1.0.0.exe</tspan>
+      <tspan x="514" y="172">App:</tspan><tspan x="600" y="172">v-calc-setup.exe</tspan>
       <tspan x="514" y="190">Herausgeber:</tspan><tspan x="600" y="190">Unbekannter Herausgeber</tspan>
     </text>
     <rect x="656" y="264" width="132" height="30" fill="#CFE3F4"/>
