@@ -167,6 +167,7 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
     /// <summary>Currently focused / selected device (for detail panel).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedDevice))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveCustomDeviceCommand))]
     private MaintenanceDeviceSelection? selectedDevice;
 
     /// <summary>True when a device is highlighted in the list (for detail panel visibility).</summary>
@@ -258,6 +259,8 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
         WartungsIntervallIsManual = WartungsIntervallIsManual,
         VerantwortlicheStelle = string.IsNullOrWhiteSpace(VerantwortlicheStelle) ? null : VerantwortlicheStelle,
         DatumRevisionsstand = DatumRevisionsstand == Tagesdatum() ? null : DatumRevisionsstand,
+        Apparate = AvailableDevices.Select(d => d.EigeneAngaben()).OfType<Persistence.WartungsApparatDto>().ToList()
+            is { Count: > 0 } angaben ? angaben : null,
     };
 
     /// <summary>
@@ -275,6 +278,21 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
             WartungsIntervall = eigenesIntervall ? dto!.WartungsIntervall! : ComputeSuggestedDocumentInterval();
             VerantwortlicheStelle = dto?.VerantwortlicheStelle ?? string.Empty;
             DatumRevisionsstand = string.IsNullOrWhiteSpace(dto?.DatumRevisionsstand) ? Tagesdatum() : dto!.DatumRevisionsstand!;
+
+            VergissApparate();
+            foreach (var vonHand in AvailableDevices.Where(d => d.VonHand).ToList())
+                EntferneApparat(vonHand);
+
+            foreach (var angaben in dto?.Apparate ?? [])
+            {
+                if (string.IsNullOrEmpty(angaben.Schluessel))
+                    FuegeApparatAn(angaben);
+                else
+                    _angaben[angaben.Schluessel] = angaben;
+            }
+            foreach (var apparat in AvailableDevices.Where(d => !d.VonHand))
+                if (_angaben.TryGetValue(apparat.Schluessel, out var angaben))
+                    apparat.Uebernehme(angaben);
         }
         finally
         {
@@ -393,16 +411,76 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
     [RelayCommand]
     private void AddCustomDevice()
     {
-        var device = new MaintenanceDeviceSelection
-        {
-            Typ = ApparatTyp.Geraet,
-            Name = "Neuer Apparat",
-            IsSelected = true
-        };
-        device.PropertyChanged += OnDevicePropertyChanged;
-        AvailableDevices.Add(device);
-        SelectedDevice = device;
+        SelectedDevice = FuegeApparatAn(new() { Bezeichnung = "Neuer Apparat", Gewaehlt = true });
     }
+
+    /// <summary>Entfernt einen von Hand angefügten Apparat. Apparate der Anlage wählt man ab.</summary>
+    [RelayCommand(CanExecute = nameof(CanRemoveCustomDevice))]
+    private void RemoveCustomDevice()
+    {
+        if (SelectedDevice is { VonHand: true } apparat)
+            EntferneApparat(apparat);
+    }
+
+    private bool CanRemoveCustomDevice() => SelectedDevice is { VonHand: true };
+
+    private MaintenanceDeviceSelection FuegeApparatAn(Persistence.WartungsApparatDto angaben)
+    {
+        var apparat = new MaintenanceDeviceSelection { Typ = ApparatTyp.Geraet, Name = "Neuer Apparat" };
+        apparat.Uebernehme(angaben);
+        apparat.PropertyChanged += OnDevicePropertyChanged;
+        AvailableDevices.Add(apparat);
+        return apparat;
+    }
+
+    private void EntferneApparat(MaintenanceDeviceSelection apparat)
+    {
+        apparat.PropertyChanged -= OnDevicePropertyChanged;
+        if (SelectedDevice == apparat) SelectedDevice = null;
+        AvailableDevices.Remove(apparat);
+        GenerateDocumentCommand.NotifyCanExecuteChanged();
+    }
+
+    // ── Angaben zu den Apparaten der Anlage ──
+
+    // Je Schlüssel, was der Anwender eingetragen hat. Die Liste entsteht bei jeder Änderung am
+    // Schema neu; ohne diesen Speicher gingen Auswahl und Zusatzangaben dabei verloren.
+    private readonly Dictionary<string, Persistence.WartungsApparatDto> _angaben = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Verwirft die Angaben zu den Apparaten der Anlage – wenn die ganze Kette ersetzt wird und
+    /// die Apparatenummern neu vergeben werden. Von Hand angefügte Apparate bleiben.
+    /// </summary>
+    internal void VergissApparate()
+    {
+        _angaben.Clear();
+        foreach (var apparat in AvailableDevices.Where(d => !d.VonHand))
+            apparat.MerkeVorgabe();
+    }
+
+    /// <summary>
+    /// Bauart der Wärmerückgewinnung; <c>null</c> ohne Wärmerückgewinnung. Sie ist kein Apparat des
+    /// Schemas und steht nicht im Bauteilverzeichnis, gehört aber gewartet.
+    /// </summary>
+    public string? WrgBauart
+    {
+        get => _wrgBauart;
+        set
+        {
+            if (_wrgBauart == value) return;
+            _wrgBauart = value;
+            if (!_suppressRegistrySync)
+                SyncDevicesFromRegistry(initialAttach: true);
+        }
+    }
+    private string? _wrgBauart;
+
+    private const string WrgSchluessel = "WRG";
+    private const string VorgabePraefix = "Vorgabe: ";
+
+    private static string SchluesselVon(PlantComponentEntry e) => e.SchemaApparatId is { } nummer
+        ? $"{e.Typ} {nummer}"
+        : $"{e.Source}: {e.Name}";
 
     // ── Internals ─────────────────────────────────────────────────────────
 
@@ -520,10 +598,26 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
             .Where(e => e.RelevantForWartungsdokument && e.IsActive && !e.IsSuppressed)
             .ToList();
 
+        // Die eingebaute Vorgabeliste gehört zu keiner Anlage: Weicht sie dem Bauteilverzeichnis,
+        // ist das keine Änderung, die zu melden wäre.
+        var warVorgabeliste = AvailableDevices.Any(d => d.Schluessel.StartsWith(VorgabePraefix, StringComparison.Ordinal));
+
         // Capture before-state for the change-impact diff.
         var beforeEntries = AvailableDevices
-            .Select(d => new PlantComponentEntry { Name = d.Bezeichnung })
+            .Where(d => !d.VonHand && d.Schluessel != WrgSchluessel)
+            .Select(d => new PlantComponentEntry { Name = d.Name })
             .ToList();
+
+        // Angaben des Anwenders sichern, bevor die Liste neu entsteht
+        foreach (var device in AvailableDevices.Where(d => !d.VonHand))
+        {
+            if (device.EigeneAngaben() is { } angaben)
+                _angaben[device.Schluessel] = angaben;
+            else
+                _angaben.Remove(device.Schluessel);
+        }
+        var vonHand = AvailableDevices.Where(d => d.VonHand).ToList();
+        var gewaehlt = SelectedDevice;
 
         // Unsubscribe event handlers from the current entries before clearing.
         foreach (var device in AvailableDevices)
@@ -531,12 +625,45 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
 
         AvailableDevices.Clear();
 
+        var apparate = new List<MaintenanceDeviceSelection>();
+        if (WrgBauart is not null)
+            apparate.Add(new MaintenanceDeviceSelection
+            {
+                Schluessel = WrgSchluessel,
+                Typ = ApparatTyp.Geraet,
+                Name = "Wärmerückgewinnung",
+                Bezeichnung = "Wärmerückgewinnung",
+                WrgTypBezeichnung = WrgBauart,
+                IsSelected = true,
+            });
+
+        // Gleiche Namen ohne Apparatenummer (z.B. zwei Auslässe) werden durchgezählt
+        var vergeben = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in relevant)
         {
-            var device = MapEntryToDeviceSelection(entry);
+            var schluessel = SchluesselVon(entry);
+            for (var i = 2; !vergeben.Add(schluessel); i++)
+                schluessel = $"{SchluesselVon(entry)} #{i}";
+            apparate.Add(MapEntryToDeviceSelection(entry, schluessel));
+        }
+
+        foreach (var device in apparate)
+        {
+            device.MerkeVorgabe();
+            if (_angaben.TryGetValue(device.Schluessel, out var angaben))
+                device.Uebernehme(angaben);
+        }
+
+        foreach (var device in apparate.Concat(vonHand))
+        {
             device.PropertyChanged += OnDevicePropertyChanged;
             AvailableDevices.Add(device);
         }
+
+        SelectedDevice = gewaehlt is null ? null
+            : gewaehlt.VonHand ? gewaehlt
+            : AvailableDevices.FirstOrDefault(d => d.Schluessel == gewaehlt.Schluessel);
+        GenerateDocumentCommand.NotifyCanExecuteChanged();
 
         // Refresh the auto-suggested interval when the registry changes.
         OnPropertyChanged(nameof(WartungsIntervallSuggested));
@@ -545,7 +672,7 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
 
         // Compute and publish maintenance change-impact entries.
         var impacts = PlantComponentDiffService.DiffComponents(beforeEntries, relevant);
-        if (impacts.Count > 0)
+        if (impacts.Count > 0 && !warVorgabeliste)
         {
             ChangeImpactPanel.SetEntries(impacts);
 
@@ -571,7 +698,7 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
     /// <c>PopulateStandardDevices</c> for both of these component types.
     /// </para>
     /// </summary>
-    private static MaintenanceDeviceSelection MapEntryToDeviceSelection(PlantComponentEntry entry)
+    private static MaintenanceDeviceSelection MapEntryToDeviceSelection(PlantComponentEntry entry, string schluessel)
     {
         var apparatTyp = entry.Typ switch
         {
@@ -590,6 +717,7 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
 
         return new MaintenanceDeviceSelection
         {
+            Schluessel         = schluessel,
             Typ                = apparatTyp,
             Name               = entry.Name,
             Bezeichnung        = entry.Bezeichnung,
@@ -621,12 +749,15 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
         string medium,
         bool brandschutz = false)
     {
-        AvailableDevices.Add(new MaintenanceDeviceSelection
+        var apparat = new MaintenanceDeviceSelection
         {
+            Schluessel = VorgabePraefix + name,
             Typ = typ,
             Name = name,
             Medium = medium,
             BrandschutzRelevant = brandschutz
-        });
+        };
+        apparat.MerkeVorgabe();
+        AvailableDevices.Add(apparat);
     }
 }

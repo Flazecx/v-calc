@@ -219,7 +219,7 @@ public static class MaintenanceDocumentBuilder
             ApparatTyp.Schalldaempfer => GetSchalldaempferItems(),
             ApparatTyp.Tropfenabscheider => GetTropfenabscheiderItems(),
             ApparatTyp.Mischbox => GetRegelklappeItems(device),
-            ApparatTyp.Geraet => GetWrgItems(device),
+            ApparatTyp.Geraet when IstWrg(device) => GetWrgItems(device),
             _ => GetGenericItems()
         };
     }
@@ -367,19 +367,55 @@ public static class MaintenanceDocumentBuilder
         return items.AsReadOnly();
     }
 
+    /// <summary>
+    /// Ist mit der Art «Gerät» eine Wärmerückgewinnung gemeint? Von Hand angefügte Apparate haben
+    /// dieselbe Art; als Wärmerückgewinnung gelten sie, sobald man eine Bauart einträgt.
+    /// </summary>
+    private static bool IstWrg(MaintenanceDeviceSelection d)
+        => !string.IsNullOrWhiteSpace(d.WrgTypBezeichnung)
+           || d.Name.Contains("Wärmerückgewinnung", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Wartungsarbeiten je Bauart: Nur der Plattenwärmetauscher hat eine Bypassklappe, nur der
+    /// Rotationswärmetauscher Antrieb und Lager, nur das Kreislaufverbundsystem Pumpe und Wasser.
+    /// </summary>
     private static IReadOnlyList<string> GetWrgItems(
         MaintenanceDeviceSelection d)
     {
+        bool Bauart(params string[] woerter)
+            => woerter.Any(w => d.WrgTypBezeichnung.Contains(w, StringComparison.OrdinalIgnoreCase));
+
         var items = new List<string>
         {
             "Tauscherflächen auf Verschmutzung prüfen und reinigen",
-            "Funktion und Antrieb (Drehzahl, Schaltung) kontrollieren",
-            "Bypass-Klappe und Klappenstellung prüfen",
-            "Dichtheit zwischen Zu- und Abluftseite kontrollieren",
             "Wirkungsbeeinträchtigung durch Verschmutzung messen",
-            "Lager und bewegliche Teile prüfen und ggf. schmieren",
             "Kondensat und Entwässerung kontrollieren",
         };
+
+        if (Bauart("Rotor", "Rotation"))
+        {
+            items.Add("Antrieb, Riemen und Drehzahlregelung kontrollieren");
+            items.Add("Lager und bewegliche Teile prüfen und ggf. schmieren");
+            items.Add("Dichtungen am Rotor und Dichtheit zwischen Zu- und Abluftseite kontrollieren");
+        }
+        else if (Bauart("Kreislauf", "KVS"))
+        {
+            items.Add("Umwälzpumpe und Regelventil auf Funktion prüfen");
+            items.Add("Druck, Füllstand und Entlüftung des Kreislaufs kontrollieren");
+            items.Add("Frostsicherheit der Kreislaufflüssigkeit messen");
+            items.Add("Register und Leitungen auf Dichtheit prüfen");
+        }
+        else if (Bauart("Platte"))
+        {
+            items.Add("Bypassklappe: Beweglichkeit, Stellung und Antrieb prüfen");
+            items.Add("Dichtheit zwischen Zu- und Abluftseite kontrollieren");
+        }
+        else
+        {
+            items.Add("Leistungsregelung (Bypassklappe, Drehzahl oder Pumpe) auf Funktion prüfen");
+            items.Add("Dichtheit zwischen Zu- und Abluftseite kontrollieren");
+        }
+
         if (!string.IsNullOrWhiteSpace(d.WrgTypBezeichnung))
             items.Add($"WRG-Typ {d.WrgTypBezeichnung}: Herstellerspezifische Wartungspunkte beachten");
         return items.AsReadOnly();
@@ -413,7 +449,7 @@ public static class MaintenanceDocumentBuilder
                 new[] { "Zulufttemperatur nach Register [°C]", "Kühlwassertemperatur [°C]", "Kondensatmenge [l/h]" },
             ApparatTyp.Befeuchter =>
                 new[] { "Relative Feuchte nach Befeuchter [%]", "Wasserqualität (Leitfähigkeit, pH)", "Keimzahl" },
-            ApparatTyp.Geraet =>
+            ApparatTyp.Geraet when IstWrg(device) =>
                 new[] { "WRG-Wirkungsgrad (Temperatur) [%]", "Druckverlust Zu-/Abluft [Pa]" },
             _ => Array.Empty<string>()
         };
@@ -428,11 +464,11 @@ public static class MaintenanceDocumentBuilder
 
         if (device.Typ == ApparatTyp.Befeuchter || device.HygieneRelevant)
         {
-            notes.Add("Hygieneschutzausrüstung tragen (FFP2-Maske, Handschuhe)");
+            notes.Add("Hygieneschutzausrüstung tragen (Atemschutzmaske, Handschuhe)");
             notes.Add("Befund der hygienischen Inspektion dokumentieren");
         }
 
-        if (device.BrandschutzRelevant || device.Typ == ApparatTyp.Mischbox)
+        if (device.BrandschutzRelevant)
         {
             notes.Add("Brandschutzrelevante Funktionen nur durch autorisiertes Personal prüfen");
             notes.Add("Wartungsprotokoll gemäss Brandschutznachweis führen");

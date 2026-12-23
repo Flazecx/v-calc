@@ -534,6 +534,30 @@ public sealed class WartungsdokumentDto
     public string? VerantwortlicheStelle { get; set; }
     /// <summary>Eingetragenes Datum; <c>null</c>, solange das Tagesdatum gilt.</summary>
     public string? DatumRevisionsstand { get; set; }
+    /// <summary>Von Hand angefügte Apparate und Angaben, die von der Vorgabe abweichen; <c>null</c> ohne solche.</summary>
+    public List<WartungsApparatDto>? Apparate { get; set; }
+}
+
+/// <summary>
+/// Angaben des Anwenders zu einem Apparat des Wartungsdokuments. Gespeichert wird nur, was von der
+/// Vorgabe abweicht; <c>null</c> heisst «wie vorgegeben». Die Apparate selbst kommen aus der Anlage.
+/// </summary>
+public sealed class WartungsApparatDto
+{
+    /// <summary>Welcher Apparat gemeint ist; <c>null</c> bei einem von Hand angefügten.</summary>
+    public string? Schluessel { get; set; }
+    public bool? Gewaehlt { get; set; }
+    public string? Bezeichnung { get; set; }
+    public string? Einbauort { get; set; }
+    public string? Medium { get; set; }
+    public string? Filterklasse { get; set; }
+    public string? VentilatorAntrieb { get; set; }
+    public string? WrgTypBezeichnung { get; set; }
+    public string? HeizKuehlMedium { get; set; }
+    public string? BefeuchterTyp { get; set; }
+    public bool? BrandschutzRelevant { get; set; }
+    public bool? HygieneRelevant { get; set; }
+    public string? Zugaenglichkeit { get; set; }
 }
 
 // ── Schaltschrank-Board DTOs ────────────────────────────────────────────────
@@ -939,6 +963,8 @@ public sealed class PlantComponentEntryDto
     public PlantComponentSource Source { get; set; } = PlantComponentSource.Manual;
     /// <summary>Optional reference to the schema device this entry was derived from.</summary>
     public Guid? SchemaDeviceId { get; set; }
+    /// <summary>Nummer des Apparats im Schema, von dem der Eintrag stammt.</summary>
+    public int? SchemaApparatId { get; set; }
     /// <summary>Optional reference to the room this entry was derived from (for room-book-derived entries).</summary>
     public string? RoomId { get; set; }
     /// <summary>Whether this component is relevant for the Funktionsbeschrieb document module.</summary>

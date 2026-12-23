@@ -41,6 +41,7 @@ public static class SchemaToPlantComponentsMapper
                 Bezeichnung                  = BuildName(device),
                 Typ                          = typ.Value,
                 Source                       = PlantComponentSource.SchemaDerived,
+                SchemaApparatId              = device.Id,
                 IsAutoSuggested              = true,
                 Herkunft                     = "Abgeleitet aus Schemaapparat",
                 RelevantForFunktionsbeschrieb = true,

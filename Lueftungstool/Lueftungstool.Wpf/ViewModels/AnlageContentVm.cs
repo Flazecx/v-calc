@@ -452,6 +452,7 @@ public partial class AnlageContentVm : ObservableObject, IDisposable
         // in each document module sees the complete registry.
         var concept = anlage.Schema.DerivedControlConcept;
         maintenanceDocument.ControlConcept = concept;
+        MeldeWrgDemWartungsdokument();
         maintenanceDocument.PlantComponentRegistry = PlantComponentRegistry;
         inbetriebnahme.ControlConcept = concept;
         inbetriebnahme.PlantComponentRegistry = PlantComponentRegistry;
@@ -509,7 +510,11 @@ public partial class AnlageContentVm : ObservableObject, IDisposable
         {
             case nameof(SchemaViewModel.WrgEnabled):
             case nameof(SchemaViewModel.IoTotalCount):
+                MeldeWrgDemWartungsdokument();
                 RefreshStatusProperties();
+                break;
+            case nameof(SchemaViewModel.SelectedWrgTyp):
+                MeldeWrgDemWartungsdokument();
                 break;
         }
     }
@@ -539,8 +544,20 @@ public partial class AnlageContentVm : ObservableObject, IDisposable
         }
     }
 
+    // Die Wärmerückgewinnung ist im Schema kein Apparat und fehlt darum im Bauteilverzeichnis.
+    private void MeldeWrgDemWartungsdokument()
+        => MaintenanceDocument.WrgBauart = Anlage.Schema.WrgAvailable && Anlage.Schema.WrgEnabled
+            ? Utilities.ApparatUtilities.GetLabel(Anlage.Schema.SelectedWrgTyp)
+            : null;
+
     private void OnDevicesCollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-        => RefreshStatusProperties();
+    {
+        // Eine ersetzte Kette vergibt die Apparatenummern neu – alte Angaben gälten falschen Apparaten.
+        if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+            MaintenanceDocument.VergissApparate();
+
+        RefreshStatusProperties();
+    }
 
     private void RefreshStatusProperties()
     {
@@ -862,6 +879,7 @@ public partial class AnlageContentVm : ObservableObject, IDisposable
                 Typ                          = e.Typ,
                 Source                       = e.Source,
                 SchemaDeviceId               = e.SchemaDeviceId,
+                SchemaApparatId              = e.SchemaApparatId,
                 RoomId                       = e.RoomId,
                 RelevantForFunktionsbeschrieb = e.RelevantForFunktionsbeschrieb,
                 RelevantForWartungsdokument  = e.RelevantForWartungsdokument,
@@ -910,6 +928,7 @@ public partial class AnlageContentVm : ObservableObject, IDisposable
                 Typ                          = d.Typ,
                 Source                       = d.Source,
                 SchemaDeviceId               = d.SchemaDeviceId,
+                SchemaApparatId              = d.SchemaApparatId,
                 RoomId                       = d.RoomId,
                 RelevantForFunktionsbeschrieb = d.RelevantForFunktionsbeschrieb,
                 RelevantForWartungsdokument  = d.RelevantForWartungsdokument,

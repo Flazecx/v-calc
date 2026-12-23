@@ -68,6 +68,12 @@ public partial class PlantComponentEntry : ObservableObject
     public Guid? SchemaDeviceId { get; init; }
 
     /// <summary>
+    /// Nummer des Apparats im Schema (<c>DeviceViewModel.Id</c>), von dem der Eintrag stammt. Zwei
+    /// Filter heissen oft gleich; an der Nummer sind sie auseinanderzuhalten.
+    /// </summary>
+    public int? SchemaApparatId { get; init; }
+
+    /// <summary>
     /// Optional reference to the room that this entry was derived from.
     /// Set when <see cref="Source"/> is <see cref="PlantComponentSource.RoomBookDerived"/>
     /// and links back to the corresponding <c>RoomRowViewModel.RoomId</c>
