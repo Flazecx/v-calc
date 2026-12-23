@@ -420,6 +420,18 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
+                <!-- Auslass im Raum: sein Geräusch strahlt direkt in den Raum (je Strang einer) -->
+                <DataGridTemplateColumn Header="Auslass" Width="65">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding Device.SoundIstAuslass, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEnabled="{Binding Device.IncludeSound}"
+                                      ToolTip="Dieses Bauteil ist der Luftauslass im Raum. Sein Geräusch (Quelle, Eigengeräusch) entsteht am Auslass und strahlt direkt in den Raum: ohne Mündungsreflexion und je Auslass, nicht aufgeteilt. Je Strang ein Auslass."
+                                      Visibility="{Binding ShowAuslass, Converter={StaticResource BoolToVis}}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
                 <!-- Beitrag: Auto=Label, Manuell=Dropdown -->
                 <DataGridTemplateColumn Header="Beitrag" Width="120">
                     <DataGridTemplateColumn.CellTemplate>
@@ -672,6 +684,10 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
+
+                            <!-- Je Strang: mit gekennzeichnetem Auslass gerechnet oder ohne -->
+                            <TextBlock Text="{Binding RefRoomAuslassText}" FontSize="10" Margin="0,6,0,0"
+                                       Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
 
                             <!-- Was das Modell annimmt – damit die Eingaben dazu passen -->
                             <TextBlock FontSize="10" Margin="0,6,0,0" TextWrapping="Wrap"

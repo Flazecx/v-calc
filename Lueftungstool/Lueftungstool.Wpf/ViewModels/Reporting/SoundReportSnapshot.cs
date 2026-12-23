@@ -35,7 +35,8 @@ public sealed record SoundRoomSnapshot(
     double Grenzwert,
     string Status,              // "OK" | "Knapp" | "Überschritten" | ""
     double LpA_Zul_dBA = double.NegativeInfinity,   // Anteil des Zuluftstrangs; −∞ = keiner
-    double LpA_Abl_dBA = double.NegativeInfinity    // Anteil des Abluftstrangs; −∞ = keiner
+    double LpA_Abl_dBA = double.NegativeInfinity,   // Anteil des Abluftstrangs; −∞ = keiner
+    string AuslassHinweis = ""                      // je Strang: mit gekennzeichnetem Auslass gerechnet oder ohne
 );
 
 public sealed record SoundMediumSnapshot(

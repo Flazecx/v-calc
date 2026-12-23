@@ -68,6 +68,7 @@ public partial class SchemaViewModel
             _selectedSoundMedium = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(RefRoomStrangText));
+            OnPropertyChanged(nameof(RefRoomAuslassText));
             RecalcSound();
             NotifySoundOrderChanged();
         }
@@ -852,6 +853,7 @@ public partial class SchemaViewModel
         OnPropertyChanged(nameof(RefRoomLpA));
         OnPropertyChanged(nameof(RefRoomLpAText));
         OnPropertyChanged(nameof(RefRoomStrangText));
+        OnPropertyChanged(nameof(RefRoomAuslassText));
         OnPropertyChanged(nameof(RefRoomHinweis));
         OnPropertyChanged(nameof(SoundGrenzwertStatus));
         OnPropertyChanged(nameof(SoundGrenzwertStatusColor));
@@ -878,8 +880,26 @@ public partial class SchemaViewModel
         {
             if (!HasMedium(medium)) continue;
 
-            var ende = SoundChain.Run(BuildSoundChain(medium).Select(ToSoundComponent)).EndSpec;
-            var imRaum = CalcReferenceRoom(ende);
+            var chain = BuildSoundChain(medium);
+            var auslass = AuslassDesStrangs(chain);
+
+            ReferenceRoomResult imRaum;
+            if (auslass is null)
+            {
+                // Kein Auslass gekennzeichnet: der ganze Strang zählt als Schall aus dem Kanal.
+                imRaum = CalcReferenceRoom(SoundChain.Run(chain.Select(ToSoundComponent)).EndSpec);
+            }
+            else
+            {
+                // Schall aus dem Kanal: die Kette ohne das Geräusch des Auslasses (seine Dämpfung
+                // wirkt weiter). Das Geräusch des Auslasses kommt als eigener Anteil dazu – für
+                // einen Auslass, ohne Stückzahl der Zeile: es zählen die Auslässe des Raums.
+                var kanal = SoundChain.Run(chain.Select(d => ReferenceEquals(d, auslass)
+                    ? ToSoundComponent(d) with { SourceLw = null, EigenLw = null }
+                    : ToSoundComponent(d))).EndSpec;
+                imRaum = CalcReferenceRoom(kanal, AuslassGeraeusch(auslass));
+            }
+
             flaeche = imRaum.AbsorptionArea_m2;
 
             if (medium == Medium.Zuluft) zul = imRaum.Lp_A_dBA; else abl = imRaum.Lp_A_dBA;
@@ -891,10 +911,71 @@ public partial class SchemaViewModel
             : new RaumSchall(summe, SoundMath.AWeightedTotal(summe), zul, abl, flaeche);
     }
 
+    /// <summary>Das als Auslass gekennzeichnete Bauteil des Strangs, wenn es mitgerechnet wird.</summary>
+    private static DeviceViewModel? AuslassDesStrangs(IEnumerable<DeviceViewModel> chain)
+        => chain.FirstOrDefault(d => d.IncludeSound && d.SoundIstAuslass);
+
+    /// <summary>
+    /// Schallleistung, die ein einzelner Auslass selbst erzeugt, je Oktavband: Quelle und
+    /// Eigengeräusch der Zeile, ohne Stückzahl. Ohne beides: kein Pegel.
+    /// </summary>
+    private static double[] AuslassGeraeusch(DeviceViewModel auslass)
+    {
+        var c = ToSoundComponent(auslass);
+        var lw = SoundChain.Silence();
+        if (c.SourceLw != null) lw = SoundMath.AddSpectrum(lw, c.SourceLw);
+        if (c.EigenLw != null) lw = SoundMath.AddSpectrum(lw, c.EigenLw);
+        return lw;
+    }
+
+    /// <summary>
+    /// Wie der Schalldruck im Raum gerechnet wird – je Strang, der im Raum mündet: mit
+    /// gekennzeichnetem Auslass oder ohne, und was dabei auffällt.
+    /// </summary>
+    public string RefRoomAuslassText
+    {
+        get
+        {
+            var zeilen = new List<string>(2);
+            foreach (var (medium, name) in new[] { (Medium.Zuluft, "Zuluft"), (Medium.Abluft, "Abluft") })
+            {
+                if (!HasMedium(medium)) continue;
+
+                var chain = BuildSoundChain(medium);
+                var auslass = AuslassDesStrangs(chain);
+                if (auslass is null)
+                {
+                    zeilen.Add($"{name}: kein Auslass gekennzeichnet – der ganze Strang zählt als Schall aus dem Kanal " +
+                               "(Mündungsreflexion, Aufteilung auf die Auslässe).");
+                    continue;
+                }
+
+                var bezeichnung = string.IsNullOrWhiteSpace(auslass.Name) ? auslass.BlockLabel : auslass.Name;
+                var c = ToSoundComponent(auslass);
+                if (c.SourceLw is null && c.EigenLw is null)
+                {
+                    zeilen.Add($"{name}: Auslass «{bezeichnung}» hat weder Quelle noch Eigengeräusch – " +
+                               "die Kennzeichnung ändert nichts.");
+                    continue;
+                }
+
+                var zeile = $"{name}: Auslass «{bezeichnung}» – sein Geräusch strahlt direkt in den Raum " +
+                            "(je Auslass, ohne Mündungsreflexion).";
+                if (!ReferenceEquals(chain.LastOrDefault(d => d.IncludeSound), auslass))
+                    zeile += " Achtung: Er ist nicht das letzte Bauteil des Strangs.";
+                if (auslass.SoundCount > 1)
+                    zeile += $" Für den Raum zählen die {RefRoomOutletCount} Auslässe des Referenzraums, " +
+                             $"nicht die Stückzahl {auslass.SoundCount} der Zeile.";
+                zeilen.Add(zeile);
+            }
+            return string.Join(Environment.NewLine, zeilen);
+        }
+    }
+
     /// <summary>Schalldruck im Referenzraum aus dem Endspektrum eines Strangs; gerechnet im Rechenkern.</summary>
-    private ReferenceRoomResult CalcReferenceRoom(double[] endSpec) => RoomAcoustics.ReferenceRoom(
+    private ReferenceRoomResult CalcReferenceRoom(double[] endSpec, double[]? auslassJeStueck = null) => RoomAcoustics.ReferenceRoom(
         endSpec, RefRoomVolume_m3, RefRoomMeanAlpha, RefRoomOutletCount,
-        RefRoomOutletDiameter_mm / 1000.0, RefRoomDistance_m, RefRoomDirectivityQ);
+        RefRoomOutletDiameter_mm / 1000.0, RefRoomDistance_m, RefRoomDirectivityQ, auslassJeStueck);
 
     private SoundRoomDto BuildSoundRoomDto() => new()
     {
@@ -1301,7 +1382,8 @@ public partial class SchemaViewModel
             Grenzwert: SoundGrenzwert,
             Status: status,
             LpA_Zul_dBA: raum.LpA_Zul,
-            LpA_Abl_dBA: raum.LpA_Abl
+            LpA_Abl_dBA: raum.LpA_Abl,
+            AuslassHinweis: RefRoomAuslassText
         );
     }
 }

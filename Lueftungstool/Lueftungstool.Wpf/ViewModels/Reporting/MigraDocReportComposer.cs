@@ -2432,6 +2432,15 @@ public static class MigraDocReportComposer
         pInfo.Format.Font.Italic = true;
         pInfo.Format.SpaceAfter = "4pt";
 
+        // Je Strang: mit gekennzeichnetem Auslass gerechnet oder ohne
+        foreach (var zeile in room.AuslassHinweis.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var pAuslass = section.AddParagraph();
+            AddSymText(pAuslass, zeile);
+            pAuslass.Format.Font.Italic = true;
+            pAuslass.Format.SpaceAfter = "2pt";
+        }
+
         // Eingaben-Tabelle
         var t = section.AddTable();
         t.Borders.Width = 0.25;

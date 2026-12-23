@@ -691,7 +691,7 @@ public static class ReportContextFactory
             // Schallwerte stehen weiter oben, wenn sie in die Rechnung eingehen. Was hier übrig
             // bleibt, wirkt nicht (Schall ausgeschaltet, andere Rolle, alter Einzelwert) und
             // gehört nicht als Eingabe in den Bericht.
-            if (kv.Key == "sound_eigen"
+            if (kv.Key == "sound_eigen" || kv.Key == "sound_auslass"
                 || kv.Key.StartsWith("lwe_", StringComparison.Ordinal)
                 || kv.Key.StartsWith("lw_", StringComparison.Ordinal)
                 || kv.Key.StartsWith("il_", StringComparison.Ordinal))

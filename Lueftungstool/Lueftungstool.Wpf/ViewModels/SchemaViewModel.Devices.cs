@@ -313,6 +313,17 @@ public partial class SchemaViewModel
             return;
         }
 
+        // Schall: Je Strang gibt es einen Auslass – eine neue Kennzeichnung löst die bisherige ab.
+        // Die Neuberechnung folgt mit dem ParamsSummary-Signal derselben Eingabe.
+        if (e.PropertyName == nameof(DeviceViewModel.SoundIstAuslass))
+        {
+            if (sender is DeviceViewModel auslass && auslass.SoundIstAuslass)
+                foreach (var anderer in BuildSoundChain(auslass.Medium))
+                    if (!ReferenceEquals(anderer, auslass) && anderer.SoundIstAuslass)
+                        anderer.SoundIstAuslass = false;
+            return;
+        }
+
         // Schall: Trigger bei relevanten Änderungen
         if (e.PropertyName == nameof(DeviceViewModel.IncludeSound)
          || e.PropertyName == nameof(DeviceViewModel.SoundIsSource)

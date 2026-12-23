@@ -114,6 +114,24 @@ public partial class DeviceViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Dieses Bauteil ist der Luftauslass (oder Lufteinlass) im Raum. Sein Geräusch entsteht
+    /// am Auslass selbst und strahlt direkt in den Raum: Die Raumrechnung zieht dafür keine
+    /// Mündungsreflexion ab und teilt es nicht auf die Auslässe auf. Wie
+    /// <see cref="SoundHasEigen"/> in <see cref="Params"/> persistiert (Schlüssel "sound_auslass").
+    /// </summary>
+    public bool SoundIstAuslass
+    {
+        get => Params.TryGetValue("sound_auslass", out var v) && v == "1";
+        set
+        {
+            if (SoundIstAuslass == value) return;
+            Params["sound_auslass"] = value ? "1" : "";
+            OnPropertyChanged();
+            NotifyParamsChanged();
+        }
+    }
+
     // statt: private string? P(string key) => Params.TryGetValue(key, out var v) ? v : null;
 
     private string? PActive(string key)

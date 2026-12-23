@@ -110,9 +110,51 @@ public static class RoomAcoustics
     }
 
     /// <summary>
+    /// Schalldruckpegel Lp im Raum aus dem Geräusch, das am Auslass selbst entsteht
+    /// (Strömungsgeräusch des Auslasses), je Oktavband.
+    /// <para>
+    /// Anders als der Schall, der durch den Kanal ankommt, strahlt dieses Geräusch direkt in den
+    /// Raum: Es wird nicht an der Mündung reflektiert, und es wird nicht auf die Auslässe
+    /// aufgeteilt – jeder der <paramref name="outletCount"/> Auslässe erzeugt es für sich.
+    /// Direktfeld vom nächstgelegenen Auslass, Diffusfeld von allen:
+    ///   Lp = Lw_each + 10·log10( Q/(4π·r²) + n·4/A )
+    /// </para>
+    /// </summary>
+    /// <param name="lwEachOctave">Schallleistung eines Auslasses je Oktavband [dB]; −∞ = kein Pegel.</param>
+    /// <param name="outletCount">Anzahl gleicher Auslässe im Raum (≥ 1).</param>
+    /// <param name="distance_m">Abstand Auslass → Hörer [m].</param>
+    /// <param name="directivityQ">Richtwirkungsfaktor (1 frei, 2 Wand/Decke, 4 Kante, 8 Ecke).</param>
+    /// <param name="absorptionArea_m2">Äquivalente Absorptionsfläche A [m²].</param>
+    public static double[] SoundPressureFromOutletNoise(
+        double[] lwEachOctave,
+        int outletCount,
+        double distance_m,
+        double directivityQ,
+        double absorptionArea_m2)
+    {
+        int n = Math.Max(1, outletCount);
+        double r = distance_m <= 0 ? 1.0 : distance_m;
+        double q = directivityQ <= 0 ? 2.0 : directivityQ;
+        double a = absorptionArea_m2 <= 0 ? 1.0 : absorptionArea_m2;
+
+        double roomTerm = 10.0 * Math.Log10(q / (4.0 * Math.PI * r * r) + n * 4.0 / a);
+
+        var lp = new double[lwEachOctave.Length];
+        for (int i = 0; i < lwEachOctave.Length; i++)
+            lp[i] = double.IsNegativeInfinity(lwEachOctave[i]) ? double.NegativeInfinity : lwEachOctave[i] + roomTerm;
+        return lp;
+    }
+
+    /// <summary>
     /// Schalldruck im Referenzraum in einem Zug: Absorptionsfläche aus Volumen und mittlerem
     /// Absorptionsgrad, Schalldruck je Oktavband und A-bewerteter Summenpegel.
     /// Schall-Tab und Bericht rechnen beide hierüber.
+    /// <para>
+    /// Mit <paramref name="outletLwEachOctave"/> ist der Auslass gekennzeichnet: Dann ist
+    /// <paramref name="lwOctave"/> nur der Schall, der durch den Kanal ankommt
+    /// (<see cref="SoundPressureFromPower"/>), und das Geräusch des Auslasses kommt als eigener
+    /// Anteil dazu (<see cref="SoundPressureFromOutletNoise"/>). Beide werden energetisch addiert.
+    /// </para>
     /// </summary>
     public static ReferenceRoomResult ReferenceRoom(
         double[] lwOctave,
@@ -121,11 +163,21 @@ public static class RoomAcoustics
         int outletCount,
         double outletDiameter_m,
         double distance_m,
-        double directivityQ)
+        double directivityQ,
+        double[]? outletLwEachOctave = null)
     {
         var a = AbsorptionFromVolume(roomVolume_m3, meanAlpha);
         var lp = SoundPressureFromPower(lwOctave, outletCount, outletDiameter_m, distance_m, directivityQ, a);
-        return new ReferenceRoomResult(a, lp, SoundMath.AWeightedTotal(lp));
+        if (outletLwEachOctave is null)
+            return new ReferenceRoomResult(a, lp, SoundMath.AWeightedTotal(lp));
+
+        var auslass = SoundPressureFromOutletNoise(outletLwEachOctave, outletCount, distance_m, directivityQ, a);
+        var summe = SoundMath.AddSpectrum(lp, auslass);
+        return new ReferenceRoomResult(a, summe, SoundMath.AWeightedTotal(summe))
+        {
+            LpKanal_A_dBA = SoundMath.AWeightedTotal(lp),
+            LpAuslass_A_dBA = SoundMath.AWeightedTotal(auslass),
+        };
     }
 }
 
@@ -133,4 +185,11 @@ public static class RoomAcoustics
 /// <param name="AbsorptionArea_m2">äquivalente Absorptionsfläche A [m²].</param>
 /// <param name="LpOctave">Schalldruckpegel je Oktavband [dB]; −∞ = kein Pegel.</param>
 /// <param name="Lp_A_dBA">A-bewerteter Summenpegel [dB(A)]; −∞ = kein Pegel.</param>
-public sealed record ReferenceRoomResult(double AbsorptionArea_m2, double[] LpOctave, double Lp_A_dBA);
+public sealed record ReferenceRoomResult(double AbsorptionArea_m2, double[] LpOctave, double Lp_A_dBA)
+{
+    /// <summary>Anteil des Schalls aus dem Kanal [dB(A)], wenn der Auslass gekennzeichnet ist; sonst NaN.</summary>
+    public double LpKanal_A_dBA { get; init; } = double.NaN;
+
+    /// <summary>Anteil des Auslassgeräuschs [dB(A)], wenn der Auslass gekennzeichnet ist; sonst NaN.</summary>
+    public double LpAuslass_A_dBA { get; init; } = double.NaN;
+}

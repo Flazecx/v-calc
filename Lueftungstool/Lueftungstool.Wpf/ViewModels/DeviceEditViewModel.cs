@@ -545,7 +545,7 @@ public partial class DeviceEditViewModel : ObservableObject
 
         var keepSound = _device.Params
             .Where(kv => kv.Key.StartsWith("lw_") || kv.Key.StartsWith("il_")
-                      || kv.Key.StartsWith("lwe_") || kv.Key == "sound_eigen")
+                      || kv.Key.StartsWith("lwe_") || kv.Key == "sound_eigen" || kv.Key == "sound_auslass")
             .ToDictionary(kv => kv.Key, kv => kv.Value);
 
         var dpKeep = DpPaText?.Trim() ?? "";

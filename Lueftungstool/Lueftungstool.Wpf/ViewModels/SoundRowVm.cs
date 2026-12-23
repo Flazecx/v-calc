@@ -61,6 +61,12 @@ public sealed class SoundRowVm : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Das Häkchen «Auslass» gibt es in der Primärzeile der Stränge, die im Raum münden
+    /// (Zuluft und Abluft) – nicht beim Gerät selbst.
+    /// </summary>
+    public bool ShowAuslass => IsPrimary && !IsGlobal && Device.Medium is Medium.Zuluft or Medium.Abluft;
+
     public string DisplayTyp
         => (!IsPrimary && !IsManual) ? "" : Step.Typ;
 

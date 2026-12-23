@@ -270,7 +270,12 @@ eingeben), je Liste eine Datei: `klimadaten.json`, `nutzungsdaten.json`,
   Aus der Projektübersicht heraus enthält die Datei alle Anlagen, je ein
   Blatt. Der PDF-Bericht führt die manuellen und die importierten Positionen.
 - **Schall:** Der Grenzwert eines Raums wird mit dem Schalldruckpegel im Raum
-  verglichen, nicht mit der Schallleistung am Auslass.
+  verglichen, nicht mit der Schallleistung am Auslass. Ein Bauteil im Zuluft-
+  oder Abluftstrang lässt sich als «Auslass» kennzeichnen (je Strang eines):
+  Sein Geräusch entsteht am Auslass selbst und strahlt direkt in den Raum –
+  ohne Mündungsreflexion und je Auslass, nicht aufgeteilt. Für den Raum zählt
+  dabei die Anzahl Auslässe des Referenzraums. Ohne Kennzeichnung rechnet das
+  Programm den ganzen Strang als Schall aus dem Kanal.
 - **Funktionsbeschrieb:** Jede Zahl im Text lässt sich eingeben: Zuluft-Sollwert,
   Frostgrenzwert und Stufengrenzen im Register «Sequenzen», die CO₂-Schwellen
   im Register «Konfiguration» bei der Regelfunktion «CO₂-Steuerung». Jedes Feld
