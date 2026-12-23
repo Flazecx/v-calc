@@ -288,6 +288,7 @@ Hinweise:
   Wartungsintervall, im h-x-Diagramm durch Ziehen geänderte Werte der Apparate und die Vorblätter.
   Eingaben im Raumbuch erscheinen nicht.
 - Mehrere Änderungen desselben Feldes innerhalb von 30 Sekunden ergeben einen einzigen Eintrag.
+  Steht das Feld danach wieder auf dem Wert von vorher, entfällt der Eintrag.
 - «Protokoll leeren» löscht alle Einträge ohne Rückfrage. «Datei → Neu» beginnt ein neues Protokoll.
 - «Rückgängig» und «Wiederholen» (Symbole in der Titelzeile, Menü «Bearbeiten») sind in dieser
   Version nicht belegt: v-calc zeichnet keine Bearbeitungsschritte auf. Eine Eingabe lässt sich
@@ -468,8 +469,9 @@ Hinweise:
   Projekt und fährt dann fort, «Nicht speichern» verwirft die Änderungen, «Abbrechen» bleibt beim
   Projekt. Wird das Speichern abgebrochen oder misslingt es, bleibt das Projekt ebenfalls offen.
 - Als Änderung zählt alles, was in der Projektdatei steht, auch ein neuer Eintrag im
-  Änderungsprotokoll. Wer einen Wert ändert und wieder zurückstellt, kann deshalb trotzdem
-  gefragt werden.
+  Änderungsprotokoll. Wer einen Wert ändert und innerhalb von 30 Sekunden wieder zurückstellt,
+  hinterlässt keinen Eintrag. Wer ihn später zurückstellt, hat zwei Einträge im Protokoll und
+  wird deshalb trotzdem gefragt.
 - Beim Überschreiben bleibt der vorherige Stand als `Projektname.vcalc.bak` neben der Datei liegen.
   Ältere Projekte mit der Endung `.json` lassen sich weiterhin öffnen.
 - Solange ein Projekt geöffnet ist, liegt neben der Datei eine Sperrdatei `Projektname.vcalc.lock`.
@@ -1308,7 +1310,9 @@ Der Assistent legt immer an: in der Aussenluft Wetterschutzgitter und Filter, in
 Schalldämpfer und Ventilator, in der Abluft Filter und Ventilator, in der Fortluft ein
 Wetterschutzgitter. Die gewählten Register und der Befeuchter kommen in die Zuluft. Mit «Umluft
 (Abgriff + Mischbox)» setzt der Assistent ein verbundenes Paar: die Umluftklappe in der Zuluft vor
-die Register, den Umluft-Abgriff in der Abluft an dieselbe Stelle.
+die Register, den Umluft-Abgriff in der Abluft an dieselbe Stelle. Die Apparate stehen in jedem
+Luftweg in der genannten Reihenfolge in Luftrichtung: in der Abluft der Filter vor dem Ventilator,
+der Umluft-Abgriff danach.
 
 Sind schon Apparate vorhanden, fragt v-calc: «Ja» ersetzt die bestehende Kette, «Nein» hängt die
 neuen Apparate an, «Abbrechen» lässt alles, wie es ist.
@@ -2535,7 +2539,8 @@ unten je eine Karte, sobald der Apparat im Schema steht.
 | «Warnschwelle [ppm] – Luftmenge erhöhen» | Karte «CO₂-Steuerung». Steht im Kapitel «CO₂-Regelung». Startwert 1000. | ppm |
 | «Alarmschwelle [ppm] – Meldung ausgeben» | Karte «CO₂-Steuerung». Steht im Kapitel «CO₂-Regelung». Startwert 1500. Liegt sie unter der Warnschwelle, erscheint «Die Alarmschwelle liegt unter der Warnschwelle.» | ppm |
 | «CO₂-Grenzwert [ppm]» | Karte «VAV (Variable Air Volume)». Eigene Zahl, unabhängig von den beiden Schwellen. Steht im Kapitel «Auslegungsdaten und Sollwerte». | ppm |
-| «Feuchterückgewinnung», «Spülzone», «Drehzahlregelung» | Karte «WRG-Steuerung». Dieselben Schalter wie im Editor «WRG». | – |
+| «WRG-Typ» | Karte «WRG-Steuerung». Nur Anzeige: die im Schema gewählte Bauart. | – |
+| «Feuchterückgewinnung», «Spülzone», «Drehzahlregelung» | Karte «WRG-Steuerung». Dieselben Schalter wie im Editor «WRG». «Spülzone» erscheint nur beim Rotationswärmetauscher, «Feuchterückgewinnung» nicht beim Kreislaufverbund. | – |
 | «Auslösetemperatur [°C]» | Karte «Frostschutzsteuerung». Dieselbe Zahl wie «Grenzwert» in den Editoren «Lufterhitzer» und «Sicherheit». | °C |
 | «Heizmedium», «Kühlmedium» | Karten «Lufterhitzer» und «Luftkühler». Freier Text für das Kapitel «Anlagenaufbau». | – |
 | «Kühlart» | Karte «Luftkühler». Auswahl für das Kapitel «Anlagenaufbau». | – |
@@ -2582,15 +2587,19 @@ aber keine Eingabefelder. Die Stufen stehen im Kapitel «Funktionssequenzen» un
 | Bezeichnung | Bedeutung | Einheit |
 |-------------|-----------|---------|
 | «Priorität» | «Vor Heizregister», «Nach Heizregister» oder «Parallel». Bestimmt mit einem Lufterhitzer den Satz zur Heizsequenz und die Reihenfolge im Regelkreis. | – |
-| «Bypass-Umschaltpunkt» | Aussentemperatur, über der die Bypassklappe ganz öffnet. Steht im Text nur mit «Bypass-Klappe vorhanden». Startwert 18. | °C |
+| «Bypass-Umschaltpunkt» | Nur beim Plattenwärmetauscher. Aussentemperatur, über der die Bypassklappe ganz öffnet. Steht im Text nur mit «Bypass-Klappe vorhanden». Startwert 18. | °C |
 | «Freigabe-Grenzwert» | Aussentemperatur, unter der die Wärmerückgewinnung freigegeben ist. Gilt mit «Freigabe nach Aussentemperatur». Startwert 18. | °C |
 | «Frostgrenze» | Nur Anzeige. Zeigt den Wert «FOL min» aus dem Schema oder den Grund, weshalb keine Grenze gilt. | °C |
 | «Sollwert Zuluft» | Nur sichtbar, solange die Anlage weder Lufterhitzer noch Luftkühler hat. Sollwert des Regelkreises «Zulufttemperatur». | °C |
 | «Drehzahlregelung (stufenlose Leistungsanpassung)» | Ein: Der Text nennt die stufenlose Anpassung. Aus: Der Text nennt das Ein- und Ausschalten. | – |
-| «Feuchterückgewinnung aktiv» | Fügt den Satz zur Feuchterückgewinnung ein. | – |
-| «Spülzone (Geruchsübertragungsschutz)» | Fügt den Satz zur Spülzone ein. | – |
-| «Bypass-Klappe vorhanden» | Fügt den Satz zum Bypass ein. Beim Plattenwärmetauscher nennt der Text die Bypassklappe als Stellglied. | – |
+| «Feuchterückgewinnung aktiv» | Nicht beim Kreislaufverbund. Fügt den Satz zur Feuchterückgewinnung ein. | – |
+| «Spülzone (Geruchsübertragungsschutz)» | Nur beim Rotationswärmetauscher. Fügt den Satz zur Spülzone ein. | – |
+| «Bypass-Klappe vorhanden» | Nur beim Plattenwärmetauscher. Fügt den Satz zum Bypass ein; der Text nennt die Bypassklappe als Stellglied. | – |
 | «Freigabe nach Aussentemperatur» | Aus: Der Text sagt, dass die Freigabe nicht von der Aussentemperatur abhängt. | – |
+
+Der Editor zeigt nur die Angaben, die es bei der im Schema gewählten Bauart gibt: Eine Bypassklappe
+hat der Plattenwärmetauscher, eine Spülzone der Rotationswärmetauscher; im Kreislaufverbund geht
+keine Feuchte über. Angaben einer anderen Bauart bleiben gespeichert, stehen aber nicht im Text.
 
 #### Modul «Lufterhitzer»
 
@@ -2821,7 +2830,7 @@ welche in den Bericht kommen.
 | Bezeichnung | Bedeutung | Einheit |
 |-------------|-----------|---------|
 | «Funktionsbeschrieb (inkl. Funktionssequenzen)» | Alle sichtbaren Kapitel mit den eigenen Fassungen. Ausgeblendete Kapitel fehlen. | – |
-| «I/O-Liste» | Tabelle der Punkte im Querformat mit Summe, davor die Ventilatorsequenz. | – |
+| «I/O-Liste» | Tabelle der Punkte im Querformat mit Summe, davor die Ventilatorsequenz. Deaktivierte Punkte fehlen. | – |
 | «Betriebsstufen / Ventilatorsequenz (inkl. Diagramm)» | Die Stufen als Tabelle und Diagramm. | – |
 
 ### Hinweise
@@ -2842,8 +2851,6 @@ welche in den Bericht kommen.
 - Im Register «Komponenten» gehen Änderungen an abgeleiteten Bauteilen (Status, Häkchen, Namen)
   verloren, sobald das Programm die Liste neu aufbaut, etwa nach einer Änderung am Schema. Von
   Hand angefügte Bauteile bleiben.
-- Der PDF-Block «I/O-Liste» führt auch deaktivierte Punkte auf und zählt sie in der Summe mit.
-  Die Zähler im Programm und die Excel-Datei tun das nicht.
 - Der Text ist ein Entwurf. Ob Grenzwerte, Zeiten und Schutzaktionen zur Anlage passen, prüft
   die Fachperson.
 

@@ -705,13 +705,16 @@
                                     Visibility="{Binding HatWrgKontext, Converter={StaticResource BoolToVis}}">
                                 <StackPanel DataContext="{Binding DataContext.FunctionalDescription.Options, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}">
                                     <TextBlock Text="WRG-Typ" Style="{StaticResource DetailLabel}"/>
-                                    <ComboBox ItemsSource="{Binding DataContext.FunctionalDescription.WrgTypItems, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}"
-                                              SelectedItem="{Binding WrgTyp}"
-                                              FontSize="11" Margin="0,0,0,2"/>
+                                    <!-- Die Bauart wird im Schema gewählt; hier steht sie nur zur Kenntnis. -->
+                                    <TextBlock Text="{Binding DataContext.WrgTypBezeichnung, RelativeSource={RelativeSource AncestorType={x:Type Border}}}"
+                                               ToolTip="Die Bauart wird im Schema gewählt."
+                                               FontSize="11" Margin="0,0,0,2"/>
                                     <CheckBox Content="Feuchterückgewinnung" Style="{StaticResource DetailCheck}"
-                                              IsChecked="{Binding WrgFeuchterueckgewinnung}"/>
+                                              IsChecked="{Binding WrgFeuchterueckgewinnung}"
+                                              Visibility="{Binding DataContext.WrgKannFeuchteZurueckgewinnen, RelativeSource={RelativeSource AncestorType={x:Type Border}}, Converter={StaticResource BoolToVis}}"/>
                                     <CheckBox Content="Spülzone" Style="{StaticResource DetailCheck}"
-                                              IsChecked="{Binding WrgSpuelzone}"/>
+                                              IsChecked="{Binding WrgSpuelzone}"
+                                              Visibility="{Binding DataContext.WrgHatSpuelzone, RelativeSource={RelativeSource AncestorType={x:Type Border}}, Converter={StaticResource BoolToVis}}"/>
                                     <CheckBox Content="Drehzahlregelung" Style="{StaticResource DetailCheck}"
                                               IsChecked="{Binding WrgDrehzahlregelung}"/>
                                 </StackPanel>

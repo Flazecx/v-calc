@@ -17,7 +17,7 @@ public partial class DrawnRoomDialog : DialogBase
         Nutzungsarten = new ObservableCollection<string>(nutzungsarten);
         RoomName = suggestedName;
         SelectedNutzung = NutzungGuesser.GuessNutzung(suggestedName);
-        AreaText = $"{areaM2:F1} mÂ²";
+        AreaText = $"{areaM2:F1} m²";
         DataContext = this;
         InitializeComponent();
 

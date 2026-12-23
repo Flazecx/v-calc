@@ -94,8 +94,15 @@ public partial class SchemaViewModel
                 SelectedWrgTyp = plan.WrgTyp;
             FrostschutzEnabled = plan.FrostschutzEnabled;
 
-            foreach (var spec in plan.Devices)
-                AddDeviceInternal(spec.Medium, spec.Typ, spec.RegelTyp);
+            // Der Plan nennt die Apparate je Luftweg in Luftrichtung. Plätze werden von links
+            // vergeben; ein Luftweg, der im Schema von rechts nach links strömt, wird deshalb
+            // rückwärts aufgebaut. So steht der Filter in jeder Anlagenart vor dem Ventilator.
+            foreach (var luftweg in plan.Devices.GroupBy(d => d.Medium))
+            {
+                var folge = FlowsLeftToRight(luftweg.Key) ? luftweg.AsEnumerable() : luftweg.Reverse();
+                foreach (var spec in folge)
+                    AddDeviceInternal(spec.Medium, spec.Typ, spec.RegelTyp);
+            }
 
             // Umluft: Abgriff und Umluftklappe zum Paar verbinden – sonst wird nicht gemischt.
             PairUnlinkedUmluft();

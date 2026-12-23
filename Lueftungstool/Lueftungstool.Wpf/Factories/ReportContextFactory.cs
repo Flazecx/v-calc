@@ -150,7 +150,10 @@ public static class ReportContextFactory
         );
 
         // --- MSRL Snapshot ---
+        // Deaktivierte Punkte gehören nicht in den Bericht – wie in der Zählung auf dem
+        // Bildschirm und im Schaltschrank.
         var ioRows = schema.IoList
+            .Where(e => !e.IsDeactivated)
             .Select(e => new IoEntrySnapshot(
                 Nr: e.Nr,
                 Tag: e.Tag,
@@ -394,7 +397,7 @@ public static class ReportContextFactory
             EtaSupplyPercent: schema.HasSupplyAir ? er.EtaZuluft.Wert : 0.0,
             EtaExhaustPercent: schema.HasExhaustAir ? er.EtaAbluft.Wert : 0.0,
             WrgEnabled: schema.WrgEnabled,
-            WrgTyp: schema.WrgEnabled ? schema.SelectedWrgTyp.ToString() : "",
+            WrgTyp: schema.WrgEnabled ? ApparatUtilities.GetLabel(schema.SelectedWrgTyp) : "",
             WrgEfficiencyPercent: er.WrgEfficiency,
             HeatingEnergySaved_kWhPerA: er.HeatingEnergySaved,
             FanEnergy_kWhPerA: er.FanEnergy,

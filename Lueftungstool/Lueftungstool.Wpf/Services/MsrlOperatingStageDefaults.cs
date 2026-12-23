@@ -14,13 +14,13 @@ public static class MsrlOperatingStageDefaults
     /// </summary>
     /// <param name="nominalSupplyAirflow_m3h">Nominal supply airflow of the plant.</param>
     /// <param name="nominalExtractAirflow_m3h">Nominal extract airflow of the plant.</param>
-    /// <param name="includePressureSetpoints">
-    /// When <c>true</c>, conservative pressure setpoints are seeded as well.
-    /// </param>
+    /// <remarks>
+    /// Einen Drucksollwert je Stufe setzt das Programm nicht: Er hängt vom Netz ab und wird bei der
+    /// Inbetriebnahme festgelegt.
+    /// </remarks>
     public static OperatingStageProgramDefinition CreateCo2FanStageProgram(
         double nominalSupplyAirflow_m3h,
-        double nominalExtractAirflow_m3h,
-        bool includePressureSetpoints)
+        double nominalExtractAirflow_m3h)
     {
         var supply = Math.Max(0, nominalSupplyAirflow_m3h);
         var extract = Math.Max(0, nominalExtractAirflow_m3h);
@@ -35,10 +35,10 @@ public static class MsrlOperatingStageDefaults
             TriggerUnit = "ppm",
             Stages = new List<OperatingStageDefinition>
             {
-                CreateStage(1, "Grundlüftung", 0,    800, 0.25 * supply, 0.25 * extract, includePressureSetpoints ? 50  : null),
-                CreateStage(2, "Stufe 2",      800,  1000, 0.50 * supply, 0.50 * extract, includePressureSetpoints ? 80  : null),
-                CreateStage(3, "Stufe 3",      1000, 1200, 0.75 * supply, 0.75 * extract, includePressureSetpoints ? 110 : null),
-                CreateStage(4, "Volllast",     1200, 1500, 1.00 * supply, 1.00 * extract, includePressureSetpoints ? 140 : null),
+                CreateStage(1, "Grundlüftung", 0,    800, 0.25 * supply, 0.25 * extract),
+                CreateStage(2, "Stufe 2",      800,  1000, 0.50 * supply, 0.50 * extract),
+                CreateStage(3, "Stufe 3",      1000, 1200, 0.75 * supply, 0.75 * extract),
+                CreateStage(4, "Volllast",     1200, 1500, 1.00 * supply, 1.00 * extract),
             }
         };
     }
@@ -99,8 +99,7 @@ public static class MsrlOperatingStageDefaults
         double lowerPpm,
         double upperPpm,
         double supplyAirflow_m3h,
-        double extractAirflow_m3h,
-        double? pressureSetpointPa)
+        double extractAirflow_m3h)
         => new()
         {
             StageNo = stageNo,
@@ -109,7 +108,7 @@ public static class MsrlOperatingStageDefaults
             UpperBound = upperPpm,
             SupplyAirflow_m3h = Math.Round(supplyAirflow_m3h, 0),
             ExtractAirflow_m3h = Math.Round(extractAirflow_m3h, 0),
-            PressureSetpointPa = pressureSetpointPa,
+            PressureSetpointPa = null,
             FanSpeedPercent = null,
         };
 }

@@ -91,7 +91,7 @@ public partial class SchemaViewModel
 
         Devices.Add(src);
 
-        var mix = new DeviceViewModel(_nextId++, Medium.Zuluft, $"Mischbox {linkId}", x, 0)
+        var mix = new DeviceViewModel(_nextId++, Medium.Zuluft, $"Umluftklappe {linkId}", x, 0)
         {
             Typ = ApparatTyp.Mischbox,
             LinkId = linkId

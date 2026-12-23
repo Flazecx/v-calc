@@ -825,6 +825,9 @@ public partial class SchemaViewModel
                     Devices.Add(dev);
                 }
             }
+            // Ältere Stände: Der Schalldämpfer war ohne Grösse und liegt auf seinem Nachbarn.
+            EntzerreVerdeckteSchalldaempfer();
+
             _nextId = maxId + 1;
             SelectedDevice = null;
             UmluftIssuesText = "";

@@ -518,7 +518,7 @@ public partial class SchemaViewModel
                 LastChangeTrigger = new ChangeTrigger(
                     e.PropertyName == nameof(WrgEnabled)
                         ? $"WRG {(WrgEnabled ? "aktiviert" : "deaktiviert")}"
-                        : $"WRG-Typ → {SelectedWrgTyp}",
+                        : $"WRG-Typ → {Utilities.ApparatUtilities.GetLabel(SelectedWrgTyp)}",
                     ChangeTriggerKind.RegeltechnikToggle);
                 OnRegeltechnikStateChanged();
             }

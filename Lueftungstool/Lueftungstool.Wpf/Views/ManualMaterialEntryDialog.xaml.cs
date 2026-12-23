@@ -29,7 +29,7 @@ public partial class ManualMaterialEntryDialog : DialogBase
         {
             MessageBox.Show(
                 "Bitte geben Sie mindestens eine Menge > 0 und entweder eine Bezeichnung oder Hersteller/Typ an.",
-                "UngÃ¼ltige Eingabe",
+                "Ungültige Eingabe",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }

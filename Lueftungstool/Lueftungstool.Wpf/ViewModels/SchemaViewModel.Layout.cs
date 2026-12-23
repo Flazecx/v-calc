@@ -144,6 +144,9 @@ public partial class SchemaViewModel
     // (FillFactor 1, Padding 0), daher liegen ViewBox-Ränder = Zonenränder.
     private const double WrgRotorAspect = HvacSchemaSymbols.WrgRotorBreite / HvacSchemaSymbols.WrgSeite; // 1 : 3
     private const double KvsCoilHeight = 50.0;
+    // Das Register-Symbol ist halb so breit wie hoch (HvacSchemaSymbols.WrgKvs). Die Zone ist genau
+    // so breit wie das Symbol, damit die Luftlinien an den Registern enden und nicht davor.
+    private const double KvsCoilAspect = 0.5;
 
     // Anschlusslinien-Brüche (gleiche Geometrie für Platte und Rotor):
     // - Platte: Eck-Anschluss-Stutzen liegen bei ViewBox-y-Bruch 0.0625 (oben) / 0.9375 (unten).
@@ -163,7 +166,7 @@ public partial class SchemaViewModel
         if (SelectedWrgTyp == WrgTyp.KVS)
         {
             // KVS: je ein Register auf der oberen (AUL/ZUL) und unteren (ABL/FOL) Spur.
-            WrgWidth = 64;
+            WrgWidth = KvsCoilHeight * KvsCoilAspect;      // 25
             WrgY = yTop - KvsCoilHeight / 2.0;            // 25
             WrgHeight = (yBot - yTop) + KvsCoilHeight;    // 150
         }
@@ -202,6 +205,80 @@ public partial class SchemaViewModel
         return right > wrgLeft && left < wrgRight;
     }
 
+    /// <summary>
+    /// Projekte älterer Stände: Der Schalldämpfer hatte im Schema keine Grösse. Er war unsichtbar,
+    /// und sein Platz wurde ohne Breite vergeben – er liegt deshalb auf dem Apparat links von ihm.
+    /// Er bekommt den Platz rechts daneben; Apparate weiter rechts rücken nach, soweit nötig.
+    /// <para>
+    /// Die Reihenfolge in der Spur bleibt gleich, die Rechnung ändert sich also nicht. Reicht die
+    /// Spur dafür nicht oder müsste ein Umluft-Paar auseinanderrücken, bleibt alles, wie es
+    /// gespeichert ist.
+    /// </para>
+    /// </summary>
+    private void EntzerreVerdeckteSchalldaempfer()
+    {
+        var gap = Config.SchemaLayout.DeviceGap;
+        var wrgGap = Config.SchemaLayout.WrgGap;
+
+        foreach (var spur in Devices.GroupBy(d => d.Medium).ToList())
+        {
+            var lim = GetLimit(spur.Key);
+            var apparate = spur.OrderBy(d => d.X).ThenBy(d => d.Id).ToList();
+
+            for (int i = 1; i < apparate.Count; i++)
+            {
+                var daempfer = apparate[i];
+                if (daempfer.Typ != ApparatTyp.Schalldaempfer)
+                    continue;
+
+                var links = apparate[i - 1];
+                if (daempfer.X >= links.X + links.Width)
+                    continue; // liegt frei
+
+                // Erst alle neuen Lagen rechnen, dann – nur wenn alles passt – setzen.
+                var neueLagen = new List<(DeviceViewModel Apparat, double X)>();
+                double rechteKante = links.X + links.Width;
+                bool passt = true;
+
+                for (int k = i; k < apparate.Count; k++)
+                {
+                    var apparat = apparate[k];
+                    double x = Math.Max(apparat.X, rechteKante + gap);
+                    if (x <= apparat.X)
+                        break; // ab hier ist Platz
+
+                    bool umluftPaar = apparat.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff;
+                    if (umluftPaar
+                        || x + apparat.Width + gap > lim.XMax
+                        || OverlapsWrgZone(x, apparat.Width, wrgGap))
+                    {
+                        passt = false;
+                        break;
+                    }
+
+                    neueLagen.Add((apparat, x));
+                    rechteKante = x + apparat.Width;
+                }
+
+                if (!passt)
+                    continue;
+
+                foreach (var (apparat, x) in neueLagen)
+                    apparat.X = x;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Nächster freier Platz in der Spur eines Mediums für einen Apparat der Breite
+    /// <paramref name="deviceWidth"/>: rechts neben dem Apparat, der am weitesten rechts endet,
+    /// sonst in der ersten Lücke, in die er samt Abstand passt.
+    /// <para>
+    /// Massgebend ist die rechte Kante der vorhandenen Apparate (Lage plus Breite). Früher zählte
+    /// die Breite des neuen Apparats ab der linken Kante des letzten – ein schmaler Apparat landete
+    /// so auf einem breiten davor.
+    /// </para>
+    /// </summary>
     private double GetNextXFor(Medium medium, double deviceWidth = 70)
     {
         var gap = Config.SchemaLayout.DeviceGap;
@@ -212,20 +289,18 @@ public partial class SchemaViewModel
         double minX = lim.XMin + gap;
         double maxX = lim.XMax - deviceWidth - gap;
 
-        double step = deviceWidth + gap;
-
         // WRG-Sperrzone (nur wenn WRG aktiv)
         double wrgRightStart = WrgX + WrgWidth + wrgGap;
 
-        // existierende Geräte dieser Spur
-        var xs = Devices
+        // belegte Abschnitte dieser Spur: linke und rechte Kante je Apparat
+        var belegt = Devices
             .Where(d => d.Medium == medium)
-            .Select(d => d.X)
-            .OrderBy(x => x)
+            .Select(d => (Links: d.X, Rechts: d.X + Math.Max(0.0, d.Width)))
+            .OrderBy(b => b.Links)
             .ToList();
 
         // 1) Wenn noch keine Geräte: starte links, aber nicht in WRG-Zone
-        if (xs.Count == 0)
+        if (belegt.Count == 0)
         {
             double start = minX;
             if (OverlapsWrgZone(start, deviceWidth, wrgGap))
@@ -234,8 +309,8 @@ public partial class SchemaViewModel
             return Math.Clamp(start, minX, maxX);
         }
 
-        // 2) Kandidat: rechts vom letzten Gerät
-        double xCandidate = xs.Last() + step;
+        // 2) Kandidat: rechts neben dem Apparat, der am weitesten rechts endet
+        double xCandidate = belegt.Max(b => b.Rechts) + gap;
 
         // Falls Kandidat in WRG-Zone landet -> hinter WRG springen
         if (OverlapsWrgZone(xCandidate, deviceWidth, wrgGap))
@@ -244,23 +319,23 @@ public partial class SchemaViewModel
         if (xCandidate <= maxX)
             return Math.Clamp(xCandidate, minX, maxX);
 
-        // 3) Sonst: erste Lücke suchen (WRG-Zone überspringen)
+        // 3) Sonst: erste Lücke suchen, in die der Apparat samt Abstand passt (WRG-Zone überspringen)
         double cursor = minX;
 
-        foreach (var x in xs)
+        foreach (var b in belegt)
         {
             // Cursor darf nicht in WRG-Zone liegen
             if (OverlapsWrgZone(cursor, deviceWidth, wrgGap))
                 cursor = wrgRightStart;
 
-            // Wenn wir gesprungen sind: alte (linke) Geräte ignorieren
-            if (x < cursor)
+            // Apparate, die ganz links vom Cursor enden, sind schon berücksichtigt
+            if (b.Rechts + gap <= cursor)
                 continue;
 
-            if (x - cursor >= step)
+            if (b.Links - cursor >= deviceWidth + gap)
                 return Math.Clamp(cursor, minX, maxX);
 
-            cursor = x + step;
+            cursor = Math.Max(cursor, b.Rechts + gap);
         }
 
         // Cursor am Ende ebenfalls WRG-frei machen

@@ -8,7 +8,7 @@ namespace Lueftungstool.Wpf.Views.Tender;
 
 /// <summary>
 /// Interaction logic for TenderCatalogPositionEditDialog.xaml.
-/// Code-behind is minimal â€” all business logic lives in
+/// Code-behind is minimal — all business logic lives in
 /// <see cref="TenderCatalogPositionEditViewModel"/>.
 /// </summary>
 public partial class TenderCatalogPositionEditDialog : DialogBase

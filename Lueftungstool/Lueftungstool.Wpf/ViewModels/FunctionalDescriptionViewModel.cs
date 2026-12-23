@@ -239,13 +239,6 @@ public partial class FunctionalDescriptionViewModel : ObservableObject
 
     // ── Dropdown item sources ──
 
-    public string[] WrgTypItems { get; } =
-    [
-        "Rotationswärmetauscher",
-        "Plattenwärmetauscher",
-        "Kreislaufverbund"
-    ];
-
     public string[] KuehlartTypItems { get; } =
     [
         "Trocken",

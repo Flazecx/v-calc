@@ -8,8 +8,9 @@ namespace Lueftungstool.Wpf.Services;
 public readonly record struct DeviceSpec(Medium Medium, ApparatTyp Typ, string RegelTyp);
 
 /// <summary>
-/// Ergebnis von <see cref="AnlageTemplateBuilder.Build"/>: die geordnete
-/// Apparatekette plus WRG-/Frost-Einstellungen, die das ViewModel anwendet.
+/// Ergebnis von <see cref="AnlageTemplateBuilder.Build"/>: die Apparatekette plus WRG-/Frost-
+/// Einstellungen, die das ViewModel anwendet. Die Apparate eines Luftwegs stehen in Luftrichtung;
+/// wie herum der Luftweg im Schema gezeichnet wird, entscheidet erst das ViewModel.
 /// </summary>
 public sealed class AnlageTemplatePlan
 {
@@ -51,13 +52,15 @@ public static class AnlageTemplateBuilder
         devices.Add(Spec(Medium.Zuluft, ApparatTyp.Ventilator));
 
         // ── Abluftpfad: Abluft → Fortluft ────────────────────────────────────
-        // Umluft: Der Abgriff belegt den ersten Platz der Abluftspur – denselben wie die
-        // Umluftklappe in der Zuluft. In Luftrichtung liegt er damit nach Filter und Ventilator.
+        // In Luftrichtung: Der Filter steht vor dem Ventilator.
+        devices.Add(Spec(Medium.Abluft, ApparatTyp.Filter));
+        devices.Add(Spec(Medium.Abluft, ApparatTyp.Ventilator));
+
+        // Umluft: Der Abgriff ist der letzte Apparat der Abluft vor der Wärmerückgewinnung – im
+        // Schema derselbe Platz wie die Umluftklappe in der Zuluft, nach Filter und Ventilator.
         if (options.Umluft)
             devices.Add(Spec(Medium.Abluft, ApparatTyp.UmluftAbgriff));
 
-        devices.Add(Spec(Medium.Abluft, ApparatTyp.Filter));
-        devices.Add(Spec(Medium.Abluft, ApparatTyp.Ventilator));
         devices.Add(Spec(Medium.Fortluft, ApparatTyp.Wetterschutzgitter));
 
         var wrgEnabled = options.Wrg is not null;

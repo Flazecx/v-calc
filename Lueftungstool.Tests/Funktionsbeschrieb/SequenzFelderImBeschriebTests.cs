@@ -148,6 +148,13 @@ public class SequenzFelderImBeschriebTests
         if (feld.Contains("Hygiene-Intervall")) schema.HumidifierSeqHygieneEnabled = true;
         if (feld.Contains("Vorlaufzeit")) schema.SafetySeqVorlaufEnabled = true;
 
+        // … und für das Feld, das es nur bei einer Bauart gibt
+        if (feld.Contains("Spülzone"))
+        {
+            schema.SelectedWrgTyp = WrgTyp.Rotationswaermetauscher;
+            schema.OnRegeltechnikStateChanged();
+        }
+
         var vorher = Kapitel(schema, kapitel);
         Assert.NotEqual("", vorher);
 
@@ -188,10 +195,62 @@ public class SequenzFelderImBeschriebTests
 
         var text = Kapitel(schema, "HeatRecovery");
         Assert.Contains("Neben Wärme wird auch Feuchte aus der Abluft zurückgewonnen.", text);
-        Assert.Contains("Eine Spülzone verhindert, dass Abluft in die Zuluft verschleppt wird.", text);
         Assert.Contains($"solange die Aussentemperatur unter {16.0:F1} °C liegt", text);
         Assert.Contains($"Über {19.0:F1} °C Aussentemperatur öffnet die Bypassklappe", text);
         Assert.Contains("In der Heizsequenz hat sie Vorrang", text);
+
+        // Der Plattenwärmetauscher hat keine Spülzone – die Angabe bleibt gespeichert, steht aber nicht im Text.
+        Assert.DoesNotContain("Spülzone", text);
+    }
+
+    // ── Der Text nennt nur, was die Bauart hat ───────────────────────────────
+
+    /// <summary>Alle Schalter gesetzt – wie nach einem Wechsel der Bauart, bei dem die Angaben gespeichert bleiben.</summary>
+    private static string WrgKapitelMitAllenSchaltern(WrgTyp typ)
+    {
+        var schema = Anlage(wrg: true, erhitzer: true);
+        schema.WrgSeqFeuchterueckgewinnung = true;
+        schema.WrgSeqSpuelzone = true;
+        schema.WrgSeqBypassEnabled = true;
+        schema.SelectedWrgTyp = typ;
+        schema.OnRegeltechnikStateChanged();
+        return Kapitel(schema, "HeatRecovery");
+    }
+
+    [Fact]
+    public void Wrg_Rotor_NenntSpuelzoneUndDrehzahl_AberKeineBypassklappe()
+    {
+        var text = WrgKapitelMitAllenSchaltern(WrgTyp.Rotationswaermetauscher);
+
+        Assert.Contains("Eine Spülzone verhindert, dass Abluft in die Zuluft verschleppt wird.", text);
+        Assert.Contains("Neben Wärme wird auch Feuchte aus der Abluft zurückgewonnen.", text);
+        Assert.Contains("Drehzahl des Rotors", text);
+        Assert.DoesNotContain("Bypass", text);
+    }
+
+    [Fact]
+    public void Wrg_Kreislaufverbund_NenntWederBypassklappeNochSpuelzoneNochFeuchte()
+    {
+        var text = WrgKapitelMitAllenSchaltern(WrgTyp.KVS);
+
+        Assert.Contains("Regelventil des Kreislaufs", text);
+        Assert.DoesNotContain("Bypass", text);
+        Assert.DoesNotContain("Spülzone", text);
+        Assert.DoesNotContain("Feuchte", text);
+    }
+
+    [Theory]
+    [InlineData(WrgTyp.Plattentauscher, true, false, true)]
+    [InlineData(WrgTyp.Rotationswaermetauscher, false, true, true)]
+    [InlineData(WrgTyp.KVS, false, false, false)]
+    public void Wrg_Editor_BietetNurAnWasDieBauartHat(WrgTyp typ, bool bypassklappe, bool spuelzone, bool feuchte)
+    {
+        var schema = Anlage(wrg: true);
+        schema.SelectedWrgTyp = typ;
+
+        Assert.Equal(bypassklappe, schema.WrgHatBypassklappe);
+        Assert.Equal(spuelzone, schema.WrgHatSpuelzone);
+        Assert.Equal(feuchte, schema.WrgKannFeuchteZurueckgewinnen);
     }
 
     [Fact]

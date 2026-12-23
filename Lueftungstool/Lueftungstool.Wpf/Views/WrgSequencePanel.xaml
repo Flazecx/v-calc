@@ -33,7 +33,7 @@
                 <StackPanel Margin="12,10" Orientation="Horizontal">
                     <TextBlock Text="WRG-Typ:" FontSize="12"
                                Foreground="{DynamicResource TextSecondary}" Margin="0,0,8,0"/>
-                    <TextBlock Text="{Binding SelectedWrgTyp}" FontSize="12" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding WrgTypBezeichnung}" FontSize="12" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimary}"/>
                 </StackPanel>
             </DockPanel>
@@ -59,7 +59,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="8"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="0"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="8"/>
                         <RowDefinition Height="Auto"/>
@@ -74,8 +74,10 @@
                               FontSize="12" Padding="6,4"/>
 
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="Bypass-Umschaltpunkt"
-                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,0,8"
+                               Visibility="{Binding WrgHatBypassklappe, Converter={StaticResource BoolToVis}}"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8"
+                                Visibility="{Binding WrgHatBypassklappe, Converter={StaticResource BoolToVis}}">
                         <TextBox Text="{Binding WrgSeqBypassUmschaltpunkt, UpdateSourceTrigger=LostFocus}"
                                  Width="70" FontSize="12" Padding="6,4"/>
                         <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
@@ -132,13 +134,16 @@
                     <CheckBox IsChecked="{Binding WrgSeqDrehzahlregelung, Mode=TwoWay}" Margin="0,0,0,6">
                         <TextBlock Text="Drehzahlregelung (stufenlose Leistungsanpassung)" FontSize="12"/>
                     </CheckBox>
-                    <CheckBox IsChecked="{Binding WrgSeqFeuchterueckgewinnung, Mode=TwoWay}" Margin="0,0,0,6">
+                    <CheckBox IsChecked="{Binding WrgSeqFeuchterueckgewinnung, Mode=TwoWay}" Margin="0,0,0,6"
+                              Visibility="{Binding WrgKannFeuchteZurueckgewinnen, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Feuchterückgewinnung aktiv" FontSize="12"/>
                     </CheckBox>
-                    <CheckBox IsChecked="{Binding WrgSeqSpuelzone, Mode=TwoWay}" Margin="0,0,0,6">
+                    <CheckBox IsChecked="{Binding WrgSeqSpuelzone, Mode=TwoWay}" Margin="0,0,0,6"
+                              Visibility="{Binding WrgHatSpuelzone, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Spülzone (Geruchsübertragungsschutz)" FontSize="12"/>
                     </CheckBox>
-                    <CheckBox IsChecked="{Binding WrgSeqBypassEnabled, Mode=TwoWay}" Margin="0,0,0,6">
+                    <CheckBox IsChecked="{Binding WrgSeqBypassEnabled, Mode=TwoWay}" Margin="0,0,0,6"
+                              Visibility="{Binding WrgHatBypassklappe, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Bypass-Klappe vorhanden" FontSize="12"/>
                     </CheckBox>
                     <CheckBox IsChecked="{Binding WrgSeqFreigabeNachAussen, Mode=TwoWay}" Margin="0,0,0,0">

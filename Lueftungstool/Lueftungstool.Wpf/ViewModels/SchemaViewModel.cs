@@ -447,6 +447,15 @@ public partial class SchemaViewModel : ObservableObject
         _ => "WRG"
     };
 
+    /// <summary>Bauart der WRG im Klartext, für Anzeigen ausserhalb der Auswahlliste.</summary>
+    public string WrgTypBezeichnung => ApparatUtilities.GetLabel(SelectedWrgTyp);
+
+    // Die Editoren bieten nur an, was es bei der gewählten Bauart gibt (dieselbe Regel wie im
+    // Funktionsbeschrieb, siehe HeatRecoveryRule).
+    public bool WrgHatBypassklappe => SelectedWrgTyp == WrgTyp.Plattentauscher;
+    public bool WrgHatSpuelzone => SelectedWrgTyp == WrgTyp.Rotationswaermetauscher;
+    public bool WrgKannFeuchteZurueckgewinnen => SelectedWrgTyp != WrgTyp.KVS;
+
     public bool WrgXEnabled =>
         WrgEnabled &&
         (SelectedWrgTyp == WrgTyp.Rotationswaermetauscher || SelectedWrgTyp == WrgTyp.Plattentauscher);

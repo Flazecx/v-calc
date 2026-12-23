@@ -72,7 +72,6 @@ public partial class SchemaViewModel
 
         Medium medium, AirState start,
         Dictionary<string, AirState>? umlTaps = null,
-        Action<string>? addIssue = null,
         bool collectHx = false)
     {
         umlTaps ??= new Dictionary<string, AirState>();
@@ -460,12 +459,12 @@ public partial class SchemaViewModel
 
         // 1) AUL bis WRG-Eintritt
         var (aul_in_wrg, dpAul, lossAul, fanAul, hxAul, pAul) = hasSupply
-            ? RecalcChain(Medium.Aussenluft, StartAussenluft.GetValueOrDefault(), addIssue: umlIssues.Add, collectHx: true)
+            ? RecalcChain(Medium.Aussenluft, StartAussenluft.GetValueOrDefault(), collectHx: true)
             : NoChain(Medium.Aussenluft);
 
         // 2) ABL zuerst -> setzt umlTaps[LinkId] bei UmluftAbgriff
         var (abl_in_wrg, dpAbl, lossAbl, fanAbl, hxAbl, pAbl) = hasExhaust
-            ? RecalcChain(Medium.Abluft, StartAbluft.GetValueOrDefault(), umlTaps, umlIssues.Add, collectHx: true)
+            ? RecalcChain(Medium.Abluft, StartAbluft.GetValueOrDefault(), umlTaps, collectHx: true)
             : NoChain(Medium.Abluft);
 
         // 3) WRG anwenden -> Startzustände für ZUL/FOL
@@ -556,11 +555,11 @@ public partial class SchemaViewModel
 
         // 4) ZUL/FOL nach WRG (Mischbox liest umlTaps)
         var (zul_out, dpZul, lossZul, fanZul, hxZul, pZul) = hasSupply
-            ? RecalcChain(Medium.Zuluft, zul_start, umlTaps, umlIssues.Add, collectHx: true)
+            ? RecalcChain(Medium.Zuluft, zul_start, umlTaps, collectHx: true)
             : NoChain(Medium.Zuluft);
 
         var (fol_out, dpFol, lossFol, fanFol, hxFol, pFol) = hasExhaust
-            ? RecalcChain(Medium.Fortluft, fol_start, addIssue: umlIssues.Add, collectHx: true)
+            ? RecalcChain(Medium.Fortluft, fol_start, collectHx: true)
             : NoChain(Medium.Fortluft);
 
         UpdateHxOutputs(hxAul, hxAbl, hxZul, hxFol);
@@ -806,18 +805,21 @@ public partial class SchemaViewModel
 
             if (src.Count != 1 || dst.Count != 1 || g.Count() != 2)
             {
-                issues.Add($"UML {link}: erwartet 1×Abgriff + 1×Mischbox (Abgriff={src.Count}, Mischbox={dst.Count}, total={g.Count()}).");
+                issues.Add($"Umluft {link}: Zu einem Paar gehören genau eine Umluftklappe und ein Umluft-Abgriff "
+                         + $"(vorhanden: {dst.Count} Umluftklappe(n), {src.Count} Abgriff(e)). "
+                         + "Überzählige Apparate löschen oder das Paar mit «UML +» neu anlegen.");
                 continue;
             }
 
             if (src[0].Medium != Medium.Abluft)
-                issues.Add($"UML {link}: Abgriff muss Medium=Abluft sein.");
+                issues.Add($"Umluft {link}: Der Umluft-Abgriff muss in der Abluft stehen.");
 
             if (dst[0].Medium != Medium.Zuluft)
-                issues.Add($"UML {link}: Mischbox muss Medium=Zuluft sein.");
+                issues.Add($"Umluft {link}: Die Umluftklappe muss in der Zuluft stehen.");
 
             if (dst[0].Params == null || !dst[0].Params.ContainsKey("uml_pct"))
-                issues.Add($"UML {link}: Mischbox hat kein Feld 'uml_pct' (APPARAT_FELDER prüfen).");
+                issues.Add($"Umluft {link}: Der Umluftklappe fehlt der Umluftanteil. "
+                         + "Das Paar löschen und mit «UML +» neu anlegen.");
         }
 
         return issues;

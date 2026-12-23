@@ -129,6 +129,45 @@ public class ChangeLogServiceTests
     }
 
     [Fact]
+    public void Coalesce_ZurueckAufUrsprungswert_EntferntDenEintrag()
+    {
+        var svc = CreateService();
+
+        svc.Record("Projektname", "Alt", "Neu");
+        svc.Record("Projektname", "Neu", "Alt");
+
+        // Ändern und zurückstellen ist unter dem Strich keine Änderung.
+        Assert.Empty(svc.Entries);
+    }
+
+    [Fact]
+    public void Coalesce_ZurueckAufUrsprungswert_LaesstAeltereEintraegeStehen()
+    {
+        var svc = CreateService();
+
+        svc.Record("Standort", "", "Zürich");
+        svc.Record("Projektname", "Alt", "Neu");
+        svc.Record("Projektname", "Neu", "Alt");
+
+        var e = Assert.Single(svc.Entries);
+        Assert.Equal("Standort", e.Subject);
+    }
+
+    [Theory]
+    [InlineData("5", "5")]
+    [InlineData(" 5 ", "5")]
+    [InlineData(null, "")]
+    [InlineData(null, null)]
+    public void Record_GleicherAltUndNeuwert_WirdNichtProtokolliert(string? alt, string? neu)
+    {
+        var svc = CreateService();
+
+        svc.Record("Volumenstrom", alt, neu);
+
+        Assert.Empty(svc.Entries);
+    }
+
+    [Fact]
     public void Coalesce_DifferentSubject_DoesNotMerge()
     {
         var svc = CreateService();

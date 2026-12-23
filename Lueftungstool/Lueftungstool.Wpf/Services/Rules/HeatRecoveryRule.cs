@@ -37,9 +37,10 @@ public sealed class HeatRecoveryRule : IControlRule
         var text = new StringBuilder();
         text.Append($"Die Anlage ist mit einem {wrgTypName} ausgestattet. ");
 
-        if (seq is { FeuchterueckgewinnungEnabled: true })
+        // Nur nennen, was es bei der Bauart gibt – die Angaben bleiben beim Wechsel der Bauart gespeichert.
+        if (seq is { FeuchterueckgewinnungEnabled: true } && KannFeuchteZurueckgewinnen(typ))
             text.Append("Neben Wärme wird auch Feuchte aus der Abluft zurückgewonnen. ");
-        if (seq is { SpuelzoneEnabled: true })
+        if (seq is { SpuelzoneEnabled: true } && HatSpuelzone(typ))
             text.Append("Eine Spülzone verhindert, dass Abluft in die Zuluft verschleppt wird. ");
 
         text.Append("Die WRG wird automatisch gesteuert und optimiert die Energieeffizienz " +
@@ -69,7 +70,7 @@ public sealed class HeatRecoveryRule : IControlRule
                 ? $"Sie ist freigegeben, solange die Aussentemperatur unter {seq.FreigabeGrenzwert_C:F1} °C liegt."
                 : "Ihre Freigabe hängt nicht von der Aussentemperatur ab.");
 
-            if (seq.BypassEnabled)
+            if (seq.BypassEnabled && HatBypassklappe(typ))
                 text.Append($" Über {seq.BypassUmschaltpunkt_C:F1} °C Aussentemperatur öffnet die Bypassklappe " +
                             "vollständig; die Aussenluft umgeht die Wärmerückgewinnung.");
         }
@@ -95,6 +96,21 @@ public sealed class HeatRecoveryRule : IControlRule
             severity: InterlockSeverity.Safety,
             sourceKey: Key);
     }
+
+    /// <summary>
+    /// Eine Bypassklappe gibt es am Plattenwärmetauscher. Der Rotor wird über seine Drehzahl
+    /// verstellt, der Kreislaufverbund über sein Regelventil.
+    /// </summary>
+    internal static bool HatBypassklappe(WrgTypConfig typ)
+        => typ is not (WrgTypConfig.Rotationswaermetauscher or WrgTypConfig.Kreislaufverbund);
+
+    /// <summary>Eine Spülzone gibt es nur am Rotor.</summary>
+    internal static bool HatSpuelzone(WrgTypConfig typ)
+        => typ == WrgTypConfig.Rotationswaermetauscher;
+
+    /// <summary>Im Kreislaufverbund sind die Luftströme getrennt: Feuchte geht nicht über.</summary>
+    internal static bool KannFeuchteZurueckgewinnen(WrgTypConfig typ)
+        => typ != WrgTypConfig.Kreislaufverbund;
 
     /// <summary>Womit die Leistung stufenlos verstellt wird – je nach Bauart.</summary>
     private static string Stellmittel(WrgTypConfig typ, bool mitBypass) => typ switch

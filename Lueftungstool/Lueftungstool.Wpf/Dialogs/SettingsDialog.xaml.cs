@@ -19,7 +19,7 @@ public partial class SettingsDialog : DialogBase
         new ResourceManager("Lueftungstool.Wpf.Resources.Strings",
             typeof(SettingsDialog).Assembly);
 
-    // Preset swatches â€” populated after InitializeComponent
+    // Preset swatches — populated after InitializeComponent
     private Button[] _primarySwatches = null!;
     private Button[] _accentSwatches  = null!;
 
@@ -190,8 +190,8 @@ public partial class SettingsDialog : DialogBase
         }
         catch (Exception ex)
         {
-            // Feuert auch bei unvollstÃ¤ndigen Hex-Eingaben wÃ¤hrend des Tippens.
-            Serilog.Log.Debug(ex, "Farbeingabe ungÃ¼ltig");
+            // Feuert auch bei unvollständigen Hex-Eingaben während des Tippens.
+            Serilog.Log.Debug(ex, "Farbeingabe ungültig");
         }
     }
 
@@ -212,7 +212,7 @@ public partial class SettingsDialog : DialogBase
     {
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
-            Title             = "Standard-Projektverzeichnis wÃ¤hlen",
+            Title             = "Standard-Projektverzeichnis wählen",
             InitialDirectory  = TxtProjectDir.Text
         };
         if (dlg.ShowDialog() == true)
@@ -226,7 +226,7 @@ public partial class SettingsDialog : DialogBase
     {
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
-            Title            = "Standard-Exportverzeichnis wÃ¤hlen",
+            Title            = "Standard-Exportverzeichnis wählen",
             InitialDirectory = TxtExportDir.Text
         };
         if (dlg.ShowDialog() == true)
@@ -242,7 +242,7 @@ public partial class SettingsDialog : DialogBase
     {
         var dlg = new OpenFileDialog
         {
-            Title  = "Firmenlogo auswÃ¤hlen",
+            Title  = "Firmenlogo auswählen",
             Filter = "Bilder (*.png;*.jpg;*.bmp)|*.png;*.jpg;*.bmp"
         };
         if (dlg.ShowDialog() == true)
@@ -337,7 +337,7 @@ public partial class SettingsDialog : DialogBase
     private static void UpdateBorderColor(Border border, string hex)
     {
         try { border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); }
-        catch (Exception ex) { Serilog.Log.Debug(ex, "Farbeingabe ungÃ¼ltig: {Hex}", hex); }
+        catch (Exception ex) { Serilog.Log.Debug(ex, "Farbeingabe ungültig: {Hex}", hex); }
     }
 
     private static void HighlightSwatch(Button[] swatches, string hex)

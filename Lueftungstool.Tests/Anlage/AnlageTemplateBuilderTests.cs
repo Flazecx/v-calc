@@ -136,8 +136,9 @@ public class AnlageTemplateBuilderTests
     }
 
     /// <summary>
-    /// Die Reihenfolge je Luftart bestimmt den Platz im Schema: Die Umluftklappe steht vor den
-    /// Registern, der Abgriff belegt denselben ersten Platz in der Abluft.
+    /// Der Plan nennt die Apparate je Luftart in Luftrichtung: Die Umluftklappe steht vor den
+    /// Registern, der Abgriff ist der letzte Apparat der Abluft. Im Schema stehen beide
+    /// übereinander – siehe AssistentAnordnungTests.
     /// </summary>
     [Fact]
     public void Umluft_KlappeVorDenRegistern_AbgriffAmSelbenPlatz()
@@ -163,7 +164,7 @@ public class AnlageTemplateBuilderTests
             plan.Devices.Where(d => d.Medium == Medium.Zuluft).Select(d => d.Typ).ToArray());
 
         Assert.Equal(
-            new[] { ApparatTyp.UmluftAbgriff, ApparatTyp.Filter, ApparatTyp.Ventilator },
+            new[] { ApparatTyp.Filter, ApparatTyp.Ventilator, ApparatTyp.UmluftAbgriff },
             plan.Devices.Where(d => d.Medium == Medium.Abluft).Select(d => d.Typ).ToArray());
 
         Assert.Single(plan.Devices, d => d.Typ == ApparatTyp.Mischbox);

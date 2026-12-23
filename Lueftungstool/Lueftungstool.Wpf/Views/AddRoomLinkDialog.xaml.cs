@@ -26,7 +26,7 @@ public partial class AddRoomLinkDialog : DialogBase
     {
         if (RoomCombo.SelectedItem is not RoomAssignmentViewModel room)
         {
-            MessageBox.Show("Bitte einen Raum auswÃ¤hlen.", "Hinweis",
+            MessageBox.Show("Bitte einen Raum auswählen.", "Hinweis",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }

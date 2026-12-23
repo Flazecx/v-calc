@@ -93,6 +93,14 @@ public sealed class ChangeLogService
             if (last.Subject == subj && last.Tab == tabName && last.User == user
                 && (now - last.Timestamp) <= CoalesceWindow)
             {
+                // Zurück auf den Ursprungswert: unter dem Strich hat sich nichts geändert,
+                // der Eintrag entfällt (sonst stünde «A → A» im Protokoll).
+                if (string.Equals(last.OldValue, newVal, StringComparison.Ordinal))
+                {
+                    Entries.RemoveAt(0);
+                    return;
+                }
+
                 Entries[0] = new ChangeLogEntry
                 {
                     User      = user,
@@ -106,13 +114,18 @@ public sealed class ChangeLogService
             }
         }
 
+        var oldVal = oldValue?.Trim() ?? string.Empty;
+
+        // Gleicher Alt- und Neuwert ist keine Änderung.
+        if (string.Equals(oldVal, newVal, StringComparison.Ordinal)) return;
+
         Entries.Insert(0, new ChangeLogEntry
         {
             User      = user,
             Timestamp = now,
             Tab       = tabName,
             Subject   = subj,
-            OldValue  = oldValue?.Trim() ?? string.Empty,
+            OldValue  = oldVal,
             NewValue  = newVal,
         });
 

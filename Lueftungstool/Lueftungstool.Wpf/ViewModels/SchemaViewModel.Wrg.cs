@@ -81,6 +81,10 @@ public partial class SchemaViewModel
     partial void OnSelectedWrgTypChanged(WrgTyp value)
     {
         OnPropertyChanged(nameof(WrgTitle));
+        OnPropertyChanged(nameof(WrgTypBezeichnung));
+        OnPropertyChanged(nameof(WrgHatBypassklappe));
+        OnPropertyChanged(nameof(WrgHatSpuelzone));
+        OnPropertyChanged(nameof(WrgKannFeuchteZurueckgewinnen));
         OnPropertyChanged(nameof(WrgXEnabled));
         OnPropertyChanged(nameof(FrostUiVisible));
         OnPropertyChanged(nameof(FrostLimitUiEnabled));

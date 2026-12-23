@@ -119,6 +119,20 @@ public class ReportContextFactoryTests
         Assert.Empty(ctx.Msrl.IoEntries);
     }
 
+    [Fact]
+    public void CreateForAnlage_DeaktivierterPunkt_FehltInDerIoListe()
+    {
+        var anlage = MakeAnlage();
+        var schema = anlage.Anlage.Schema;
+        schema.IoList.Add(new IoEntry { Nr = 1, Tag = "TE01", Bezeichnung = "Zulufttemperatur", Origin = IoEntryOrigin.ManuallyAdded });
+        schema.IoList.Add(new IoEntry { Nr = 2, Tag = "TE02", Bezeichnung = "Ablufttemperatur", Origin = IoEntryOrigin.ManuallyAdded, IsDeactivated = true });
+
+        var ctx = ReportContextFactory.CreateForAnlage(anlage, new AnlagenInfoViewModel(), new RoomsViewModel());
+
+        var punkt = Assert.Single(ctx.Msrl.IoEntries);
+        Assert.Equal("TE01", punkt.Tag);
+    }
+
     // ── No implicit coupling: contexts for different Anlagen are independent ───
 
     [Fact]

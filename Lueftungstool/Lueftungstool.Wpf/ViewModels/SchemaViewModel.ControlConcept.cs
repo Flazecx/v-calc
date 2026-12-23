@@ -195,8 +195,7 @@ public partial class SchemaViewModel
         derived.OperatingStagePrograms.Add(
             MsrlOperatingStageDefaults.CreateCo2FanStageProgram(
                 nominalSupplyAirflow_m3h: 0,
-                nominalExtractAirflow_m3h: 0,
-                includePressureSetpoints: derived.Functions.DruckregelungEnabled));
+                nominalExtractAirflow_m3h: 0));
     }
 
     /// <summary>
