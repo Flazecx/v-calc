@@ -1024,13 +1024,16 @@ public partial class RoomsViewModel : ObservableObject
         var n = 0;
         foreach (var p in parsed)
         {
-            Rooms.Add(new RoomRowViewModel
+            var raum = new RoomRowViewModel
             {
                 Name = p.Name,
                 Nutzung = p.Nutzung ?? "",
                 Area_m2 = p.Area_m2 ?? 0,
                 Persons = p.Persons ?? 0,
-            });
+            };
+            if (p.Volume_m3 is > 0)
+                raum.RoomVolume_m3 = p.Volume_m3.Value;
+            Rooms.Add(raum);
             n++;
         }
 
@@ -1039,6 +1042,31 @@ public partial class RoomsViewModel : ObservableObject
         OnPropertyChanged(nameof(TotalVdot_m3h));
         OnPropertyChanged(nameof(SumArea_m2));
         OnPropertyChanged(nameof(SumPersons));
+    }
+
+    /// <summary>
+    /// Räume, deren Volumen nicht Fläche × lichte Höhe ihres Geschosses entspricht, mit dem
+    /// Volumen, das sich daraus ergibt. Räume ohne Fläche und Geschosse ohne Höhe zählen nicht.
+    /// </summary>
+    public IReadOnlyList<(RoomRowViewModel Raum, double Volumen_m3)> VolumenAusLichterHoehe()
+    {
+        var hoehen = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        foreach (var g in _geschosseLibrary ?? [])
+        {
+            if (!string.IsNullOrWhiteSpace(g.Geschoss) && Parse.DoubleOrNull(g.LichteHoehe_m) is > 0 and var hoehe)
+                hoehen.TryAdd(g.Geschoss.Trim(), hoehe);
+        }
+
+        var ergebnis = new List<(RoomRowViewModel, double)>();
+        foreach (var raum in Rooms)
+        {
+            if (!(raum.Area_m2 > 0) || !hoehen.TryGetValue((raum.Geschoss ?? "").Trim(), out var hoehe)) continue;
+
+            var volumen = Math.Round(raum.Area_m2 * hoehe, 1);
+            if (Math.Abs(volumen - raum.RoomVolume_m3) > 1e-9)
+                ergebnis.Add((raum, volumen));
+        }
+        return ergebnis;
     }
 
     /// <summary>True, solange die Tabelle mit einer offenen Excel-Datei verknüpft ist

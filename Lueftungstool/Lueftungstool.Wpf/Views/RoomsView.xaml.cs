@@ -503,6 +503,31 @@ public partial class RoomsView : UserControl
             vm.ApplyBereichManagement(dlgVm.FinalList, dlgVm.Renames, dlgVm.Removed);
     }
 
+    private void VolumenAusHoehe_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not RoomsViewModel vm) return;
+
+        const string titel = "Volumen aus lichter Höhe";
+        var fenster = Window.GetWindow(this);
+        var neu = vm.VolumenAusLichterHoehe();
+        if (neu.Count == 0)
+        {
+            StyledMessageDialog.ShowInfo(
+                "Kein Volumen zu ändern. Gerechnet wird bei Räumen mit einer Fläche und einem Geschoss, "
+                + "für das in den Projektdaten eine lichte Höhe steht.", titel, fenster);
+            return;
+        }
+
+        var bleiben = vm.Rooms.Count - neu.Count;
+        var frage = (neu.Count == 1 ? "1 Raum bekommt" : $"{neu.Count} Räume bekommen")
+            + " das Volumen Fläche × lichte Höhe des Geschosses. Bisherige Werte werden ersetzt."
+            + (bleiben == 0 ? "" : bleiben == 1 ? "\n\n1 Raum bleibt unverändert." : $"\n\n{bleiben} Räume bleiben unverändert.");
+        if (!StyledMessageDialog.ShowConfirmation(frage, titel, fenster)) return;
+
+        foreach (var (raum, volumen) in neu)
+            raum.RoomVolume_m3 = volumen;
+    }
+
     private void ImportCsv_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not RoomsViewModel vm) return;

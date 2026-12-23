@@ -150,9 +150,20 @@ public partial class GrundrissViewModel : ObservableObject
 
     // ── Commands ─────────────────────────────────────────────────────────────
 
+    /// <summary>Rückfrage vor dem Löschen (Text, Titel). Null = keine Rückfrage (z.B. in Tests);
+    /// wird von GrundrissView verdrahtet.</summary>
+    public Func<string, string, bool>? Rueckfrage { get; set; }
+
+    private string UmrissAnzahl => Rooms.Count == 1 ? "1 Raumumriss" : $"{Rooms.Count} Raumumrisse";
+
     [RelayCommand]
     private void ImportDxf()
     {
+        if (Rooms.Count > 0 && Rueckfrage is { } frage
+            && !frage($"Ein neuer Plan ersetzt den bisherigen. {UmrissAnzahl} gehen dabei verloren; die Räume im Raumbuch bleiben.",
+                "Grundriss ersetzen"))
+            return;
+
         var wizardVm = new DxfImportWizardViewModel();
 
         var owner = WindowHelper.FindMainWindow();
@@ -173,6 +184,11 @@ public partial class GrundrissViewModel : ObservableObject
     [RelayCommand]
     private void RemoveFloorPlan()
     {
+        if (Rooms.Count > 0 && Rueckfrage is { } frage
+            && !frage($"Den Plan entfernen? {UmrissAnzahl} gehen dabei verloren; die Räume im Raumbuch bleiben.",
+                "Grundriss entfernen"))
+            return;
+
         _floorPlanData = null;
         _snapIndex = null;
         SnapIndicatorVisible = false;
@@ -524,11 +540,18 @@ public partial class GrundrissViewModel : ObservableObject
         if (SelectedRoom == null) return;
 
         var roomId = SelectedRoom.RoomId;
-        _roomIdToVm.Remove(roomId);
-        Rooms.Remove(SelectedRoom);
-        SelectedRoom = null;
-
         var raumbuchRoom = _roomsVm.Rooms.FirstOrDefault(r => r.RoomId == roomId);
+        if (Rueckfrage is { } frage
+            && !frage($"«{raumbuchRoom?.Name ?? SelectedRoom.Name}» im Plan und im Raumbuch löschen? Das lässt sich nicht rückgängig machen.",
+                "Raum löschen"))
+            return;
+
+        // Ein verschmolzener Raum hat mehrere Umrisse
+        _roomIdToVm.Remove(roomId);
+        SelectedRoom = null;
+        foreach (var umriss in Rooms.Where(r => r.RoomId == roomId).ToList())
+            Rooms.Remove(umriss);
+
         if (raumbuchRoom != null)
             _roomsVm.Rooms.Remove(raumbuchRoom);
     }

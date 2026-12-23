@@ -253,6 +253,8 @@
                                       ToolTip="Räume aus der Zwischenablage einfügen (Excel/CSV)"/>
                             <MenuItem Header="CSV importieren…" Click="ImportCsv_Click"
                                       ToolTip="Räume aus einer CSV-/Text-Datei importieren"/>
+                            <MenuItem Header="Volumen aus lichter Höhe…" Click="VolumenAusHoehe_Click"
+                                      ToolTip="Raumvolumen = Fläche × lichte Höhe des Geschosses aus den Projektdaten"/>
                             <MenuItem Header="Bereiche verwalten…" Click="ManageBereiche_Click"
                                       ToolTip="Bereiche/Zonen anlegen, umbenennen oder löschen"/>
                         </ContextMenu>

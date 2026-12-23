@@ -48,6 +48,42 @@ public class GrundrissFlaecheTests
         return new Point((roh.X - t.MinX) * t.Scale, t.CanvasH - (roh.Y - t.MinY) * t.Scale);
     }
 
+    /// <summary>Löschen fragt nach; ein Nein lässt Plan und Raumbuch, wie sie sind.</summary>
+    [Fact]
+    public void Loeschen_FragtNach_UndEntferntAlleUmrisseDesRaums()
+    {
+        var raeume = new RoomsViewModel();
+        var raum = raeume.Rooms[0];
+        var vm = new GrundrissViewModel(raeume);
+        vm.RestoreFromData(
+            new ImportedFloorPlan(
+                new List<FloorPlanLine> { new(0, 0, 100, 0, "0"), new(100, 0, 100, 100, "0") },
+                new List<FloorPlanText>(), 100, 100),
+            new List<(string RoomId, string Name, string? Nutzung, double AreaM2, List<(double X, double Y)> Polygon)>
+            {
+                (raum.RoomId, raum.Name, null, 20, Rechteck(0, 0, 10, 10)),
+                (raum.RoomId, raum.Name, null, 20, Rechteck(10, 0, 10, 10)), // verschmolzen: zwei Umrisse, ein Raum
+            });
+        Assert.Equal(2, vm.Rooms.Count);
+
+        var fragen = new List<string>();
+        var antwort = false;
+        vm.Rueckfrage = (text, _) => { fragen.Add(text); return antwort; };
+        vm.SelectedRoom = vm.Rooms[0];
+
+        vm.DeleteSelectedRoomCommand.Execute(null);
+        vm.RemoveFloorPlanCommand.Execute(null);
+        Assert.Equal(2, vm.Rooms.Count);
+        Assert.Contains(raum, raeume.Rooms);
+        Assert.Contains($"«{raum.Name}»", fragen[0]);
+        Assert.Contains("2 Raumumrisse", fragen[1]);
+
+        antwort = true;
+        vm.DeleteSelectedRoomCommand.Execute(null);
+        Assert.Empty(vm.Rooms);
+        Assert.DoesNotContain(raum, raeume.Rooms);
+    }
+
     [Theory]
     [InlineData(1.0, 20000, 10000)]       // Plan in Millimetern
     [InlineData(10.0, 2000, 1000)]        // Plan in Zentimetern

@@ -1,3 +1,4 @@
+using Lueftungstool.Wpf.Dialogs;
 using Lueftungstool.Wpf.ViewModels.FloorPlan;
 using Lueftungstool.Wpf.Views.Controls;
 using System.Linq;
@@ -14,6 +15,12 @@ public partial class GrundrissView : UserControl
     public GrundrissView()
     {
         InitializeComponent();
+
+        DataContextChanged += (_, args) =>
+        {
+            if (args.NewValue is GrundrissViewModel vm)
+                vm.Rueckfrage = (text, titel) => StyledMessageDialog.ShowConfirmation(text, titel, Window.GetWindow(this));
+        };
 
         // Zoom + Pan über den gemeinsamen ZoomPanController. Der Zoomfaktor bleibt
         // im ViewModel: er wird auch für die zoomkompensierte Snap-Toleranz
