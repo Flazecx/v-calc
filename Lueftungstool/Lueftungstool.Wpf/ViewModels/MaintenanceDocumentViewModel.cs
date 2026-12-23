@@ -721,6 +721,7 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
             Typ                = apparatTyp,
             Name               = entry.Name,
             Bezeichnung        = entry.Bezeichnung,
+            Medium             = entry.Luftstrang ?? string.Empty,
             IsSelected         = true,
             BrandschutzRelevant = entry.Typ == PlantComponentType.Brandschutzklappe,
         };

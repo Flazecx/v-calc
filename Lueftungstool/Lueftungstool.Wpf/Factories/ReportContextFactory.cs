@@ -245,6 +245,7 @@ public static class ReportContextFactory
             Phone: App.CurrentSettings.Phone,
             Email: App.CurrentSettings.Email,
             Inbetriebnahme: BuildInbetriebnahmeSnapshot(anlage.Inbetriebnahme),
+            Wartungsdokument: BuildWartungsdokumentSnapshot(anlage.MaintenanceDocument),
             Energie: BuildEnergieSnapshot(schema),
             Revisionen: BuildRevisionSnapshots(projectInfo),
             Leitungsnetz: BuildLeitungsnetzSnapshot(anlage.Leitungsnetz),
@@ -437,6 +438,34 @@ public static class ReportContextFactory
             TotalLccChf: vm.TotalLccChf,
             AmortisationJahre: vm.AmortisationJahre,
             TotalWrgStromkostenChfPerA: vm.TotalWrgStromkostenChfPerA);
+    }
+
+    /// <summary>
+    /// Bereich «Wartungsdokument» für den Bericht: Kopfangaben und die angekreuzten Apparate. Die
+    /// Arbeiten je Apparat kommen aus derselben Quelle wie die Vorschau im Programm.
+    /// </summary>
+    internal static WartungsdokumentSnapshot BuildWartungsdokumentSnapshot(MaintenanceDocumentViewModel vm)
+    {
+        static IReadOnlyList<string> Zeilen(IEnumerable<string> texte) => texte.Select(NormalizePdfText).ToList();
+
+        return new WartungsdokumentSnapshot(
+            Intervall: NormalizePdfText(vm.WartungsIntervall),
+            VerantwortlicheStelle: NormalizePdfText(vm.VerantwortlicheStelle),
+            DatumRevisionsstand: NormalizePdfText(vm.DatumRevisionsstand),
+            Apparate: vm.AvailableDevices
+                .Where(d => d.IsSelected)
+                .Select(d => new WartungsApparatSnapshot(
+                    Name: NormalizePdfText(d.Name),
+                    TypLabel: NormalizePdfText(d.TypLabel),
+                    Bezeichnung: NormalizePdfText(d.Bezeichnung),
+                    Einbauort: NormalizePdfText(d.Einbauort),
+                    Luftstrang: NormalizePdfText(d.Medium),
+                    Zugaenglichkeit: NormalizePdfText(d.Zugaenglichkeit),
+                    Arbeiten: Zeilen(MaintenanceDocumentBuilder.GetMaintenanceItems(d)),
+                    Intervall: NormalizePdfText(MaintenanceDocumentBuilder.GetRecommendedInterval(d.Typ)),
+                    Pruefpunkte: Zeilen(MaintenanceDocumentBuilder.GetMeasurePoints(d)),
+                    Sicherheitshinweise: Zeilen(MaintenanceDocumentBuilder.GetSafetyNotes(d))))
+                .ToList());
     }
 
     /// <summary>

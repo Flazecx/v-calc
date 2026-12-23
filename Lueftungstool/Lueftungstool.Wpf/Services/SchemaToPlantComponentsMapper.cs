@@ -42,6 +42,13 @@ public static class SchemaToPlantComponentsMapper
                 Typ                          = typ.Value,
                 Source                       = PlantComponentSource.SchemaDerived,
                 SchemaApparatId              = device.Id,
+                Luftstrang                   = device.Medium switch
+                {
+                    Medium.Aussenluft => "AUL",
+                    Medium.Zuluft     => "ZUL",
+                    Medium.Abluft     => "ABL",
+                    _                 => "FOL",
+                },
                 IsAutoSuggested              = true,
                 Herkunft                     = "Abgeleitet aus Schemaapparat",
                 RelevantForFunktionsbeschrieb = true,

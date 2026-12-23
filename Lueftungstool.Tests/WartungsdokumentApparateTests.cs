@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
+using Lueftungstool.Wpf.Factories;
 using Lueftungstool.Wpf.Models;
 using Lueftungstool.Wpf.Persistence;
 using Lueftungstool.Wpf.Services;
 using Lueftungstool.Wpf.ViewModels;
+using Lueftungstool.Wpf.ViewModels.Reporting;
 
 namespace Lueftungstool.Tests;
 
@@ -206,6 +208,63 @@ public class WartungsdokumentApparateTests
         Assert.Contains("BRANDSCHUTZKLAPPE – BSK 1", brand);
         Assert.Contains("Brandschutzrelevante Funktionen", brand);
     }
+
+    /// <summary>
+    /// Der PDF-Block folgt dem Bereich: nur angekreuzte Apparate, mit Zusatzangaben und Kopf.
+    /// Früher druckte er immer alle Apparate, mit einer eigenen, kürzeren Arbeitsliste.
+    /// </summary>
+    [Fact]
+    public void PdfBlock_FolgtAuswahlUndAngabenDesBereichs()
+    {
+        var anlage = new AnlageViewModel { Name = "Anlage 1" };
+        anlage.Schema.ApplyAnlagenArt(AnlagenArt.ZuUndAbluft);
+        anlage.Schema.ApplyAnlageTemplate(new AnlageTemplateOptions
+        {
+            Wrg = WrgTyp.Rotationswaermetauscher, Heizen = true, ReplaceExisting = true,
+        });
+        using var tab = Reiter(anlage);
+        var vm = tab.MaintenanceDocument;
+        vm.VerantwortlicheStelle = "Technischer Dienst";
+        vm.DatumRevisionsstand = "Rev. B";
+        foreach (var d in vm.AvailableDevices.Where(d => d.Typ == ApparatTyp.Ventilator)) d.IsSelected = false;
+        var filter = vm.AvailableDevices.First(d => d.Typ == ApparatTyp.Filter);
+        Assert.Contains(filter.Medium, new[] { "AUL", "ZUL" });
+        filter.Einbauort = "Dachzentrale";
+
+        var text = Pdf(tab);
+
+        Assert.Contains("Technischer Dienst", text);
+        Assert.Contains("Rev. B", text);
+        Assert.Contains($"[Filter] - {filter.Medium}", text);
+        Assert.Contains("Einbauort: Dachzentrale", text);
+        Assert.Contains("Wärmerückgewinnung [Rotationswärmetauscher]", text);
+        Assert.Contains("Riemen", text);
+        Assert.DoesNotContain("[Ventilator]", text);
+
+        foreach (var d in vm.AvailableDevices) d.IsSelected = false;
+        Assert.Contains("Keine Apparate gewählt", Pdf(tab));
+    }
+
+    /// <summary>Die Textschrift kennt ☐ nicht und druckte ein «?»; das Kästchen braucht die Symbolschrift.</summary>
+    [Fact]
+    public void Ankreuzkaestchen_StehtInDerSymbolschrift()
+    {
+        var absatz = MigraDocReportComposer.AddZeileMitKaestchen(
+            new MigraDoc.DocumentObjectModel.Document().AddSection(), "Ergebnis: ☐ Bestanden  ☐ Nicht bestanden");
+
+        var kaestchen = absatz.Elements.OfType<MigraDoc.DocumentObjectModel.FormattedText>().ToList();
+        Assert.Equal(2, kaestchen.Count);
+        Assert.All(kaestchen, k => Assert.Equal("Segoe UI Symbol", k.Font.Name));
+        Assert.All(absatz.Elements.OfType<MigraDoc.DocumentObjectModel.Text>(), t => Assert.DoesNotContain("☐", t.Content));
+        Assert.Equal("seguisym.ttf",
+            new Lueftungstool.Wpf.Utilities.WindowsFontResolver().ResolveTypeface("Segoe UI Symbol", false, false)!.FaceName);
+    }
+
+    private static string Pdf(AnlageContentVm tab) => Reporting.ReportTextCollector.CollectText(
+        MigraDocReportComposer.Build(
+            ReportContextFactory.CreateForAnlage(tab, new AnlagenInfoViewModel { ProjektName = "Test" }, new RoomsViewModel()),
+            new[] { new ReportBlockSpec(ReportBlockId.Wartungsdokument, "Wartungsdokument") },
+            includeToc: false));
 
     private static string Text(MaintenanceDeviceSelection apparat)
     {

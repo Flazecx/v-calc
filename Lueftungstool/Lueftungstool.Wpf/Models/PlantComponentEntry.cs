@@ -73,6 +73,9 @@ public partial class PlantComponentEntry : ObservableObject
     /// </summary>
     public int? SchemaApparatId { get; init; }
 
+    /// <summary>Luftstrang des Apparats im Schema (AUL, ZUL, ABL oder FOL).</summary>
+    public string? Luftstrang { get; init; }
+
     /// <summary>
     /// Optional reference to the room that this entry was derived from.
     /// Set when <see cref="Source"/> is <see cref="PlantComponentSource.RoomBookDerived"/>

@@ -42,6 +42,7 @@ public sealed record ReportContext(
     string Phone = "",
     string Email = "",
     InbetriebnahmeSnapshot? Inbetriebnahme = null,
+    WartungsdokumentSnapshot? Wartungsdokument = null,
     EnergieSnapshot? Energie = null,
     WirtschaftlichkeitSnapshot? Wirtschaftlichkeit = null,
     IReadOnlyList<RevisionSnapshot>? Revisionen = null,
@@ -124,6 +125,31 @@ public sealed record PruefEintragSnapshot(
     string Quelle,
     string Titel,
     string Meldung
+);
+
+/// <summary>
+/// Schnappschuss des Bereichs «Wartungsdokument»: Kopfangaben und die dort angekreuzten
+/// Apparate mit ihren Zusatzangaben.
+/// </summary>
+public sealed record WartungsdokumentSnapshot(
+    string Intervall,
+    string VerantwortlicheStelle,
+    string DatumRevisionsstand,
+    IReadOnlyList<WartungsApparatSnapshot> Apparate
+);
+
+/// <summary>Ein Apparat des Wartungsdokuments mit seinen Arbeiten und Prüfpunkten.</summary>
+public sealed record WartungsApparatSnapshot(
+    string Name,
+    string TypLabel,
+    string Bezeichnung,
+    string Einbauort,
+    string Luftstrang,
+    string Zugaenglichkeit,
+    IReadOnlyList<string> Arbeiten,
+    string Intervall,
+    IReadOnlyList<string> Pruefpunkte,
+    IReadOnlyList<string> Sicherheitshinweise
 );
 
 /// <summary>

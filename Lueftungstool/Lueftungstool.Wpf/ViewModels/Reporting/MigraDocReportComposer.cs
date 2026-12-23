@@ -1138,21 +1138,18 @@ public static class MigraDocReportComposer
         MetaRow("Geb\u00e4udebereich", ctx.GebaeudeBereich);
         MetaRow("Firma", ctx.FirmaName);
         MetaRow("Bearbeiter", ctx.BearbeiterName);
-        MetaRow("Datum", ctx.CreatedAt.ToString("yyyy-MM-dd"));
+        var wartung = ctx.Wartungsdokument;
+        MetaRow("Wartungsintervall", wartung?.Intervall ?? "");
+        MetaRow("Verantwortliche Stelle", wartung?.VerantwortlicheStelle ?? "");
+        MetaRow("Datum / Revisionsstand", string.IsNullOrWhiteSpace(wartung?.DatumRevisionsstand)
+            ? ctx.CreatedAt.ToString("dd.MM.yyyy")
+            : wartung!.DatumRevisionsstand);
 
         section.AddParagraph().Format.SpaceAfter = "6pt";
 
         // Allgemeine Sicherheitshinweise
         AddSubHeading(section, nums, "Allgemeine Sicherheits- und Arbeitshinweise");
-        var safetyItems = new[]
-        {
-            "Vor Beginn jeder Wartungsarbeit Anlage sicherheitsm\u00e4ssig ausser Betrieb setzen.",
-            "Spannungsfreiheit sicherstellen und gegen Wiedereinschalten sichern (LOTO-Verfahren).",
-            "Hygienische Anforderungen an raumlufttechnische Anlagen einhalten.",
-            "Pers\u00f6nliche Schutzausr\u00fcstung (PSA) tragen: Atemschutz, Handschuhe, Schutzbrille.",
-            "Protokollierung aller ausgef\u00fchrten Arbeiten und festgestellten M\u00e4ngel."
-        };
-        foreach (var item in safetyItems)
+        foreach (var item in Services.MaintenanceDocumentBuilder.AllgemeineHinweise)
         {
             var pi = section.AddParagraph($"\u2022 {item}");
             pi.Format.Font.Size = 9;
@@ -1161,11 +1158,10 @@ public static class MigraDocReportComposer
         }
         section.AddParagraph().Format.SpaceAfter = "4pt";
 
-        // Geräteliste aus Apparatedaten
-        var snap = ctx.Apparatedaten;
-        if (snap is null || snap.Medien.All(m => m.Apparate.Count == 0))
+        // Apparate, wie sie im Bereich «Wartungsdokument» angekreuzt sind
+        if (wartung is null || wartung.Apparate.Count == 0)
         {
-            var p = section.AddParagraph("Keine Apparate definiert \u2013 bitte Ger\u00e4te im Schema hinzuf\u00fcgen.");
+            var p = section.AddParagraph("Keine Apparate gewählt - im Bereich «Wartungsdokument» ankreuzen, welche in das Dokument kommen.");
             p.Format.Font.Italic = true;
             p.Format.SpaceAfter = "4pt";
         }
@@ -1173,34 +1169,45 @@ public static class MigraDocReportComposer
         {
             AddSubHeading(section, nums, "Apparatespezifische Wartungspositionen");
 
-            int idx = 1;
-            foreach (var medium in snap.Medien)
+            void Zeile(string text, string vor = "1pt")
             {
-                foreach (var apparat in medium.Apparate)
-                {
-                    var pTitle = section.AddParagraph($"{idx}. {apparat.Name} [{apparat.TypLabel}] \u2013 {medium.MediumCode}");
-                    pTitle.Format.Font.Bold = true;
-                    pTitle.Format.Font.Size = 10;
-                    pTitle.Format.SpaceBefore = "6pt";
-                    pTitle.Format.SpaceAfter = "2pt";
+                var z = AddZeileMitKaestchen(section, text);
+                z.Format.Font.Size = 9;
+                z.Format.LeftIndent = "8mm";
+                z.Format.SpaceBefore = vor;
+                z.Format.SpaceAfter = "1pt";
+            }
 
-                    var wartungsItems = GetWartungsItems(apparat.TypLabel);
-                    foreach (var wi in wartungsItems)
-                    {
-                        var pw = section.AddParagraph($"\u2610 {wi}");
-                        pw.Format.Font.Size = 9;
-                        pw.Format.LeftIndent = "8mm";
-                        pw.Format.SpaceAfter = "1pt";
-                    }
+            void Angabe(string k, string v)
+            {
+                if (!string.IsNullOrWhiteSpace(v)) Zeile($"{k}: {v}");
+            }
 
-                    var pBem = section.AddParagraph("Bemerkungen: _______________________________________________");
-                    pBem.Format.Font.Size = 9;
-                    pBem.Format.LeftIndent = "8mm";
-                    pBem.Format.SpaceBefore = "3pt";
-                    pBem.Format.SpaceAfter = "4pt";
+            var idx = 1;
+            foreach (var apparat in wartung.Apparate)
+            {
+                var luftstrang = string.IsNullOrWhiteSpace(apparat.Luftstrang) ? "" : $" - {apparat.Luftstrang}";
+                var pTitle = section.AddParagraph($"{idx++}. {apparat.Name} [{apparat.TypLabel}]{luftstrang}");
+                pTitle.Format.Font.Bold = true;
+                pTitle.Format.Font.Size = 10;
+                pTitle.Format.SpaceBefore = "6pt";
+                pTitle.Format.SpaceAfter = "2pt";
+                pTitle.Format.KeepWithNext = true;
 
-                    idx++;
-                }
+                if (apparat.Bezeichnung != apparat.Name) Angabe("Bezeichnung", apparat.Bezeichnung);
+                Angabe("Einbauort", apparat.Einbauort);
+                Angabe("Zugänglichkeit / Revisionsöffnung", apparat.Zugaenglichkeit);
+
+                foreach (var arbeit in apparat.Arbeiten)
+                    Zeile($"\u2610 {arbeit}");
+
+                Zeile($"Empfohlenes Intervall: {apparat.Intervall}", vor: "3pt");
+                if (apparat.Pruefpunkte.Count > 0)
+                    Zeile($"Mess- und Prüfpunkte: {string.Join(", ", apparat.Pruefpunkte)}");
+                foreach (var hinweis in apparat.Sicherheitshinweise)
+                    Zeile($"Sicherheit: {hinweis}");
+
+                Zeile("Bemerkungen: _______________________________________________", vor: "3pt");
             }
         }
 
@@ -1225,63 +1232,6 @@ public static class MigraDocReportComposer
         }
 
         section.AddParagraph().Format.SpaceAfter = "6pt";
-    }
-
-    private static string[] GetWartungsItems(string typLabel)
-    {
-        return typLabel.ToLowerInvariant() switch
-        {
-            "filter" => new[]
-            {
-                "Sichtkontrolle auf Verschmutzung und Besch\u00e4digung",
-                "Druckverlust \u00fcber Filter messen und mit Grenzwert vergleichen",
-                "Filterwechsel bei \u00dcberschreitung des max. Differenzdrucks",
-                "Filtergeh\u00e4use innen reinigen",
-                "Einbaurichtung (Str\u00f6mungsrichtung) beachten"
-            },
-            "ventilator" => new[]
-            {
-                "Laufrad auf Verschmutzung und Unwucht pr\u00fcfen",
-                "Lagerger\u00e4usche kontrollieren",
-                "Schwingungen messen / kontrollieren",
-                "Motor und Antrieb visuell pr\u00fcfen",
-                "Drehzahl und Volumenstrom messen und mit Soll vergleichen"
-            },
-            "lufterhitzer" => new[]
-            {
-                "Registerfl\u00e4chen auf Verschmutzung pr\u00fcfen und reinigen",
-                "Dichtheit der Anschl\u00fcsse und Rohrleitungen pr\u00fcfen",
-                "Frostschutz- und Temperaturf\u00fchler auf Funktion pr\u00fcfen",
-                "Ventile und Regelorgane auf Funktion und Leckage kontrollieren"
-            },
-            "luftk\u00fchler" or "luftkuehler" => new[]
-            {
-                "Registerfl\u00e4chen reinigen",
-                "Kondensatwanne reinigen und auf Dichtheit pr\u00fcfen",
-                "Kondensatablauf und Siphon auf Funktion pr\u00fcfen",
-                "Hygienischen Zustand bewerten"
-            },
-            "befeuchter" => new[]
-            {
-                "Hygienische Pr\u00fcfung",
-                "Wasserqualit\u00e4t pr\u00fcfen (Leitf\u00e4higkeit, pH-Wert)",
-                "D\u00fcsen / Spr\u00fchelemente auf Verstopfung pr\u00fcfen",
-                "Tropfenabscheider kontrollieren und reinigen"
-            },
-            "schalld\u00e4mpfer" or "schalldaempfer" => new[]
-            {
-                "Sichtpr\u00fcfung auf Besch\u00e4digung der Kulissen",
-                "Kulissen auf Verschmutzung und Faserflucht pr\u00fcfen",
-                "Druckverlust \u00fcber Schalld\u00e4mpfer messen"
-            },
-            _ => new[]
-            {
-                "Sichtpr\u00fcfung auf Verschmutzung, Korrosion und mechanische Sch\u00e4den",
-                "Befestigungen und Verbindungen pr\u00fcfen",
-                "Funktion gem\u00e4ss Betriebsanleitung kontrollieren",
-                "Geh\u00e4use auf Dichtheit und Zustand pr\u00fcfen"
-            }
-        };
     }
 
     // ── Inbetriebnahme ────────────────────────────────────────────────────
@@ -1332,7 +1282,7 @@ public static class MigraDocReportComposer
         };
         foreach (var check in generalChecks)
         {
-            var pc = section.AddParagraph($"\u2610 {check}");
+            var pc = AddZeileMitKaestchen(section, $"\u2610 {check}");
             pc.Format.Font.Size = 9;
             pc.Format.LeftIndent = "6mm";
             pc.Format.SpaceAfter = "1pt";
@@ -1357,7 +1307,7 @@ public static class MigraDocReportComposer
                     var checks = GetInbetriebnahmeChecks(apparat.TypLabel);
                     foreach (var c in checks)
                     {
-                        var pc = section.AddParagraph($"\u2610 {c}");
+                        var pc = AddZeileMitKaestchen(section, $"\u2610 {c}");
                         pc.Format.Font.Size = 9;
                         pc.Format.LeftIndent = "8mm";
                         pc.Format.SpaceAfter = "1pt";
@@ -1491,12 +1441,28 @@ public static class MigraDocReportComposer
             signoff.Insert(3, "M\u00e4ngel: _______________________________________________");
         foreach (var line in signoff)
         {
-            var ps = section.AddParagraph(line);
+            var ps = AddZeileMitKaestchen(section, line);
             ps.Format.Font.Size = 9;
             ps.Format.SpaceAfter = "3pt";
         }
 
         section.AddParagraph().Format.SpaceAfter = "6pt";
+    }
+
+    /// <summary>
+    /// Absatz mit Ankreuzkästchen (\u2610). Die Schrift des Berichts kennt das Zeichen nicht und druckte
+    /// dafür ein Ersatzzeichen; das Kästchen kommt darum aus der Symbolschrift.
+    /// </summary>
+    internal static Paragraph AddZeileMitKaestchen(Section section, string text)
+    {
+        var absatz = section.AddParagraph();
+        var teile = text.Split('\u2610');
+        for (var i = 0; i < teile.Length; i++)
+        {
+            if (i > 0) absatz.AddFormattedText("\u2610").Font.Name = "Segoe UI Symbol";
+            if (teile[i].Length > 0) absatz.AddText(teile[i]);
+        }
+        return absatz;
     }
 
     /// <summary>Erfasster Wert oder Ausf\u00fcll-Linie f\u00fcrs Blanko-Protokoll.</summary>

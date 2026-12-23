@@ -74,6 +74,8 @@ public sealed class WindowsFontResolver : IFontResolver
                 (false, true)  => "segoeuii.ttf",
                 _              => "segoeui.ttf",
             },
+            // Zeichen, die den Textschriften fehlen (Ankreuzkästchen); nur ein Schnitt vorhanden
+            "segoe ui symbol" when File.Exists(Path.Combine(FontDir, "seguisym.ttf")) => "seguisym.ttf",
             // Fallback: Arial
             _ => (isBold, isItalic) switch
             {

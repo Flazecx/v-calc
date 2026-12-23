@@ -965,6 +965,8 @@ public sealed class PlantComponentEntryDto
     public Guid? SchemaDeviceId { get; set; }
     /// <summary>Nummer des Apparats im Schema, von dem der Eintrag stammt.</summary>
     public int? SchemaApparatId { get; set; }
+    /// <summary>Luftstrang des Apparats im Schema.</summary>
+    public string? Luftstrang { get; set; }
     /// <summary>Optional reference to the room this entry was derived from (for room-book-derived entries).</summary>
     public string? RoomId { get; set; }
     /// <summary>Whether this component is relevant for the Funktionsbeschrieb document module.</summary>

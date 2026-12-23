@@ -3009,13 +3009,13 @@ Apparate der Anlage wählt man ab.
 
 Der erzeugte Text hat vier Teile: Kopf mit den Anlagenangaben, allgemeine Sicherheits- und
 Arbeitshinweise, je Apparat einen Abschnitt (Wartungsarbeiten, empfohlenes Intervall, Mess- und
-Prüfpunkte, Sicherheitshinweise, Bemerkungen) und den Abschluss mit Freigabe. Er lässt sich nur
-über «⧉ Text kopieren» weitergeben.
+Prüfpunkte, Sicherheitshinweise, Bemerkungen) und den Abschluss mit Freigabe. Mit
+«⧉ Text kopieren» lässt er sich in ein anderes Programm übernehmen.
 
 Im Dialog «Ausgabe (PDF)» gibt es unter «Betrieb & Dokumente» den Block «Wartungsdokument».
-Dieser Block ist ein eigenes Dokument: Er führt alle Apparate des Schemas mit einer kürzeren
-Liste von Arbeiten auf. Die Auswahl, die Zusatzangaben, das Wartungsintervall, die
-verantwortliche Stelle und das Datum aus diesem Bereich übernimmt er nicht.
+Er übernimmt die angekreuzten Apparate mit Bezeichnung, Einbauort, Luftstrang und Zugänglichkeit
+sowie Wartungsintervall, verantwortliche Stelle und Datum aus diesem Bereich. «▶ Dokument
+generieren» braucht es dafür nicht: Der Bericht nimmt den Stand beim Erstellen.
 
 ### Hinweise
 

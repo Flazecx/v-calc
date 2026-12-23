@@ -99,9 +99,9 @@ public static class MaintenanceDocumentBuilder
         };
     }
 
-    private static MaintenanceDocumentSection BuildGeneralSafety()
-    {
-        var items = new List<string>
+    /// <summary>Allgemeine Hinweise; derselbe Text steht in der Vorschau und im PDF-Bericht.</summary>
+    internal static readonly IReadOnlyList<string> AllgemeineHinweise =
+        new[]
         {
             "Vor Beginn jeder Wartungsarbeit ist die Anlage sicherheitsmässig ausser Betrieb zu setzen.",
             "Spannungsfreiheit sicherstellen und gegen Wiedereinschalten sichern (LOTO-Verfahren).",
@@ -113,12 +113,11 @@ public static class MaintenanceDocumentBuilder
             "Mängel, die die Betriebssicherheit beeinträchtigen, unverzüglich beheben oder melden.",
         };
 
-        return new MaintenanceDocumentSection
-        {
-            Title = "2.  ALLGEMEINE SICHERHEITS- UND ARBEITSHINWEISE",
-            Items = items.AsReadOnly()
-        };
-    }
+    private static MaintenanceDocumentSection BuildGeneralSafety() => new()
+    {
+        Title = "2.  ALLGEMEINE SICHERHEITS- UND ARBEITSHINWEISE",
+        Items = AllgemeineHinweise
+    };
 
     private static MaintenanceDocumentSection BuildDeviceSection(
         MaintenanceDeviceSelection device, int index)
@@ -206,7 +205,7 @@ public static class MaintenanceDocumentBuilder
 
     // ── Device-type maintenance content ──────────────────────────────────
 
-    private static IReadOnlyList<string> GetMaintenanceItems(
+    internal static IReadOnlyList<string> GetMaintenanceItems(
         MaintenanceDeviceSelection device)
     {
         return device.Typ switch
@@ -434,7 +433,7 @@ public static class MaintenanceDocumentBuilder
 
     // ── Measurement / check points ────────────────────────────────────────
 
-    private static IReadOnlyList<string> GetMeasurePoints(
+    internal static IReadOnlyList<string> GetMeasurePoints(
         MaintenanceDeviceSelection device)
     {
         return device.Typ switch
@@ -457,7 +456,7 @@ public static class MaintenanceDocumentBuilder
 
     // ── Safety notes ──────────────────────────────────────────────────────
 
-    private static IReadOnlyList<string> GetSafetyNotes(
+    internal static IReadOnlyList<string> GetSafetyNotes(
         MaintenanceDeviceSelection device)
     {
         var notes = new List<string>();
@@ -491,7 +490,7 @@ public static class MaintenanceDocumentBuilder
 
     // ── Recommended intervals ─────────────────────────────────────────────
 
-    private static string GetRecommendedInterval(ApparatTyp typ)
+    internal static string GetRecommendedInterval(ApparatTyp typ)
     {
         return typ switch
         {

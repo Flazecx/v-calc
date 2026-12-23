@@ -101,6 +101,7 @@ public partial class MaintenanceDeviceSelection : ObservableObject
     }
 
     partial void OnBrandschutzRelevantChanged(bool value) => OnPropertyChanged(nameof(TypLabel));
+    partial void OnWrgTypBezeichnungChanged(string value) => OnPropertyChanged(nameof(TypLabel));
 
     // ── Core identification ──
 
@@ -173,7 +174,7 @@ public partial class MaintenanceDeviceSelection : ObservableObject
         ApparatTyp.Schalldaempfer  => "Schalldämpfer",
         ApparatTyp.Tropfenabscheider => "Tropfenabscheider",
         ApparatTyp.Leerteil        => "Leerteil",
-        ApparatTyp.Geraet          => "Gerät",
+        ApparatTyp.Geraet          => string.IsNullOrWhiteSpace(WrgTypBezeichnung) ? "Gerät" : WrgTypBezeichnung,
         ApparatTyp.Mischbox        => BrandschutzRelevant ? "Brandschutzklappe" : "Regelklappe / Umluftklappe",
         ApparatTyp.UmluftAbgriff   => "Umluftabgriff",
         _                          => Typ.ToString()
