@@ -1,0 +1,139 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Dialogs.RaumbuchReviewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        mc:Ignorable="d"
+        Title="Raumbuch prüfen"
+        Width="860" Height="620"
+        MinWidth="680" MinHeight="460"
+        SizeToContent="Manual"
+        ResizeMode="CanResizeWithGrip"
+        IconGlyph="&#xE8A5;">
+
+    <dialogs:DialogBase.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+        <conv:ConfidenceToBrushConverter x:Key="ConfidenceToBrush"/>
+    </dialogs:DialogBase.Resources>
+
+    <dialogs:DialogBase.Footer>
+        <Grid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="Nutzung und Personen prüfen, dann übernehmen."
+                           VerticalAlignment="Center" FontSize="12" Opacity="0.7"
+                           Foreground="{DynamicResource ForegroundColor}"/>
+                <TextBlock VerticalAlignment="Center" FontSize="12" Margin="12,0,0,0" Opacity="0.6"
+                           Foreground="{DynamicResource ForegroundColor}"
+                           Visibility="{Binding HasRemaining, Converter={StaticResource BoolToVis}}">
+                    <Run Text="KI-Kontingent verbleibend: "/><Run Text="{Binding Remaining, Mode=OneWay}"/>
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Übernehmen" Padding="16,6" Click="Apply_Click"
+                        Margin="0,0,8,0" Style="{StaticResource AccentButtonStyle}"/>
+                <Button Content="Abbrechen" Padding="16,6" IsCancel="True"/>
+            </StackPanel>
+        </Grid>
+    </dialogs:DialogBase.Footer>
+
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding HeaderText}" FontSize="14"
+                   FontWeight="SemiBold" Margin="0,0,0,12"
+                   Foreground="{DynamicResource ForegroundColor}"/>
+
+        <Border DockPanel.Dock="Top" Background="{DynamicResource InfoBannerBg}" CornerRadius="4"
+                Padding="12,8" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Geschoss:" VerticalAlignment="Center" FontWeight="Medium"
+                           Foreground="{DynamicResource InfoBannerTitle}"/>
+                <ComboBox Width="110" Margin="8,0,20,0" IsEditable="True"
+                          Text="{Binding Geschoss, UpdateSourceTrigger=PropertyChanged}"
+                          ItemsSource="{Binding GeschossVorschlaege}"/>
+                <TextBlock Text="Geschosshöhe [m]:" VerticalAlignment="Center" FontWeight="Medium"
+                           Foreground="{DynamicResource InfoBannerTitle}"/>
+                <TextBox Width="70" Margin="8,0,12,0" VerticalAlignment="Center"
+                         Text="{Binding StoreyHeightM, StringFormat=F2, UpdateSourceTrigger=LostFocus}"/>
+                <TextBlock Text="(wird allen Räumen zugewiesen; Volumen = Fläche × Höhe)"
+                           VerticalAlignment="Center" FontSize="11" Opacity="0.7"
+                           Foreground="{DynamicResource InfoBannerTitle}"/>
+            </StackPanel>
+        </Border>
+
+        <DataGrid ItemsSource="{Binding RoomMappings}" AutoGenerateColumns="False"
+                  CanUserAddRows="False" CanUserDeleteRows="False"
+                  BorderThickness="1" BorderBrush="{DynamicResource BorderColor}"
+                  GridLinesVisibility="Horizontal" HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridCheckBoxColumn Header="Erstellen" Binding="{Binding WillCreate}" Width="70"/>
+                <DataGridTextColumn Header="Name" Binding="{Binding FinalName}" Width="*"/>
+                <DataGridTemplateColumn Header="Nutzung" Width="170">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="4,0">
+                                <TextBlock Text="{Binding SelectedNutzung}" VerticalAlignment="Center"/>
+                                <TextBlock Text="neu" FontSize="9" Margin="6,0,0,0" Padding="4,1"
+                                           VerticalAlignment="Center"
+                                           Foreground="White" Background="#E0A030"
+                                           ToolTip="Diese Nutzung ist noch nicht in den Stammdaten hinterlegt."
+                                           Visibility="{Binding IsNewNutzung, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <ComboBox IsEditable="True"
+                                      Text="{Binding SelectedNutzung, UpdateSourceTrigger=PropertyChanged}"
+                                      ItemsSource="{Binding DataContext.AvailableNutzungsarten,
+                                          RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Fläche [m²]" Binding="{Binding AreaM2, StringFormat=F1}"
+                                    Width="90" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Personen" Binding="{Binding Persons, TargetNullValue=''}"
+                                    Width="80"/>
+                <DataGridTemplateColumn Header="V&#x0307; [m³/h]" Width="120" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="4,0"
+                                        ToolTip="Vorschau des Auslegungs-Volumenstroms. Massgebend ist der höchste Fall: Hygiene/Personen, Wärmeabfuhr oder Feuchte – der höhere Volumenstrom gewinnt.">
+                                <TextBlock Text="{Binding EstimatedVdot_m3h, StringFormat=F0}"
+                                           VerticalAlignment="Center" FontWeight="Medium"/>
+                                <TextBlock Text="{Binding VdotDriver}" FontSize="9" Margin="6,0,0,0" Padding="4,1"
+                                           VerticalAlignment="Center" Opacity="0.7"
+                                           Foreground="{DynamicResource ForegroundColor}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Sicherheit" Width="80" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="4,0"
+                                        Visibility="{Binding Confidence, Converter={StaticResource NullToVis}}"
+                                        ToolTip="KI-Sicherheit der Nutzungs-/Personen-Schätzung. Rot = bitte prüfen.">
+                                <Ellipse Width="9" Height="9" VerticalAlignment="Center"
+                                         Fill="{Binding Confidence, Converter={StaticResource ConfidenceToBrush}}"/>
+                                <TextBlock Text="{Binding Confidence, StringFormat=P0}" Margin="6,0,0,0"
+                                           VerticalAlignment="Center" Opacity="0.8"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Hinweis" Binding="{Binding AiNote}" Width="220"
+                                    IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="Opacity" Value="0.7"/>
+                            <Setter Property="ToolTip" Value="{Binding AiNote}"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</dialogs:DialogBase>

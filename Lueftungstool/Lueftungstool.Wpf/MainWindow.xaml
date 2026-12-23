@@ -1,0 +1,1688 @@
+﻿<Window x:Class="Lueftungstool.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Lueftungstool.Wpf.Views"
+        xmlns:tenderViews="clr-namespace:Lueftungstool.Wpf.Views.Tender"
+        xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+        xmlns:models="clr-namespace:Lueftungstool.Wpf.Models"
+        xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+        xmlns:svc="clr-namespace:Lueftungstool.Wpf.Services"
+        xmlns:controls="clr-namespace:Lueftungstool.Wpf.Controls"
+        Title="v-calc" Icon="Assets/Icons/AppIcon.ico" Width="1280" Height="840"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundColor}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <Window.Resources>
+        <conv:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+
+        <!-- Flacher Icon-Button für die Chrome-Zeile (Tusche-Icons auf Papier) -->
+        <Style x:Key="ChromeIconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="7,5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource ChromeTextSecondary}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}"
+                                CornerRadius="3" Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource ChromeHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="B" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <!-- Projekt -->
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewProjectCommand}" />
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding LoadProjectCommand}" />
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveProjectCommand}" />
+        <KeyBinding Key="S" Modifiers="Ctrl+Shift" Command="{Binding SaveProjectAsCommand}" />
+        <!-- Undo/Redo -->
+        <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
+        <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
+        <!-- Export -->
+        <KeyBinding Key="P" Modifiers="Ctrl" Command="{Binding OpenReportBuilderCommand}" />
+        <KeyBinding Key="E" Modifiers="Ctrl" Command="{Binding ExportExcelCommand}" />
+        <KeyBinding Key="M" Modifiers="Ctrl+Shift" Command="{Binding ExportMaterialauszugCommand}" />
+        <!-- Berechnung -->
+        <KeyBinding Key="F5" Command="{Binding RecalcCommand}" />
+        <!-- Einstellungen -->
+        <KeyBinding Key="OemComma" Modifiers="Ctrl" Command="{Binding OpenSettingsCommand}" />
+        <!-- Hilfe -->
+        <KeyBinding Key="F1" Command="{Binding OpenOnlineHelpCommand}" />
+        <!-- Schnellsuche / Befehlspalette -->
+        <KeyBinding Key="K" Modifiers="Ctrl" Command="{Binding OpenQuickSearchCommand}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <DockPanel>
+            <!-- ══ App-Chrome: eine schlanke Zeile — Marke · Menü · Werkzeuge ══
+                 Technische CAD-Optik: Papierfläche statt Farbband, Trennung nur
+                 über eine feine 1px-Linie, ein einziger Signalorange-Akzent. -->
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource ChromeBackground}"
+                    BorderBrush="{DynamicResource ChromeBorder}"
+                    BorderThickness="0,0,0,1">
+                <DockPanel Height="42" LastChildFill="True">
+
+                    <!-- Marke: Ventilator-Symbol im CAD-Linienstil + Wortmarke -->
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
+                                VerticalAlignment="Center" Margin="14,0,0,0">
+                        <Grid Width="22" Height="22" VerticalAlignment="Center">
+                            <Ellipse Stroke="{DynamicResource ChromeText}" StrokeThickness="1.4"/>
+                            <Path Data="M 11,3.2 C 16,6.8 6,15.2 11,18.8"
+                                  Stroke="{DynamicResource AccentColor}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Grid>
+                        <TextBlock Text="v-calc" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ChromeText}"
+                                   VerticalAlignment="Center" Margin="9,0,0,0"/>
+                        <!-- feine Trennlinie zwischen Marke und Menü -->
+                        <Rectangle Width="1" Height="18" Fill="{DynamicResource ChromeBorder}"
+                                   Margin="14,0,4,0"/>
+                    </StackPanel>
+
+                    <!-- Werkzeuge rechts: Suche · Undo/Redo · AI · Protokoll · Glocke -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                VerticalAlignment="Center" Margin="8,0,10,0">
+                        <Button Style="{StaticResource ChromeIconButtonStyle}"
+                                Command="{Binding OpenQuickSearchCommand}"
+                                ToolTip="Schnellsuche / Befehlspalette (Ctrl+K)"
+                                AutomationProperties.Name="Schnellsuche">
+                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                       Foreground="{DynamicResource ChromeTextSecondary}"/>
+                        </Button>
+                        <Rectangle Width="1" Height="16" Fill="{DynamicResource ChromeBorder}" Margin="6,0"/>
+                        <Button Style="{StaticResource ChromeIconButtonStyle}"
+                                Command="{Binding UndoCommand}"
+                                ToolTip="Rückgängig (Ctrl+Z)"
+                                AutomationProperties.Name="Rückgängig">
+                            <TextBlock Text="&#xE7A7;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                       Foreground="{DynamicResource ChromeTextSecondary}"/>
+                        </Button>
+                        <Button Style="{StaticResource ChromeIconButtonStyle}"
+                                Command="{Binding RedoCommand}"
+                                ToolTip="Wiederholen (Ctrl+Y)"
+                                AutomationProperties.Name="Wiederholen">
+                            <TextBlock Text="&#xE7A6;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                       Foreground="{DynamicResource ChromeTextSecondary}"/>
+                        </Button>
+                        <Rectangle Width="1" Height="16" Fill="{DynamicResource ChromeBorder}" Margin="6,0"/>
+                        <Button Style="{StaticResource ChromeIconButtonStyle}"
+                                Click="OpenAiAssistant_Click"
+                                Visibility="{x:Static svc:AiFeatures.Visibility}"
+                                ToolTip="AI-Assistent — freie Fragen zu HLK, Regeltechnik &amp; Gebäudetechnik"
+                                AutomationProperties.Name="AI-Assistent"
+                                AutomationProperties.HelpText="Öffnet den freien AI-Assistenten">
+                            <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                       Foreground="{DynamicResource ChromeTextSecondary}"/>
+                        </Button>
+                        <Button Style="{StaticResource ChromeIconButtonStyle}"
+                                Click="OpenChangeLog_Click"
+                                ToolTip="Änderungsprotokoll — wer hat wann was geändert"
+                                AutomationProperties.Name="Änderungsprotokoll"
+                                AutomationProperties.HelpText="Öffnet das Änderungsprotokoll">
+                            <Grid>
+                                <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="{DynamicResource ChromeTextSecondary}"/>
+                                <!-- Entry-count badge -->
+                                <Border Background="#455A64" CornerRadius="7"
+                                        MinWidth="14" Height="14"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="0,-6,-6,0" Padding="3,0"
+                                        Visibility="{Binding ChangeLog.HasEntries, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding ChangeLog.TotalCount}"
+                                               FontSize="9" FontWeight="Bold"
+                                               Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource ChromeIconButtonStyle}"
+                                Command="{Binding NotificationCenter.ToggleFlyoutCommand}"
+                                ToolTip="Benachrichtigungsverlauf"
+                                AutomationProperties.Name="Benachrichtigungen"
+                                AutomationProperties.HelpText="Öffnet den Benachrichtigungsverlauf">
+                            <Grid>
+                                <TextBlock Text="&#xEA8F;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                           Foreground="{DynamicResource ChromeTextSecondary}"/>
+                                <!-- Unread badge -->
+                                <Border Background="#E53935" CornerRadius="7"
+                                        MinWidth="14" Height="14"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="0,-6,-6,0" Padding="3,0"
+                                        Visibility="{Binding NotificationCenter.HasUnread, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding NotificationCenter.UnreadCount}"
+                                               FontSize="9" FontWeight="Bold"
+                                               Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Menü inline in der Chrome-Zeile -->
+                    <Menu Background="Transparent" VerticalAlignment="Center"
+                          Foreground="{DynamicResource ChromeText}">
+                        <Menu.Resources>
+                            <Style TargetType="MenuItem">
+                                <Setter Property="Foreground" Value="{DynamicResource ChromeText}"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <Trigger Property="Role" Value="SubmenuItem">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                        <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    </Trigger>
+                                    <Trigger Property="Role" Value="SubmenuHeader">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                        <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource ChromeHover}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Menu.Resources>
+                        <MenuItem Header="_Datei">
+                            <MenuItem Header="_Neu" Command="{Binding NewProjectCommand}" InputGestureText="Strg+N" />
+                            <MenuItem Header="_Öffnen..." Command="{Binding LoadProjectCommand}" InputGestureText="Strg+O" />
+                            <MenuItem Header="_Speichern" Command="{Binding SaveProjectCommand}" InputGestureText="Strg+S" />
+                            <MenuItem Header="Speichern _unter..." Command="{Binding SaveProjectAsCommand}" InputGestureText="Strg+Umschalt+S" />
+                            <MenuItem Header="_Projekte..." Command="{Binding OpenProjectsCommand}" />
+                            <Separator/>
+                            <MenuItem Header="_Ausgabe / Report..." Command="{Binding OpenReportBuilderCommand}" InputGestureText="Strg+P" />
+                            <MenuItem Header="_Excel exportieren..." Command="{Binding ExportExcelCommand}" InputGestureText="Strg+E" />
+                            <MenuItem Header="_Materialauszug exportieren..." Command="{Binding ExportMaterialauszugCommand}" InputGestureText="Strg+Umschalt+M" />
+                            <Separator/>
+                            <MenuItem Header="_Einstellungen" Click="MenuItem_Einstellungen_Click" InputGestureText="Strg+,"/>
+                            <Separator/>
+                            <MenuItem Header="_Beenden" Command="{Binding ExitCommand}" />
+                        </MenuItem>
+                        <MenuItem Header="_Bearbeiten">
+                            <MenuItem Header="_Rückgängig" Command="{Binding UndoCommand}" InputGestureText="Strg+Z" />
+                            <MenuItem Header="_Wiederholen" Command="{Binding RedoCommand}" InputGestureText="Strg+Y" />
+                            <Separator/>
+                            <MenuItem Header="_Löschen" Command="{Binding Schema.RemoveSelectedCommand}" />
+                            <MenuItem Header="_Umbenennen..." Command="{Binding Schema.RenameSelectedCommand}" />
+                        </MenuItem>
+                        <MenuItem Header="_Daten">
+                            <MenuItem Header="_Nutzungsdaten..." Command="{Binding OpenNutzungsdatenCommand}" />
+                            <MenuItem Header="_Personendaten..." Command="{Binding OpenPersonendatenCommand}" />
+                            <MenuItem Header="_Apparate-Bibliothek..." Command="{Binding OpenApparateBibliothekCommand}" />
+                            <Separator/>
+                            <MenuItem Header="_Klimadaten..." Command="{Binding OpenKlimadatenCommand}" />
+                            <MenuItem Header="_Eigene Vorgaben..." Command="{Binding OpenVorgabenCommand}"
+                                      ToolTip="Richtgeschwindigkeiten, Luftraten je RLQ-Stufe, Grenzwerte der Behaglichkeit und Richtwert der Wärmerückgewinnung" />
+                        </MenuItem>
+                        <MenuItem Header="_Berechnung">
+                            <MenuItem Header="_Neu berechnen" Command="{Binding RecalcCommand}" InputGestureText="F5" />
+                        </MenuItem>
+                        <MenuItem Header="_Hilfe">
+                            <MenuItem Header="_Online-Hilfe" Command="{Binding OpenOnlineHelpCommand}" InputGestureText="F1" />
+                            <MenuItem Header="_Tastaturkürzel..." Click="MenuItem_Shortcuts_Click" />
+                            <MenuItem Header="_Support" />
+                            <Separator/>
+                            <MenuItem Header="Ü_ber v-calc..." Command="{Binding ShowAboutCommand}" />
+                        </MenuItem>
+                    </Menu>
+                </DockPanel>
+            </Border>
+
+            <!-- â”€â”€ Statusbar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+            <!-- Instrumentenzeile: Mono-Font, feine 1px-Linie statt Farbfläche -->
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource ChromeBackground}"
+                    BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="0,1,0,0"
+                    Padding="14,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Left: project path -->
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center"
+                               FontFamily="{StaticResource TechnicalMonoFont}"
+                               Foreground="{DynamicResource StatusBarText}" FontSize="10.5"
+                               TextTrimming="CharacterEllipsis">
+                        <Run Text="PROJEKT "/>
+                        <Run Text="{Binding Dashboard.ProjectPath, FallbackValue='(Nicht gespeichert)', TargetNullValue='(Nicht gespeichert)'}"/>
+                    </TextBlock>
+                    <!-- Center: calculation spinner (visible only while calculating) -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                Margin="12,0"
+                                Visibility="{Binding IsCalculating, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <ProgressBar IsIndeterminate="True" Width="70" Height="3"
+                                     Foreground="{StaticResource AccentColor}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="BERECHNUNG..." FontFamily="{StaticResource TechnicalMonoFont}"
+                                   Foreground="{DynamicResource StatusBarText}" FontSize="10.5" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <!-- Right: last saved + ready indicator -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding LastSavedText}"
+                                   FontFamily="{StaticResource TechnicalMonoFont}"
+                                   Foreground="{DynamicResource StatusBarText}" FontSize="10.5"
+                                   VerticalAlignment="Center" Margin="0,0,14,0"
+                                   Visibility="{Binding LastSavedText, Converter={StaticResource NullToVisibilityConverter}}"/>
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessColor}"
+                                 VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock Text="BEREIT" FontFamily="{StaticResource TechnicalMonoFont}"
+                                   Foreground="{DynamicResource SuccessColor}" FontSize="10.5" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Primary navigation: Projekt + dynamic Anlage tabs -->
+            <TabControl ItemsSource="{Binding TopLevelTabs}"
+                        SelectedItem="{Binding SelectedTopLevelTab, Mode=TwoWay}"
+                        Background="{DynamicResource BackgroundColor}"
+                        BorderThickness="0,1,0,0"
+                        BorderBrush="{DynamicResource DividerColor}"
+                        Padding="0">
+
+                <!-- Top-level tab header style (Projekt / Anlage 1 / ...) -->
+                <TabControl.ItemContainerStyle>
+                    <Style TargetType="TabItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="TabItem">
+                                    <Border x:Name="Border"
+                                            Background="Transparent"
+                                            BorderThickness="0,0,0,3"
+                                            BorderBrush="Transparent"
+                                            Padding="16,10"
+                                            Margin="0,0,2,0">
+                                        <ContentPresenter x:Name="ContentSite"
+                                                          ContentSource="Header"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+                                            <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="{DynamicResource TextPrimary}"/>
+                                            <Setter TargetName="ContentSite" Property="TextElement.FontWeight" Value="SemiBold"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="False">
+                                            <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="{DynamicResource TextSecondary}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource HoverColor}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </TabControl.ItemContainerStyle>
+
+                <!-- Tab header template: show Title from ProjektContentVm or AnlageContentVm -->
+                <TabControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Title}" FontSize="13"/>
+                    </DataTemplate>
+                </TabControl.ItemTemplate>
+
+                <TabControl.Resources>
+                    <!-- SubTabItemStyle is now global in App.xaml -->
+
+                    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+                    <!-- Content template for the PROJEKT tab (ProjektContentVm)            -->
+                     <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+                     <DataTemplate DataType="{x:Type vm:ProjektContentVm}">
+                         <Grid Background="{DynamicResource BackgroundColor}">
+                             <Grid.ColumnDefinitions>
+                                 <ColumnDefinition Width="Auto"/>
+                                 <ColumnDefinition Width="*"/>
+                             </Grid.ColumnDefinitions>
+
+                             <controls:SidebarNavigation Grid.Column="0"
+                                 Groups="{Binding SidebarGroups}"
+                                 SelectedItem="{Binding SelectedSidebarItem, Mode=TwoWay}"
+                                 IsExpanded="{Binding IsSidebarExpanded, Mode=TwoWay}"/>
+
+                             <DockPanel Grid.Column="1">
+                                 <Border DockPanel.Dock="Top"
+                                         Background="{DynamicResource SurfaceColor}"
+                                         BorderBrush="{DynamicResource DividerColor}"
+                                         BorderThickness="0,0,0,1"
+                                         Padding="16,5">
+                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                         <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                                    Foreground="{DynamicResource TextSecondary}"
+                                                    VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                         <TextBlock Text="{Binding SubTabName}"
+                                                    FontSize="11"
+                                                    Foreground="{DynamicResource TextSecondary}"
+                                                    VerticalAlignment="Center"/>
+                                     </StackPanel>
+                                 </Border>
+
+                         <Border Padding="12">
+                         <TabControl Background="Transparent" BorderThickness="0"
+                                     SelectedIndex="{Binding SelectedSubTab, Mode=TwoWay}">
+                             <TabControl.Template>
+                                 <ControlTemplate TargetType="TabControl">
+                                     <ContentPresenter ContentSource="SelectedContent"/>
+                                 </ControlTemplate>
+                             </TabControl.Template>
+
+                             <!-- Dashboard / Start Screen -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE80A;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="16">
+                             <Grid>
+                                 <Grid.ColumnDefinitions>
+                                     <ColumnDefinition Width="3*"/>
+                                     <ColumnDefinition Width="16"/>
+                                     <ColumnDefinition Width="2*" MinWidth="260"/>
+                                 </Grid.ColumnDefinitions>
+
+                                 <!-- Links: Projektübersicht + Anlagenkarten -->
+                                 <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                                     <StackPanel>
+                                         <views:DashboardView DataContext="{Binding Dashboard}" />
+                                         <views:AnlagenDashboardView DataContext="{Binding AnlagenDashboard}" />
+                                     </StackPanel>
+                                 </ScrollViewer>
+
+                                 <!-- Rechts: Schnellzugriff + Zuletzt geöffnet -->
+                                 <DockPanel Grid.Column="2">
+
+                                     <!-- Schnellzugriff -->
+                                     <Border DockPanel.Dock="Top"
+                                             Style="{StaticResource CardStyle}"
+                                             Margin="0,0,0,12">
+                                         <StackPanel>
+                                             <TextBlock Text="Schnellzugriff" FontWeight="Bold" FontSize="14"
+                                                        Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,10"/>
+                                             <UniformGrid Rows="2" Columns="2">
+                                                 <Button Padding="8,8" Margin="0,0,3,3"
+                                                         Style="{StaticResource ToolbarButtonStyle}"
+                                                         ToolTip="Neues Projekt anlegen (Strg+N)"
+                                                         Command="{Binding DataContext.NewProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                     <StackPanel Orientation="Horizontal">
+                                                         <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                         <TextBlock Text="Neu" VerticalAlignment="Center"/>
+                                                     </StackPanel>
+                                                 </Button>
+                                                 <Button Padding="8,8" Margin="3,0,0,3"
+                                                         Style="{StaticResource ToolbarButtonStyle}"
+                                                         ToolTip="Projekt öffnen (Strg+O)"
+                                                         Command="{Binding DataContext.LoadProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                     <StackPanel Orientation="Horizontal">
+                                                         <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                         <TextBlock Text="Öffnen..." VerticalAlignment="Center"/>
+                                                     </StackPanel>
+                                                 </Button>
+                                                 <Button Padding="8,8" Margin="0,3,3,0"
+                                                         Style="{StaticResource ToolbarButtonStyle}"
+                                                         ToolTip="Projekt speichern (Strg+S)"
+                                                         Command="{Binding DataContext.SaveProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                     <StackPanel Orientation="Horizontal">
+                                                         <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                         <TextBlock Text="Speichern" VerticalAlignment="Center"/>
+                                                     </StackPanel>
+                                                 </Button>
+                                                 <Button Padding="8,8" Margin="3,3,0,0"
+                                                         Style="{StaticResource ToolbarButtonStyle}"
+                                                         ToolTip="Ausgabe-Bericht öffnen (Strg+P)"
+                                                         Command="{Binding DataContext.OpenReportBuilderCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                     <StackPanel Orientation="Horizontal">
+                                                         <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                         <TextBlock Text="Ausgabe..." VerticalAlignment="Center"/>
+                                                     </StackPanel>
+                                                 </Button>
+                                             </UniformGrid>
+                                         </StackPanel>
+                                     </Border>
+
+                                     <!-- Beispielprojekte -->
+                                     <Border DockPanel.Dock="Top"
+                                             Style="{StaticResource CardStyle}"
+                                             Margin="0,0,0,12"
+                                             Visibility="{Binding DataContext.HasSampleProjects, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibilityConverter}}">
+                                         <StackPanel>
+                                             <TextBlock Text="Beispielprojekte" FontWeight="Bold" FontSize="14"
+                                                        Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,4"/>
+                                             <TextBlock Text="Öffnet eine Arbeitskopie — zum Kennenlernen der Funktionen."
+                                                        FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                                                        TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                             <ItemsControl ItemsSource="{Binding DataContext.SampleProjects, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                 <ItemsControl.ItemTemplate>
+                                                     <DataTemplate>
+                                                         <Button Padding="8,6" Margin="0,0,0,4"
+                                                                 HorizontalAlignment="Stretch"
+                                                                 HorizontalContentAlignment="Left"
+                                                                 Style="{StaticResource ToolbarButtonStyle}"
+                                                                 ToolTip="{Binding Path}"
+                                                                 Command="{Binding DataContext.OpenSampleProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                 CommandParameter="{Binding}">
+                                                             <StackPanel Orientation="Horizontal">
+                                                                 <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                                             </StackPanel>
+                                                         </Button>
+                                                     </DataTemplate>
+                                                 </ItemsControl.ItemTemplate>
+                                             </ItemsControl>
+                                         </StackPanel>
+                                     </Border>
+
+                                     <!-- Zuletzt geöffnet -->
+                                     <Border Style="{StaticResource CardStyle}">
+                                         <DockPanel>
+                                             <!-- Header mit &quot;Alle...&quot;-Link -->
+                                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                                 <Button DockPanel.Dock="Right"
+                                                         Content="Alle..."
+                                                         Padding="8,3"
+                                                         Style="{StaticResource ToolbarButtonStyle}"
+                                                         Command="{Binding DataContext.OpenProjectsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                 <TextBlock Text="Zuletzt geöffnet"
+                                                            FontWeight="Bold" FontSize="14"
+                                                            Foreground="{DynamicResource TextPrimary}"
+                                                            VerticalAlignment="Center"/>
+                                             </DockPanel>
+
+                                             <!-- Öffnen-Button am unteren Rand -->
+                                             <Button DockPanel.Dock="Bottom"
+                                                     Content="Ausgewähltes Projekt öffnen"
+                                                     Padding="8,6" Margin="0,8,0,0"
+                                                     HorizontalAlignment="Stretch"
+                                                     Style="{StaticResource ToolbarButtonStyle}"
+                                                     Command="{Binding DataContext.OpenSelectedRecentProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                                             <!-- Projektliste -->
+                                             <ListBox ItemsSource="{Binding DataContext.RecentProjects, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      SelectedItem="{Binding DataContext.SelectedRecentProject, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      BorderThickness="0"
+                                                      Background="Transparent"
+                                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                      MouseDoubleClick="RecentProjects_MouseDoubleClick">
+                                                 <ListBox.ItemTemplate>
+                                                     <DataTemplate>
+                                                         <StackPanel Margin="2,4">
+                                                             <TextBlock FontWeight="SemiBold" FontSize="12"
+                                                                        Foreground="{DynamicResource TextPrimary}"
+                                                                        TextTrimming="CharacterEllipsis"
+                                                                        Text="{Binding Name}"
+                                                                        Visibility="{Binding Name, Converter={StaticResource StringToVisibilityConverter}}"/>
+                                                             <TextBlock FontSize="11"
+                                                                        Foreground="{DynamicResource TextSecondary}"
+                                                                        TextTrimming="CharacterEllipsis"
+                                                                        Text="{Binding Path}"
+                                                                        ToolTip="{Binding Path}"/>
+                                                             <TextBlock FontSize="10"
+                                                                        Foreground="{DynamicResource TextSecondary}"
+                                                                        Opacity="0.7"
+                                                                        Text="{Binding LastOpenedUtc, StringFormat='Zuletzt: {0:dd.MM.yyyy HH:mm}'}"/>
+                                                         </StackPanel>
+                                                     </DataTemplate>
+                                                 </ListBox.ItemTemplate>
+                                             </ListBox>
+                                         </DockPanel>
+                                     </Border>
+                                 </DockPanel>
+                             </Grid>
+                             </Border>
+                             </TabItem>
+
+                             <!-- Projektdaten -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Projektdaten" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="16">
+                             <ScrollViewer VerticalScrollBarVisibility="Auto">
+                             <StackPanel>
+                                         <GroupBox Header="Projektidentifikation" Margin="0,0,0,16">
+                                             <Grid Margin="10">
+                                                 <Grid.ColumnDefinitions>
+                                                     <ColumnDefinition Width="1*" MinWidth="160"/>
+                                                     <ColumnDefinition Width="Auto"/>
+                                                     <ColumnDefinition Width="1*" MinWidth="160"/>
+                                                     <ColumnDefinition Width="1*" MinWidth="160"/>
+                                                     <ColumnDefinition Width="2*" MinWidth="120"/>
+                                                 </Grid.ColumnDefinitions>
+                                                 <StackPanel Grid.Column="0">
+                                                     <TextBlock Text="Projektname" />
+                                                     <TextBox Text="{Binding AnlagenInfo.ProjektName, UpdateSourceTrigger=PropertyChanged}"
+                                  Tag="z.B. Bürogebäude Muster"/>
+                                                 </StackPanel>
+                                                 <StackPanel Grid.Column="1" Margin="10,0,0,0" Width="90">
+                                                     <TextBlock Text="PLZ" />
+                                                     <TextBox Text="{Binding AnlagenInfo.Plz, UpdateSourceTrigger=PropertyChanged}"
+                                  Tag="z.B. 8000" MaxLength="5"
+                                  PreviewTextInput="PercentOnly_PreviewTextInput"/>
+                                                     <TextBlock Text="{Binding AnlagenInfo.PlzHint}"
+                                                                FontSize="10" Margin="0,2,0,0"
+                                                                Foreground="{DynamicResource TextSecondary}"
+                                                                Visibility="{Binding AnlagenInfo.PlzHint, Converter={StaticResource StringToVisibilityConverter}}"/>
+                                                 </StackPanel>
+                                                 <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                                                     <TextBlock Text="Standort" />
+                                                     <TextBox Text="{Binding AnlagenInfo.AnlagenStandort, UpdateSourceTrigger=PropertyChanged}"
+                                  Tag="z.B. Zürich"/>
+                                                 </StackPanel>
+                                                 <StackPanel Grid.Column="3" Margin="10,0,0,0">
+                                                     <TextBlock Text="Sachbearbeiter" />
+                                                     <TextBox Text="{Binding AnlagenInfo.Sachbearbeiter, UpdateSourceTrigger=PropertyChanged}"
+                                  Tag="z.B. M. Muster"/>
+                                                 </StackPanel>
+                                             </Grid>
+                                         </GroupBox>
+                                         <GroupBox Header="Geometrie / Umgebung" Margin="0,0,0,16">
+                                             <Grid Margin="10">
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition Height="Auto"/>
+                                                     <RowDefinition Height="Auto"/>
+                                                     <RowDefinition Height="Auto"/>
+                                                 </Grid.RowDefinitions>
+                                                 <Grid.ColumnDefinitions>
+                                                     <ColumnDefinition Width="1*" MinWidth="160"/>
+                                                     <ColumnDefinition Width="1*" MinWidth="160"/>
+                                                     <ColumnDefinition Width="2*" MinWidth="120"/>
+                                                 </Grid.ColumnDefinitions>
+
+                                                 <StackPanel Grid.Row="0" Grid.Column="0">
+                                                     <TextBlock Text="Anlagenhöhe [m]" />
+                                                     <TextBox Text="{Binding AnlagenInfo.AnlagenHoehe_m, UpdateSourceTrigger=PropertyChanged}"
+                                  Tag="z.B. 400"
+                                  PreviewTextInput="NumberOnly_PreviewTextInput"
+                                  DataObject.Pasting="NumberOnly_Pasting"/>
+                                                 </StackPanel>
+
+                                                 <StackPanel Grid.Row="0" Grid.Column="1" Margin="10,0,0,0">
+                                                     <TextBlock Text="Volumenstrom [m³/h]" />
+                                                     <TextBox Text="{Binding AnlagenInfo.Volumenstrom_m3h, UpdateSourceTrigger=PropertyChanged}"
+                                  Tag="z.B. 1000"
+                                  PreviewTextInput="NumberOnly_PreviewTextInput"
+                                  DataObject.Pasting="NumberOnly_Pasting"/>
+                                                 </StackPanel>
+
+                                                 <Border Grid.Row="0" Grid.Column="2" Grid.RowSpan="3"
+                             Margin="20,0,0,0" Padding="12" BorderThickness="1" BorderBrush="{DynamicResource DividerColor}"
+                             Background="{DynamicResource BackgroundColor}" CornerRadius="2">
+                                                     <TextBlock Text="{Binding AnlagenInfo.Status}" FontSize="13" Foreground="{DynamicResource TextSecondary}"/>
+                                                 </Border>
+
+                                                 <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,10,0,0">
+                                                     <TextBlock Text="Klimastation" />
+                                                     <TextBox Text="{Binding AnlagenInfo.KlimaStation, UpdateSourceTrigger=PropertyChanged}"
+                                  Tag="z.B. Zürich-Kloten"/>
+                                                 </StackPanel>
+                                             </Grid>
+                                         </GroupBox>
+
+                                         <TextBlock Margin="0,10,0,0" Opacity="0.7" FontSize="12"
+                                Text="Hinweis: Die Anlagenhöhe beeinflusst den Umgebungsdruck pG und damit x/h/Td." Foreground="{DynamicResource TextSecondary}"/>
+                                         <Separator Margin="0,16,0,16" Background="{DynamicResource DividerColor}"/>
+
+                                         <GroupBox Header="Geschosse / lichte Höhe" Margin="0,0,0,16">
+                                             <DockPanel Margin="10" LastChildFill="True">
+                                                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                                                     <Button Content="Geschoss hinzufügen"
+                                 Padding="12,6"
+                                 Command="{Binding AnlagenInfo.AddGeschossCommand}"
+                                 Style="{StaticResource ToolbarButtonStyle}"/>
+                                                     <Button Content="Geschoss löschen"
+                                 Padding="12,6"
+                                 Margin="8,0,0,0"
+                                 Command="{Binding AnlagenInfo.RemoveSelectedGeschossCommand}"
+                                 Style="{StaticResource ToolbarButtonStyle}"/>
+                                                 </StackPanel>
+                                                 <Grid DockPanel.Dock="Top" Height="28" Margin="1,0,1,0">
+                                                     <Grid.ColumnDefinitions>
+                                                         <ColumnDefinition Width="*"/>
+                                                         <ColumnDefinition Width="160"/>
+                                                         <ColumnDefinition Width="34"/>
+                                                     </Grid.ColumnDefinitions>
+                                                     <Border Grid.Column="0" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1" Background="{DynamicResource BackgroundColor}">
+                                                         <TextBlock Text="Geschoss" VerticalAlignment="Center" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                                     </Border>
+                                                     <Border Grid.Column="1" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1,1,1,1" Background="{DynamicResource BackgroundColor}">
+                                                         <TextBlock Text="Lichte Höhe [m]" VerticalAlignment="Center" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                                     </Border>
+                                                     <Border Grid.Column="2" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1,1,1,1" Background="{DynamicResource BackgroundColor}"/>
+                                                 </Grid>
+                                                 <ListBox x:Name="GeschosseList"
+                              ItemsSource="{Binding AnlagenInfo.Geschosse}"
+                              SelectedItem="{Binding AnlagenInfo.SelectedGeschoss, Mode=TwoWay}"
+                              BorderThickness="1"
+                              BorderBrush="{DynamicResource DividerColor}"
+                              Background="{DynamicResource SurfaceColor}"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              KeyboardNavigation.TabNavigation="Continue"
+                              AlternationCount="2">
+                                                     <ListBox.InputBindings>
+                                                         <KeyBinding Key="Delete"
+                                         Command="{Binding AnlagenInfo.RemoveSelectedGeschossCommand}" />
+                                                     </ListBox.InputBindings>
+                                                     <ListBox.ItemContainerStyle>
+                                                         <Style TargetType="ListBoxItem">
+                                                             <Setter Property="Padding" Value="0"/>
+                                                             <Setter Property="Margin" Value="0"/>
+                                                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                             <Setter Property="BorderThickness" Value="0"/>
+                                                             <Setter Property="Background" Value="Transparent"/>
+                                                             <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                                             <Style.Triggers>
+                                                                 <Trigger Property="IsSelected" Value="True">
+                                                                     <Setter Property="Background" Value="#DCEBFF"/>
+                                                                 </Trigger>
+                                                                 <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                                                     <Setter Property="Background" Value="#F8F8F8"/>
+                                                                 </Trigger>
+                                                             </Style.Triggers>
+                                                         </Style>
+                                                     </ListBox.ItemContainerStyle>
+                                                     <ListBox.ItemTemplate>
+                                                         <DataTemplate>
+                                                             <Grid Height="28">
+                                                                 <Grid.ColumnDefinitions>
+                                                                     <ColumnDefinition Width="*"/>
+                                                                     <ColumnDefinition Width="160"/>
+                                                                     <ColumnDefinition Width="34"/>
+                                                                 </Grid.ColumnDefinitions>
+                                                                 <Border Grid.Column="0" BorderBrush="#D0D0D0" BorderThickness="0,0,1,1" Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
+                                                                     <TextBox Text="{Binding Geschoss, UpdateSourceTrigger=PropertyChanged}"
+                                                  Tag="z.B. EG"
+                                                  BorderThickness="0"
+                                                  Background="Transparent"
+                                                  Padding="8,0"
+                                                  VerticalContentAlignment="Center"
+                                                  PreviewKeyDown="TableTextBox_PreviewKeyDown"/>
+                                                                 </Border>
+                                                                 <Border Grid.Column="1" BorderBrush="{DynamicResource DividerColor}" BorderThickness="0,0,1,1" Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
+                                                                     <TextBox Text="{Binding LichteHoehe_m, UpdateSourceTrigger=PropertyChanged}"
+                                                  Tag="z.B. 2.70"
+                                                  BorderThickness="0"
+                                                  Background="Transparent"
+                                                  Padding="8,0"
+                                                  VerticalContentAlignment="Center"
+                                                  HorizontalContentAlignment="Right"
+                                                  PreviewTextInput="NumberOnly_PreviewTextInput"
+                                                  DataObject.Pasting="NumberOnly_Pasting"
+                                                  PreviewKeyDown="TableTextBox_PreviewKeyDown"/>
+                                                                 </Border>
+                                                                 <Border Grid.Column="2" BorderBrush="{DynamicResource DividerColor}" BorderThickness="0,0,0,1" Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
+                                                                     <Button Content="×"
+                                                 FontSize="14"
+                                                 Padding="0"
+                                                 BorderThickness="0"
+                                                 Background="Transparent"
+                                                 ToolTip="Zeile löschen"
+                                                 AutomationProperties.Name="Geschoss löschen"
+                                                 Command="{Binding DataContext.AnlagenInfo.RemoveGeschossCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 CommandParameter="{Binding}" />
+                                                                 </Border>
+                                                             </Grid>
+                                                         </DataTemplate>
+                                                     </ListBox.ItemTemplate>
+                                                 </ListBox>
+                                             </DockPanel>
+                                         </GroupBox>
+
+                                         <GroupBox Header="Revisionsverzeichnis" Margin="0,0,0,16">
+                                             <DockPanel Margin="10" LastChildFill="True">
+                                                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                                                     <Button Content="Revision hinzufügen"
+                                 Padding="12,6"
+                                 Command="{Binding AnlagenInfo.AddRevisionCommand}"
+                                 Style="{StaticResource ToolbarButtonStyle}"/>
+                                                     <Button Content="Revision löschen"
+                                 Padding="12,6"
+                                 Margin="8,0,0,0"
+                                 Command="{Binding AnlagenInfo.RemoveSelectedRevisionCommand}"
+                                 Style="{StaticResource ToolbarButtonStyle}"/>
+                                                     <TextBlock Text="Planungsstände (A/B/C …) — erscheinen auf dem Berichts-Deckblatt"
+                                                                VerticalAlignment="Center" Margin="12,0,0,0"
+                                                                FontSize="12" Opacity="0.7"
+                                                                Foreground="{DynamicResource TextSecondary}"/>
+                                                 </StackPanel>
+                                                 <Grid DockPanel.Dock="Top" Height="28" Margin="1,0,1,0">
+                                                     <Grid.ColumnDefinitions>
+                                                         <ColumnDefinition Width="60"/>
+                                                         <ColumnDefinition Width="110"/>
+                                                         <ColumnDefinition Width="160"/>
+                                                         <ColumnDefinition Width="*"/>
+                                                         <ColumnDefinition Width="34"/>
+                                                     </Grid.ColumnDefinitions>
+                                                     <Border Grid.Column="0" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1" Background="{DynamicResource BackgroundColor}">
+                                                         <TextBlock Text="Rev." VerticalAlignment="Center" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                                     </Border>
+                                                     <Border Grid.Column="1" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1,1,1,1" Background="{DynamicResource BackgroundColor}">
+                                                         <TextBlock Text="Datum" VerticalAlignment="Center" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                                     </Border>
+                                                     <Border Grid.Column="2" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1,1,1,1" Background="{DynamicResource BackgroundColor}">
+                                                         <TextBlock Text="Bearbeiter" VerticalAlignment="Center" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                                     </Border>
+                                                     <Border Grid.Column="3" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1,1,1,1" Background="{DynamicResource BackgroundColor}">
+                                                         <TextBlock Text="Änderung" VerticalAlignment="Center" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                                     </Border>
+                                                     <Border Grid.Column="4" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1,1,1,1" Background="{DynamicResource BackgroundColor}"/>
+                                                 </Grid>
+                                                 <ListBox x:Name="RevisionenList"
+                              ItemsSource="{Binding AnlagenInfo.Revisionen}"
+                              SelectedItem="{Binding AnlagenInfo.SelectedRevision, Mode=TwoWay}"
+                              BorderThickness="1"
+                              BorderBrush="{DynamicResource DividerColor}"
+                              Background="{DynamicResource SurfaceColor}"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              KeyboardNavigation.TabNavigation="Continue"
+                              AlternationCount="2">
+                                                     <ListBox.InputBindings>
+                                                         <KeyBinding Key="Delete"
+                                         Command="{Binding AnlagenInfo.RemoveSelectedRevisionCommand}" />
+                                                     </ListBox.InputBindings>
+                                                     <ListBox.ItemContainerStyle>
+                                                         <Style TargetType="ListBoxItem">
+                                                             <Setter Property="Padding" Value="0"/>
+                                                             <Setter Property="Margin" Value="0"/>
+                                                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                             <Setter Property="BorderThickness" Value="0"/>
+                                                             <Setter Property="Background" Value="Transparent"/>
+                                                             <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                                             <Style.Triggers>
+                                                                 <Trigger Property="IsSelected" Value="True">
+                                                                     <Setter Property="Background" Value="#DCEBFF"/>
+                                                                 </Trigger>
+                                                                 <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                                                     <Setter Property="Background" Value="#F8F8F8"/>
+                                                                 </Trigger>
+                                                             </Style.Triggers>
+                                                         </Style>
+                                                     </ListBox.ItemContainerStyle>
+                                                     <ListBox.ItemTemplate>
+                                                         <DataTemplate>
+                                                             <Grid Height="28">
+                                                                 <Grid.ColumnDefinitions>
+                                                                     <ColumnDefinition Width="60"/>
+                                                                     <ColumnDefinition Width="110"/>
+                                                                     <ColumnDefinition Width="160"/>
+                                                                     <ColumnDefinition Width="*"/>
+                                                                     <ColumnDefinition Width="34"/>
+                                                                 </Grid.ColumnDefinitions>
+                                                                 <Border Grid.Column="0" BorderBrush="#D0D0D0" BorderThickness="0,0,1,1" Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
+                                                                     <TextBox Text="{Binding Index, UpdateSourceTrigger=PropertyChanged}"
+                                                  Tag="A"
+                                                  BorderThickness="0"
+                                                  Background="Transparent"
+                                                  Padding="8,0"
+                                                  VerticalContentAlignment="Center"
+                                                  PreviewKeyDown="TableTextBox_PreviewKeyDown"/>
+                                                                 </Border>
+                                                                 <Border Grid.Column="1" BorderBrush="{DynamicResource DividerColor}" BorderThickness="0,0,1,1" Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
+                                                                     <TextBox Text="{Binding Datum, UpdateSourceTrigger=PropertyChanged}"
+                                                  Tag="02.07.2026"
+                                                  BorderThickness="0"
+                                                  Background="Transparent"
+                                                  Padding="8,0"
+                                                  VerticalContentAlignment="Center"
+                                                  PreviewKeyDown="TableTextBox_PreviewKeyDown"/>
+                                                                 </Border>
+                                                                 <Border Grid.Column="2" BorderBrush="{DynamicResource DividerColor}" BorderThickness="0,0,1,1" Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
+                                                                     <TextBox Text="{Binding Bearbeiter, UpdateSourceTrigger=PropertyChanged}"
+                                                  BorderThickness="0"
+                                                  Background="Transparent"
+                                                  Padding="8,0"
+                                                  VerticalContentAlignment="Center"
+                                                  PreviewKeyDown="TableTextBox_PreviewKeyDown"/>
+                                                                 </Border>
+                                                                 <Border Grid.Column="3" BorderBrush="{DynamicResource DividerColor}" BorderThickness="0,0,1,1" Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
+                                                                     <TextBox Text="{Binding Aenderung, UpdateSourceTrigger=PropertyChanged}"
+                                                  Tag="z.B. Volumenströme EG angepasst"
+                                                  BorderThickness="0"
+                                                  Background="Transparent"
+                                                  Padding="8,0"
+                                                  VerticalContentAlignment="Center"
+                                                  PreviewKeyDown="TableTextBox_PreviewKeyDown"/>
+                                                                 </Border>
+                                                                 <Border Grid.Column="4" BorderBrush="{DynamicResource DividerColor}" BorderThickness="0,0,0,1" Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
+                                                                     <Button Content="×"
+                                                 FontSize="14"
+                                                 Padding="0"
+                                                 BorderThickness="0"
+                                                 Background="Transparent"
+                                                 ToolTip="Revision löschen"
+                                                 AutomationProperties.Name="Revision löschen"
+                                                 Command="{Binding DataContext.AnlagenInfo.RemoveRevisionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 CommandParameter="{Binding}" />
+                                                                 </Border>
+                                                             </Grid>
+                                                         </DataTemplate>
+                                                     </ListBox.ItemTemplate>
+                                                 </ListBox>
+                                             </DockPanel>
+                                         </GroupBox>
+                                     </StackPanel>
+                             </ScrollViewer>
+                             </Border>
+                             </TabItem>
+
+                             <!-- Grundriss -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE826;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Grundriss" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="0">
+                             <views:GrundrissView DataContext="{Binding Grundriss}" />
+                             </Border>
+                             </TabItem>
+
+                             <!-- Raumbuch -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Raumbuch" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="16">
+                             <views:RoomsView DataContext="{Binding Rooms}" />
+                             </Border>
+                             </TabItem>
+
+                             <!-- Anlagenaufteilung -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE8CB;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Anlagenaufteilung" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="16">
+                             <views:SystemSizingView DataContext="{Binding Anlagenauslegung}" />
+                             </Border>
+                             </TabItem>
+
+                             <!-- Thermische Behaglichkeit -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xEB51;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Thermische Behaglichkeit" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                                <views:ThermalComfortView DataContext="{Binding ThermalComfort}" />
+                             </Border>
+                             </TabItem>
+
+                             <!-- WRG-Analyse -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="WRG-Analyse" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                                <views:WrgAnalysisView DataContext="{Binding WrgAnalysis}" />
+                             </Border>
+                             </TabItem>
+
+                             <!-- Prüfbericht (zentrale Projektprüfung) -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE9D5;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Prüfbericht" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                                <views:PruefberichtView DataContext="{Binding Pruefung}" />
+                             </Border>
+                             </TabItem>
+
+                             <!-- Wirtschaftlichkeit (LCC) -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE9F5;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Wirtschaftlichkeit" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                                <views:WirtschaftlichkeitView DataContext="{Binding Wirtschaftlichkeit}" />
+                             </Border>
+                             </TabItem>
+
+                             <!-- Vorblätter (Index 9 — am Ende angehängt, kein Index-Shift; projektweit) -->
+                             <TabItem>
+                             <TabItem.Header>
+                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                     <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                     <TextBlock Text="Vorblätter" VerticalAlignment="Center"/>
+                                 </StackPanel>
+                             </TabItem.Header>
+                             <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                                <tenderViews:VorblaetterView DataContext="{Binding Vorblaetter}" />
+                             </Border>
+                             </TabItem>
+
+                         </TabControl>
+                         </Border>
+                             </DockPanel>
+                         </Grid>
+                     </DataTemplate>
+
+                                       <!-- Content template for each ANLAGE tab (AnlageContentVm)             -->
+                    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+                    <DataTemplate DataType="{x:Type vm:AnlageContentVm}">
+                        <Grid Background="{DynamicResource BackgroundColor}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <controls:SidebarNavigation Grid.Column="0"
+                                Groups="{Binding SidebarGroups}"
+                                SelectedItem="{Binding SelectedSidebarItem, Mode=TwoWay}"
+                                IsExpanded="{Binding IsSidebarExpanded, Mode=TwoWay}"/>
+
+                            <DockPanel Grid.Column="1">
+                                <Border DockPanel.Dock="Top"
+                                        Background="{DynamicResource SurfaceColor}"
+                                        BorderBrush="{DynamicResource DividerColor}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="16,5">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center">
+                                            <Run Text="{Binding Anlage.Name, Mode=OneWay}"/>
+                                            <Run Text=" › "/>
+                                            <Run Text="{Binding SubTabName, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                        <Border Padding="12">
+                        <TabControl Background="Transparent" BorderThickness="0"
+                                    SelectedIndex="{Binding SelectedSubTab, Mode=TwoWay}">
+                            <TabControl.Template>
+                                <ControlTemplate TargetType="TabControl">
+                                    <ContentPresenter ContentSource="SelectedContent"/>
+                                </ControlTemplate>
+                            </TabControl.Template>
+
+                            <!-- Anlageninfo -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Anlageninfo" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="16">
+                                <views:AnlageInfoView DataContext="{Binding AnlageInfo}" />
+                            </Border>
+                            </TabItem>
+
+                            <!-- Temperaturen (kompaktes 2×2-Grid statt 4 gestapelter GroupBoxen) -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xEB51;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Temperaturen" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="16">
+                            <StackPanel>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,12">
+                                    <Run Text="Anlage: "/><Run Text="{Binding Anlage.Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                </TextBlock>
+
+                                <!-- â”€â”€ Sommer-Zeile â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="&#xE7BE;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="#E65100"/>
+                                    <TextBlock Text="Sommer" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}"/>
+                                </StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- AUL Sommer -->
+                                    <GroupBox Grid.Column="0" Header="{Binding Temperaturen.AulSommer.Title}">
+                                        <Grid Margin="8,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="90"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="T [°C]" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="1"
+                                                     Text="{Binding Temperaturen.AulSommer.TC, UpdateSourceTrigger=PropertyChanged}"
+                                                     PreviewTextInput="NumberOnly_PreviewTextInput"
+                                                     DataObject.Pasting="NumberOnly_Pasting"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="3" Text="r.F. [%]" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="4"
+                                                     Text="{Binding Temperaturen.AulSommer.RhPercent, UpdateSourceTrigger=PropertyChanged}"
+                                                     PreviewTextInput="PercentOnly_PreviewTextInput"
+                                                     PreviewKeyDown="PercentOnly_PreviewKeyDown"
+                                                     DataObject.Pasting="PercentOnly_Pasting"/>
+                                            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
+                                                    Margin="0,8,0,0" Padding="8,5" BorderThickness="1"
+                                                    BorderBrush="{DynamicResource DividerColor}"
+                                                    Background="{DynamicResource BackgroundColor}" CornerRadius="2">
+                                                <TextBlock Text="{Binding Temperaturen.AulSommer.Result}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                            </Border>
+                                        </Grid>
+                                    </GroupBox>
+
+                                    <!-- ABL Sommer -->
+                                    <GroupBox Grid.Column="2" Header="{Binding Temperaturen.AblSommer.Title}">
+                                        <Grid Margin="8,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="90"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="T [°C]" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="1"
+                                                     Text="{Binding Temperaturen.AblSommer.TC, UpdateSourceTrigger=PropertyChanged}"
+                                                     PreviewTextInput="NumberOnly_PreviewTextInput"
+                                                     DataObject.Pasting="NumberOnly_Pasting"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="3" Text="r.F. [%]" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="4"
+                                                     Text="{Binding Temperaturen.AblSommer.RhPercent, UpdateSourceTrigger=PropertyChanged}"
+                                                     PreviewTextInput="PercentOnly_PreviewTextInput"
+                                                     PreviewKeyDown="PercentOnly_PreviewKeyDown"
+                                                     DataObject.Pasting="PercentOnly_Pasting"/>
+                                            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
+                                                    Margin="0,8,0,0" Padding="8,5" BorderThickness="1"
+                                                    BorderBrush="{DynamicResource DividerColor}"
+                                                    Background="{DynamicResource BackgroundColor}" CornerRadius="2">
+                                                <TextBlock Text="{Binding Temperaturen.AblSommer.Result}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                            </Border>
+                                        </Grid>
+                                    </GroupBox>
+                                </Grid>
+
+                                <Separator Margin="0,16,0,16" Background="{DynamicResource DividerColor}"/>
+
+                                <!-- â”€â”€ Winter-Zeile â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="&#xE9CA;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="{DynamicResource PrimaryColor}"/>
+                                    <TextBlock Text="Winter" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}"/>
+                                </StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- AUL Winter -->
+                                    <GroupBox Grid.Column="0" Header="{Binding Temperaturen.AulWinter.Title}">
+                                        <Grid Margin="8,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="90"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="T [°C]" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="1"
+                                                     Text="{Binding Temperaturen.AulWinter.TC, UpdateSourceTrigger=PropertyChanged}"
+                                                     PreviewTextInput="NumberOnly_PreviewTextInput"
+                                                     DataObject.Pasting="NumberOnly_Pasting"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="3" Text="r.F. [%]" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="4"
+                                                     Text="{Binding Temperaturen.AulWinter.RhPercent, UpdateSourceTrigger=PropertyChanged}"
+                                                     PreviewTextInput="PercentOnly_PreviewTextInput"
+                                                     PreviewKeyDown="PercentOnly_PreviewKeyDown"
+                                                     DataObject.Pasting="PercentOnly_Pasting"/>
+                                            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
+                                                    Margin="0,8,0,0" Padding="8,5" BorderThickness="1"
+                                                    BorderBrush="{DynamicResource DividerColor}"
+                                                    Background="{DynamicResource BackgroundColor}" CornerRadius="2">
+                                                <TextBlock Text="{Binding Temperaturen.AulWinter.Result}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                            </Border>
+                                        </Grid>
+                                    </GroupBox>
+
+                                    <!-- ABL Winter -->
+                                    <GroupBox Grid.Column="2" Header="{Binding Temperaturen.AblWinter.Title}">
+                                        <Grid Margin="8,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="90"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="T [°C]" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="1"
+                                                     Text="{Binding Temperaturen.AblWinter.TC, UpdateSourceTrigger=PropertyChanged}"
+                                                     PreviewTextInput="NumberOnly_PreviewTextInput"
+                                                     DataObject.Pasting="NumberOnly_Pasting"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="3" Text="r.F. [%]" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="4"
+                                                     Text="{Binding Temperaturen.AblWinter.RhPercent, UpdateSourceTrigger=PropertyChanged}"
+                                                     PreviewTextInput="PercentOnly_PreviewTextInput"
+                                                     PreviewKeyDown="PercentOnly_PreviewKeyDown"
+                                                     DataObject.Pasting="PercentOnly_Pasting"/>
+                                            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
+                                                    Margin="0,8,0,0" Padding="8,5" BorderThickness="1"
+                                                    BorderBrush="{DynamicResource DividerColor}"
+                                                    Background="{DynamicResource BackgroundColor}" CornerRadius="2">
+                                                <TextBlock Text="{Binding Temperaturen.AblWinter.Result}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                            </Border>
+                                        </Grid>
+                                    </GroupBox>
+                                </Grid>
+
+                                <TextBlock Margin="0,16,0,0" Opacity="0.7" FontSize="12"
+                                           Text="Hinweis: Die Anlagenhöhe beeinflusst den Umgebungsdruck pG und damit x/h/Td."
+                                           Foreground="{DynamicResource TextSecondary}"/>
+                            </StackPanel>
+                            </Border>
+                            </TabItem>
+
+                            <!-- Schema -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE8EF;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Schema" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Padding="4,2,4,8">
+                                    <DockPanel LastChildFill="False">
+                                        <TextBlock DockPanel.Dock="Left" FontSize="12" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextSecondary}">
+                                            <Run Text="Anlage: "/><Run Text="{Binding Anlage.Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                        </TextBlock>
+                                        <Button DockPanel.Dock="Left" Content="DXF exportieren"
+                                                Click="ExportSchemaDxf_Click"
+                                                Margin="12,0,0,0" Padding="10,3"
+                                                VerticalAlignment="Center"
+                                                ToolTip="Schema als DXF-Datei für CAD-Programme exportieren"/>
+                                    </DockPanel>
+                                </Border>
+                                <views:SchemaView DataContext="{Binding Schema}" Loaded="SchemaView_Loaded" />
+                            </DockPanel>
+                            </Border>
+                            </TabItem>
+
+                            <!-- HX (T-x) -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="HX (T-x)" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Padding="4,2,4,4">
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}">
+                                        <Run Text="Anlage: "/><Run Text="{Binding Anlage.Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    </TextBlock>
+                                </Border>
+                                <views:HxView DataContext="{Binding Schema}" />
+                            </DockPanel>
+                            </Border>
+                            </TabItem>
+
+                            <!-- Druckverlust -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xEBE0;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Druckverlust" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Padding="4,2,4,8">
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}">
+                                        <Run Text="Anlage: "/><Run Text="{Binding Anlage.Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    </TextBlock>
+                                </Border>
+                                <views:PressureView DataContext="{Binding Schema}" Loaded="PressureView_Loaded" />
+                            </DockPanel>
+                            </Border>
+                            </TabItem>
+
+                            <!-- Schall -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Schall" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Padding="4,2,4,8">
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}">
+                                        <Run Text="Anlage: "/><Run Text="{Binding Anlage.Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    </TextBlock>
+                                </Border>
+                                <views:SoundView DataContext="{Binding Schema}" />
+                            </DockPanel>
+                            </Border>
+                            </TabItem>
+
+                            <!-- Funktion & Regelung (combined module) -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Funktion &amp; Regelung" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                                <views:FunctionAndControlView DataContext="{Binding FunctionAndControl}" />
+                            </Border>
+                            </TabItem>
+
+                            <!-- Wartungsdokument -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Wartungsdokument" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Padding="4,2,4,8">
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}">
+                                        <Run Text="Anlage: "/><Run Text="{Binding Anlage.Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    </TextBlock>
+                                </Border>
+                                <views:MaintenanceDocumentView DataContext="{Binding MaintenanceDocument}" />
+                            </DockPanel>
+                            </Border>
+                            </TabItem>
+
+                            <!-- Inbetriebnahme -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Inbetriebnahme" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Padding="4,2,4,8">
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}">
+                                        <Run Text="Anlage: "/><Run Text="{Binding Anlage.Name, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                    </TextBlock>
+                                </Border>
+                                <views:InbetriebnahmeView DataContext="{Binding Inbetriebnahme}" />
+                            </DockPanel>
+                            </Border>
+                            </TabItem>
+
+                            <!-- Material -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Material" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="16">
+                                <views:MaterialWorkspaceView DataContext="{Binding MaterialWorkspace}" />
+                            </Border>
+                            </TabItem>
+
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE8A1;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Ausschreibungstexte" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="0">
+                                <tenderViews:TenderWorkspaceView DataContext="{Binding TenderWorkspace}" />
+                            </Border>
+                            </TabItem>
+
+                            <!-- Leitungsnetz (Index 11 — am Ende angehängt, kein Index-Shift) -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE81E;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Leitungsnetz" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="0">
+                                <views:LeitungsnetzView DataContext="{Binding Leitungsnetz}" />
+                            </Border>
+                            </TabItem>
+
+                            <!-- Schaltschrank (Index 12 — am Ende angehängt, kein Index-Shift) -->
+                            <TabItem>
+                            <TabItem.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE9E9;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Schaltschrank" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </TabItem.Header>
+                            <Border Style="{StaticResource ContentPanelStyle}" Padding="0">
+                                <views:SchaltschrankView DataContext="{Binding Schaltschrank}" />
+                            </Border>
+                            </TabItem>
+
+                        </TabControl>
+                        </Border>
+                            </DockPanel>
+                        </Grid>
+                    </DataTemplate>
+
+                </TabControl.Resources>
+            </TabControl>
+
+        </DockPanel>
+
+        <!-- â•â•â• Notification Center Flyout â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+             Top-right side panel showing the last 15 user-triggered changes.
+             Opens/closes via NotificationCenter.IsFlyoutOpen.
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+        <Border VerticalAlignment="Top" HorizontalAlignment="Right"
+                Margin="0,44,12,0"
+                Width="340" MaxHeight="500"
+                Background="{DynamicResource SurfaceColor}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Visibility="{Binding NotificationCenter.IsFlyoutOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="3"
+                                  Opacity="0.3" Direction="270"/>
+            </Border.Effect>
+            <DockPanel>
+                <!-- Flyout header -->
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceColor}"
+                        BorderBrush="{DynamicResource DividerColor}"
+                        BorderThickness="0,0,0,1"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Command="{Binding NotificationCenter.ClearHistoryCommand}"
+                                Content="Leeren" FontSize="11"
+                                Foreground="{DynamicResource TextSecondary}" Background="Transparent"
+                                BorderThickness="0" Cursor="Hand"
+                                VerticalAlignment="Center" Padding="6,2"/>
+                        <TextBlock Text="Benachrichtigungen"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- Empty state -->
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Keine Benachrichtigungen vorhanden."
+                           FontSize="12" FontStyle="Italic"
+                           Foreground="{DynamicResource TextSecondary}"
+                           HorizontalAlignment="Center"
+                           Margin="0,24,0,24"
+                           Visibility="{Binding NotificationCenter.IsEmpty, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                <!-- History list -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,4,0,4">
+                    <ItemsControl ItemsSource="{Binding NotificationCenter.History}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:AppNotification}">
+                                <Border Margin="6,3" Padding="10,8"
+                                        Background="{DynamicResource BackgroundColor}"
+                                        BorderBrush="{DynamicResource DividerColor}"
+                                        BorderThickness="1" CornerRadius="4">
+                                    <DockPanel>
+                                        <!-- Severity accent bar -->
+                                        <Border DockPanel.Dock="Left"
+                                                Width="3" CornerRadius="2,0,0,2"
+                                                Margin="0,0,8,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Severity}" Value="Notice">
+                                                            <Setter Property="Background" Value="#FFB300"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                                                            <Setter Property="Background" Value="#E53935"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
+                                        <StackPanel>
+                                            <!-- Title + timestamp -->
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right"
+                                                           Text="{Binding Timestamp, StringFormat='{}{0:HH:mm}'}"
+                                                           FontSize="10"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           Opacity="0.7" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontWeight="SemiBold" FontSize="11.5"
+                                                           Foreground="{DynamicResource TextPrimary}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </DockPanel>
+                                            <!-- Detail lines -->
+                                            <ItemsControl ItemsSource="{Binding Lines}" Margin="0,2,0,0">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding}"
+                                                                   FontSize="10.5"
+                                                                   Foreground="{DynamicResource TextSecondary}"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <!-- Source footer -->
+                                            <TextBlock Text="{Binding Source}"
+                                                       Visibility="{Binding Source, Converter={StaticResource StringToVisibilityConverter}}"
+                                                       FontSize="9.5"
+                                                       Foreground="{DynamicResource TextSecondary}"
+                                                       Opacity="0.6" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- â•â•â• Global Toast Notification Overlay â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+             Positioned top-right, overlaid on top of all content.
+             Bound to MainViewModel.Notifications.ActiveNotifications so that
+             toasts from any Anlage module are visible regardless of the active tab.
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+        <ItemsControl ItemsSource="{Binding Notifications.ActiveNotifications}"
+                      VerticalAlignment="Top" HorizontalAlignment="Right"
+                      Margin="0,8,12,0"
+                      IsHitTestVisible="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Vertical" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:AppNotification}">
+                    <Border Margin="0,0,0,6"
+                            MinWidth="260" MaxWidth="360"
+                            Background="{DynamicResource SurfaceColor}"
+                            BorderBrush="{DynamicResource DividerColor}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="12,10">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="8" ShadowDepth="2"
+                                              Opacity="0.25" Direction="270"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <!-- Accent stripe + title row -->
+                            <DockPanel>
+                                <!-- Left accent bar (severity colour) -->
+                                <Border DockPanel.Dock="Left"
+                                        Width="4" CornerRadius="2,0,0,2"
+                                        Margin="0,0,10,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Severity}"
+                                                             Value="Notice">
+                                                    <Setter Property="Background" Value="#FFB300"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Severity}"
+                                                             Value="Warning">
+                                                    <Setter Property="Background" Value="#E53935"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                                <!-- Title -->
+                                <TextBlock Text="{Binding Title}"
+                                           FontWeight="SemiBold" FontSize="12"
+                                           Foreground="{DynamicResource TextPrimary}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <!-- Detail lines -->
+                            <ItemsControl ItemsSource="{Binding Lines}"
+                                          Margin="14,4,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!-- Source footer -->
+                            <TextBlock Text="{Binding Source}"
+                                       Visibility="{Binding Source, Converter={StaticResource StringToVisibilityConverter}}"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       Opacity="0.65"
+                                       Margin="14,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- â”€â”€ Full-screen calculation overlay â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <controls:BusyOverlay IsActive="{Binding IsCalculating}" Message="Berechnung läuft..."/>
+
+        <!-- ══ Schnellsuche / Befehlspalette (Ctrl+K) ════════════════════════════ -->
+        <Grid x:Name="QuickSearchOverlay" Panel.ZIndex="200"
+              Background="#80000000"
+              IsVisibleChanged="QuickSearchOverlay_IsVisibleChanged"
+              Visibility="{Binding QuickSearch.IsOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <!-- Klick auf den abgedunkelten Hintergrund schließt -->
+            <Border Background="Transparent" MouseLeftButtonDown="QuickSearch_BackgroundClick"/>
+
+            <Border Width="560" MaxHeight="460" VerticalAlignment="Top" HorizontalAlignment="Center"
+                    Margin="0,120,0,0"
+                    Background="{DynamicResource SurfaceColor}"
+                    BorderBrush="{DynamicResource DividerColor}" BorderThickness="1" CornerRadius="8">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.35" Direction="270"/>
+                </Border.Effect>
+                <DockPanel>
+                    <TextBox x:Name="QuickSearchBox" DockPanel.Dock="Top"
+                             Margin="12,12,12,8" Padding="8,6" FontSize="15"
+                             Text="{Binding QuickSearch.Query, UpdateSourceTrigger=PropertyChanged}"
+                             PreviewKeyDown="QuickSearchBox_PreviewKeyDown"/>
+                    <ListBox x:Name="QuickSearchList" Margin="6,0,6,8" MaxHeight="360"
+                             ItemsSource="{Binding QuickSearch.Results}"
+                             SelectedItem="{Binding QuickSearch.SelectedResult, Mode=TwoWay}"
+                             BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             MouseDoubleClick="QuickSearchList_MouseDoubleClick">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Category}"
+                                               FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                                               VerticalAlignment="Center" Margin="8,0,4,0"/>
+                                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+    </Grid>
+</Window>

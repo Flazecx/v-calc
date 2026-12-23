@@ -1,0 +1,206 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Dialogs.AiAssistantDialog"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+                    xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+                    mc:Ignorable="d"
+                    Title="AI Assistent"
+                    IconGlyph="&#xE945;"
+                    Width="880" Height="640"
+                    d:DataContext="{d:DesignInstance vm:AiAssistantViewModel}">
+
+    <Grid Margin="4,2,4,4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- intro -->
+            <RowDefinition Height="Auto"/>  <!-- input -->
+            <RowDefinition Height="Auto"/>  <!-- status -->
+            <RowDefinition Height="*"/>     <!-- answer -->
+        </Grid.RowDefinitions>
+
+        <!-- Intro -->
+        <TextBlock Grid.Row="0" Margin="0,0,0,10"
+                   Text="Stelle beliebige Fragen zu HLK, Regeltechnik oder Gebäudetechnik."
+                   FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+
+        <!-- Input area -->
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                    CornerRadius="4" Background="{DynamicResource BackgroundColor}">
+                <Grid>
+                    <TextBlock Text="Frage eingeben..."
+                               Foreground="{DynamicResource TextSecondary}" FontSize="12"
+                               VerticalAlignment="Top" Margin="10,8"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AiChatQuestion}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBox Text="{Binding AiChatQuestion, UpdateSourceTrigger=PropertyChanged}"
+                             BorderThickness="0" Background="Transparent"
+                             FontSize="12" Padding="10,8"
+                             AcceptsReturn="True" TextWrapping="Wrap"
+                             MinHeight="60" MaxHeight="160"
+                             VerticalScrollBarVisibility="Auto"/>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
+                <!-- Send button -->
+                <Button Command="{Binding SendAiChatCommand}"
+                        Padding="14,8"
+                        Background="{DynamicResource AccentColor}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAiChatGenerating}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE724;" FontFamily="Segoe MDL2 Assets"
+                                   FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Fragen" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Cancel button -->
+                <Button Command="{Binding CancelAiChatCommand}"
+                        Content="Abbrechen" Padding="14,8" Cursor="Hand">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAiChatGenerating}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Status -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,6">
+            <TextBlock Text="Generiere Antwort..."
+                       FontStyle="Italic" FontSize="11"
+                       Foreground="{DynamicResource TextSecondary}"
+                       VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAiChatGenerating}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBlock Text="{Binding AiChatStatusMessage}"
+                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                       VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AiChatStatusMessage}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <!-- Answer area -->
+        <Border Grid.Row="3"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="4"
+                Background="{DynamicResource BackgroundColor}">
+            <DockPanel>
+                <!-- Copy button at top-right -->
+                <Button DockPanel.Dock="Top"
+                        Command="{Binding CopyAiChatAnswerCommand}"
+                        HorizontalAlignment="Right"
+                        Padding="8,4" Margin="4,4,4,0"
+                        Background="Transparent" BorderThickness="0"
+                        Cursor="Hand" ToolTip="Antwort kopieren">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AiChatAnswer}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding AiChatAnswer}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets"
+                                   FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"
+                                   Foreground="{DynamicResource TextSecondary}"/>
+                        <TextBlock Text="Kopieren" FontSize="11"
+                                   Foreground="{DynamicResource TextSecondary}"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Empty state -->
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Stelle eine Frage und die AI-Antwort erscheint hier."
+                           FontStyle="Italic" FontSize="11"
+                           Foreground="{DynamicResource TextSecondary}"
+                           Margin="12,20" HorizontalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AiChatAnswer}" Value="">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Answer text -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBox Text="{Binding AiChatAnswer, Mode=OneWay}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             FontSize="12"
+                             Padding="12"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Disabled"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</dialogs:DialogBase>

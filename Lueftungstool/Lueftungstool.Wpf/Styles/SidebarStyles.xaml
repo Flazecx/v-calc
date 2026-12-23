@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Sidebar-Farb-Tokens (SidebarBackground, SidebarItemText, …) liegen jetzt
+         in den Theme-Dateien (LightTheme/DarkTheme) → theme-reaktiv. Sie dürfen
+         hier NICHT zusätzlich definiert werden, da dieses gemergte Dictionary
+         die Theme-Werte sonst überschreiben würde. -->
+
+</ResourceDictionary>

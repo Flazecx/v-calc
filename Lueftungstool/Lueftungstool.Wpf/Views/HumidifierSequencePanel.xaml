@@ -1,0 +1,157 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.HumidifierSequencePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Lueftungstool.Wpf.Converters"
+             d:DesignWidth="800"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Header -->
+        <TextBlock FontSize="16" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,12">
+            <Run Text="&#xE773;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+            <Run Text=" Befeuchter-Sequenzeditor"/>
+        </TextBlock>
+
+        <!-- Regelungsparameter -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6" Margin="0,0,0,14">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="REGELUNGSPARAMETER" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <Grid Margin="12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Medium"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Row="0" Grid.Column="1"
+                              ItemsSource="{Binding AvailableHumidifierMedien}"
+                              SelectedItem="{Binding HumidifierSeqMedium, Mode=TwoWay}"
+                              FontSize="12" Padding="6,4"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Sollwert min."
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HumidifierSeqSollwertMin, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" % r.F." FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Sollwert max."
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HumidifierSeqSollwertMax, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" % r.F." FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Max. Zuluftfeuchte"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HumidifierSeqMaxZuluftfeuchte, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" % r.F." FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Min. Aussentemperatur"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HumidifierSeqMinAussentemperatur, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Hygiene -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6" Margin="0,0,0,14">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="HYGIENE" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <Grid Margin="12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                              IsChecked="{Binding HumidifierSeqHygieneEnabled, Mode=TwoWay}">
+                        <TextBlock Text="Hygiene-Spülzyklus aktiv" FontSize="12"/>
+                    </CheckBox>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Intervall"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HumidifierSeqHygieneIntervall, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" h" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Sequenzlogik -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="SEQUENZLOGIK" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <StackPanel Margin="12,10">
+                    <CheckBox IsChecked="{Binding HumidifierSeqFreigabeNachBetrieb, Mode=TwoWay}" Margin="0,0,0,6">
+                        <TextBlock Text="Freigabe nur im Betrieb (Ventilator läuft)" FontSize="12"/>
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding HumidifierSeqTaupunktueberwachung, Mode=TwoWay}" Margin="0,0,0,0">
+                        <TextBlock Text="Taupunktüberwachung (Begrenzung bei Kondensatgefahr)" FontSize="12"/>
+                    </CheckBox>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

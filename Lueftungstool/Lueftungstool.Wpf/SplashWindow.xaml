@@ -1,0 +1,81 @@
+<Window x:Class="Lueftungstool.Wpf.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="v-calc"
+        Width="480" Height="280"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True">
+
+    <Border CornerRadius="8" ClipToBounds="True">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#1A3A6B" Offset="0"/>
+                <GradientStop Color="#0F2448" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+
+        <!-- Drop shadow via outer border -->
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="6" Opacity="0.5"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Main content -->
+            <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="40,32,40,16">
+                <!-- App icon + title -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                    <TextBlock Text="&#xE81E;" FontFamily="Segoe MDL2 Assets" FontSize="36"
+                               Foreground="#C8500A" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="v-calc" FontSize="32" FontWeight="Bold"
+                                   Foreground="White" LineHeight="34"/>
+                        <TextBlock Text="Lüftungsberechnungsprogramm" FontSize="12"
+                                   Foreground="#8BAFD8" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Version -->
+                <TextBlock x:Name="VersionText"
+                           HorizontalAlignment="Center"
+                           Foreground="#8BAFD8" FontSize="11"
+                           Margin="0,4,0,0"/>
+
+                <!-- Divider -->
+                <Border Height="1" Background="#2A4A7A" Margin="0,16,0,16"/>
+
+                <!-- Status text -->
+                <TextBlock x:Name="StatusText"
+                           Text="Wird gestartet..."
+                           HorizontalAlignment="Center"
+                           Foreground="#8BAFD8" FontSize="12"
+                           Margin="0,0,0,12"/>
+
+                <!-- Progress bar -->
+                <ProgressBar x:Name="SplashProgress"
+                             IsIndeterminate="True"
+                             Height="3"
+                             Width="320"
+                             Background="#2A4A7A"
+                             BorderThickness="0"
+                             Foreground="#C8500A"/>
+            </StackPanel>
+
+            <!-- Footer -->
+            <Border Grid.Row="1" Background="#0D1E38" Padding="40,8">
+                <TextBlock Text="© Flazecx Engineering Solutions"
+                           Foreground="#3A5A8A" FontSize="10"
+                           HorizontalAlignment="Center"/>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

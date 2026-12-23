@@ -1,0 +1,153 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Dialogs.SchemaTemplateDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        xmlns:controls="clr-namespace:Lueftungstool.Wpf.Views.Controls"
+        xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+        Title="Schema-Vorlage"
+        MinWidth="900" MinHeight="560"
+        SizeToContent="Manual"
+        ResizeMode="CanResizeWithGrip"
+        IconGlyph="&#xE8A9;">
+
+    <dialogs:DialogBase.Resources>
+        <conv:SymbolIdToDataConverter x:Key="SymbolIdToDataConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </dialogs:DialogBase.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Kopf: nur der Vorlagen-Name — Anlagenart, WRG und Temperatur-Parameter
+             werden in der Schema-Hauptansicht eingestellt -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="Name:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox Text="{Binding TemplateName, UpdateSourceTrigger=PropertyChanged}"
+                     Width="260" IsEnabled="{Binding CanEditName}"
+                     ToolTip="Name der Vorlage (Basic ist fest)"/>
+        </StackPanel>
+
+        <!-- Listen-Toolbar -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
+            <Button Content="Symbol hinzufügen" Click="AddRow_Click" Margin="0,0,6,0" Padding="10,5"/>
+            <Button Content="▲" Click="MoveUp_Click" Width="32" Margin="0,0,2,0" ToolTip="Zeile nach oben"/>
+            <Button Content="▼" Click="MoveDown_Click" Width="32" ToolTip="Zeile nach unten"/>
+
+            <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button x:Name="SelectModeButton" Content="Auswählen" Click="EnterSelect_Click" Padding="10,5"
+                        ToolTip="Auswahl-Modus: Zeilen per Kästchen markieren"/>
+                <StackPanel x:Name="SelectActions" Orientation="Horizontal" Visibility="Collapsed">
+                    <TextBlock x:Name="CheckedCountText" Text="0 ausgewählt" VerticalAlignment="Center"
+                               FontWeight="SemiBold" Margin="0,0,10,0"
+                               Foreground="{DynamicResource TextPrimary}"/>
+                    <Button x:Name="DeleteCheckedButton" Content="Löschen" Click="DeleteChecked_Click"
+                            IsEnabled="False" Padding="10,5" Margin="0,0,6,0"
+                            ToolTip="Angehakte Zeilen löschen (Rückfrage ab 2)"/>
+                    <Button Content="Auswahl aufheben" Click="ExitSelect_Click" Padding="10,5"
+                            ToolTip="Alle Häkchen entfernen und Auswahl-Modus beenden"/>
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Symbol-Liste der Vorlage: Symbol / Bezeichnung / Regelung (Optional) -->
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Rows}"
+                  SelectedItem="{Binding SelectedRow}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  HeadersVisibility="Column"
+                  SelectionMode="Single"
+                  RowHeight="38"
+                  IsReadOnly="True"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <DataGrid.Columns>
+                <!-- Auswahl-Dots (nur im Auswahl-Modus sichtbar) -->
+                <DataGridTemplateColumn x:Name="DotColumn" Width="34" MinWidth="0" Visibility="Collapsed"
+                                        CanUserResize="False" CanUserSort="False">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox Style="{StaticResource RoundSelectCheckBoxStyle}"
+                                      IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Symbol" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <!-- Klickbare Symbol-Kachel: zeigt das Symbol (bzw. ein Plus, wenn
+                                 keines vorhanden ist); Klick wählt eine DXF vom PC,
+                                 Rechtsklick stellt das Standardsymbol wieder her. -->
+                            <Border Width="46" Height="32" Margin="2,1" CornerRadius="3" Cursor="Hand"
+                                    Background="{DynamicResource SurfaceColor}"
+                                    BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    ToolTip="Klick: Symbol vom PC wählen (DXF) — Rechtsklick: Standardsymbol"
+                                    MouseLeftButtonUp="SymbolTile_MouseLeftButtonUp"
+                                    MouseRightButtonUp="SymbolTile_MouseRightButtonUp">
+                                <Grid>
+                                    <controls:HvacSymbolControl
+                                        ApparatTyp="{Binding Typ}"
+                                        Symbol="{Binding CustomSymbolId, Converter={StaticResource SymbolIdToDataConverter}}"
+                                        Margin="3" IsHitTestVisible="False"
+                                        Visibility="{Binding ShowSymbol, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Text="＋" FontSize="16" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               IsHitTestVisible="False"
+                                               Visibility="{Binding ShowPlus, Converter={StaticResource BoolToVis}}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Bezeichnung" Width="260">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox IsEditable="True"
+                                      ItemsSource="{Binding DataContext.BezeichnungNamen, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      Text="{Binding Bezeichnung, UpdateSourceTrigger=LostFocus}"
+                                      Margin="2" VerticalAlignment="Center"
+                                      ToolTip="Vordefinierte Bezeichnung wählen oder eigene eintippen"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Regelung (Optional)" Width="*" MinWidth="180">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding RegelTyp, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="2" VerticalContentAlignment="Center" MaxWidth="320" HorizontalAlignment="Left" MinWidth="180"
+                                     ToolTip="Regelungsart (leer = keine I/O-Punkte)"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+
+    <dialogs:DialogBase.Footer>
+        <DockPanel LastChildFill="False">
+            <Button DockPanel.Dock="Left" Content="Vorlage löschen" Click="Delete_Click"
+                    Visibility="{Binding DeleteVisibility}" Padding="14,8"
+                    Style="{StaticResource DangerActionButtonStyle}"
+                    ToolTip="Diese Vorlage endgültig entfernen"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Übernehmen &amp; anwenden" Click="Apply_Click" Padding="14,8" Margin="0,0,8,0"
+                        Style="{StaticResource AccentButtonStyle}"
+                        ToolTip="Änderungen speichern und die Vorlage auf das Schema anwenden"/>
+                <Button Content="Speichern" Click="Save_Click" Padding="14,8" Margin="0,0,8,0"
+                        Visibility="{Binding SaveVisibility}"
+                        ToolTip="Änderungen an der Vorlage speichern"/>
+                <Button Content="Schliessen" Click="Close_Click" Padding="14,8" IsCancel="True"/>
+            </StackPanel>
+        </DockPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

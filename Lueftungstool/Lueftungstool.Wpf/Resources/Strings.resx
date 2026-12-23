@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_Title" xml:space="preserve">
+    <value>Lüftungstool</value>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>_Datei</value>
+  </data>
+  <data name="Menu_File_New" xml:space="preserve">
+    <value>_Neu</value>
+  </data>
+  <data name="Menu_File_Open" xml:space="preserve">
+    <value>_Öffnen...</value>
+  </data>
+  <data name="Menu_File_Save" xml:space="preserve">
+    <value>_Speichern</value>
+  </data>
+  <data name="Menu_File_SaveAs" xml:space="preserve">
+    <value>Speichern _unter...</value>
+  </data>
+  <data name="Menu_Export" xml:space="preserve">
+    <value>_Ausgabe...</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>_Einstellungen</value>
+  </data>
+  <data name="Dialog_Error_Title" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="Dialog_Warning_Title" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="Dialog_Info_Title" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Settings_AutosaveInterval" xml:space="preserve">
+    <value>Automatisches Speichern (Minuten)</value>
+  </data>
+  <data name="Settings_DefaultProjectDirectory" xml:space="preserve">
+    <value>Standard-Projektverzeichnis</value>
+  </data>
+  <data name="Settings_DefaultExportDirectory" xml:space="preserve">
+    <value>Standard-Exportverzeichnis</value>
+  </data>
+  <data name="Settings_Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>Standardfarben wiederherstellen</value>
+  </data>
+  <data name="Settings_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Settings_Language_System" xml:space="preserve">
+    <value>Systemsprache</value>
+  </data>
+  <data name="Settings_Language_German" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="Settings_Language_English" xml:space="preserve">
+    <value>Englisch</value>
+  </data>
+  <data name="Settings_RestartRequired" xml:space="preserve">
+    <value>Die Sprache wurde geändert. Bitte starten Sie die Anwendung neu, damit die Änderungen wirksam werden.</value>
+  </data>
+  <data name="Dialog_RestartRequired_Title" xml:space="preserve">
+    <value>Neustart erforderlich</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>Bericht</value>
+  </data>
+  <data name="Export_Excel_Title" xml:space="preserve">
+    <value>Excel-Export</value>
+  </data>
+  <data name="Dashboard_Title" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Suchen...</value>
+  </data>
+</root>

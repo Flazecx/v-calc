@@ -1,0 +1,272 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Lueftungstool.Wpf.Models;
+using Lueftungstool.Wpf.Services.Schema;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Lueftungstool.Wpf.ViewModels;
+
+public partial class SchemaViewModel
+{
+    // ------------------------------------------------------------
+    // Layout / Schema-Geometrie
+    // ------------------------------------------------------------
+
+    // Schema-Geometrie: Linien links weiter nach links, rechts weiter nach rechts
+    // -> Muss konsistent mit den Track-Linien in SchemaView.xaml sein.
+    private readonly Dictionary<Medium, MovementLimit> _baseLimits = new()
+    {
+        { Medium.Aussenluft, new MovementLimit(40,   600,  50)  },
+        { Medium.Abluft,     new MovementLimit(810, 1260,  50)  },
+        { Medium.Zuluft,     new MovementLimit(810, 1260,  150) },
+        { Medium.Fortluft,   new MovementLimit(40,   600,  150) },
+    };
+
+    // Unidirektionale Anlagen: ein durchgehender Luftweg auf EINER Höhe, Einlass links → Raum rechts.
+    private const double UnidirectionalYLine = 100;
+    private static readonly MovementLimit _uniLeft  = new(40,  640, UnidirectionalYLine);
+    private static readonly MovementLimit _uniRight = new(660, 1260, UnidirectionalYLine);
+
+    public MovementLimit GetLimit(Medium m)
+    {
+        // Unidirektional: nur das jeweilige Medienpaar, beide auf einer Linie.
+        switch (AnlagenArt)
+        {
+            case AnlagenArt.NurZuluft:
+                if (m == Medium.Aussenluft) return _uniLeft;   // Einlass (links)
+                if (m == Medium.Zuluft)     return _uniRight;  // zum Raum (rechts)
+                break;
+            case AnlagenArt.NurAbluft:
+                if (m == Medium.Abluft)   return _uniLeft;     // aus dem Raum (links)
+                if (m == Medium.Fortluft) return _uniRight;    // Auslass (rechts)
+                break;
+        }
+
+        // Zu-/Abluft: bei Rotor/KVS wird rechts “getauscht”
+        if (SelectedWrgTyp is WrgTyp.Rotationswaermetauscher or WrgTyp.KVS)
+        {
+            if (m == Medium.Abluft) return _baseLimits[Medium.Zuluft];
+            if (m == Medium.Zuluft) return _baseLimits[Medium.Abluft];
+        }
+        return _baseLimits[m];
+    }
+
+    /// <summary>Das zweite Medium desselben Luftwegs (AUL ↔ ZUL, ABL ↔ FOL).</summary>
+    private static Medium PartnerMedium(Medium medium) => medium switch
+    {
+        Medium.Aussenluft => Medium.Zuluft,
+        Medium.Zuluft => Medium.Aussenluft,
+        Medium.Abluft => Medium.Fortluft,
+        _ => Medium.Abluft
+    };
+
+    /// <summary>
+    /// Liegt das Gerät im Schema rechts von der Spur dieses Mediums? Das Gerät sitzt
+    /// zwischen den beiden Spuren eines Luftwegs (AUL/ZUL bzw. ABL/FOL).
+    /// </summary>
+    private bool IsUnitRightOf(Medium medium)
+    {
+        var own = GetLimit(medium);
+        var other = GetLimit(PartnerMedium(medium));
+        return other.XMin + other.XMax > own.XMin + own.XMax;
+    }
+
+    /// <summary>
+    /// Gezeichnete Luftrichtung eines Mediums: <c>true</c> = von links nach rechts.
+    /// Aussen- und Abluft strömen zum Gerät hin, Zu- und Fortluft vom Gerät weg. Die
+    /// Richtung folgt damit aus der Lage der Spuren und stimmt für jede Anlagenart –
+    /// auch für die reine Abluftanlage, die Abluft und Fortluft von links nach rechts zeichnet.
+    /// Rechnung, Druckverlust-Tabelle und Schall nutzen dieselbe Richtung.
+    /// </summary>
+    internal bool FlowsLeftToRight(Medium medium)
+    {
+        var towardsUnit = medium is Medium.Aussenluft or Medium.Abluft;
+        return towardsUnit == IsUnitRightOf(medium);
+    }
+
+    /// <summary>Apparate eines Mediums in Luftrichtung – dieselbe Ordnung wie im Rechenkern.</summary>
+    internal List<DeviceViewModel> DevicesInFlowOrder(Medium medium)
+    {
+        var devices = Devices.Where(d => d.Medium == medium);
+
+        return (FlowsLeftToRight(medium)
+            ? devices.OrderBy(d => d.X).ThenBy(d => d.Id)
+            : devices.OrderByDescending(d => d.X).ThenByDescending(d => d.Id)).ToList();
+    }
+
+    // Y-Lage pro Gerät:
+    // - Standard: auf der jeweiligen Spur
+    // - Mischbox: mittig zwischen ABL- und ZUL-Spur (damit nur 1 Block für Umluft sichtbar ist)
+    private double ResolveYLine(DeviceViewModel d)
+    {
+        if (d.Typ == ApparatTyp.Mischbox)
+        {
+            var yAbl = GetLimit(Medium.Abluft).YLine;
+            var yZul = GetLimit(Medium.Zuluft).YLine;
+            return (yAbl + yZul) / 2.0;
+        }
+
+        return GetLimit(d.Medium).YLine;
+    }
+
+    private void SnapDeviceToTrack(DeviceViewModel d)
+    {
+        var yLine = ResolveYLine(d);
+        d.Y = Math.Round(yLine - d.Height / 2.0);
+    }
+
+    private void SnapAllDevicesToTracks()
+    {
+        foreach (var d in Devices)
+        {
+            var yLine = ResolveYLine(d);
+            d.Y = Math.Round(yLine - d.Height / 2.0);
+        }
+    }
+
+    // ------------------------------------------------------------
+    // WRG-Block Geometrie (im Schema)
+    // ------------------------------------------------------------
+
+    [ObservableProperty] private double wrgX = 345;     // oder berechnet
+    [ObservableProperty] private double wrgY = 0;
+    [ObservableProperty] private double wrgHeight = 70; // muss zur echten Control-Höhe passen
+    [ObservableProperty] private double wrgWidth = 180;
+
+    public double WrgXRight => WrgX + WrgWidth;
+    partial void OnWrgXChanged(double value) => OnPropertyChanged(nameof(WrgXRight));
+    partial void OnWrgWidthChanged(double value) => OnPropertyChanged(nameof(WrgXRight));
+
+    private const double WRG_Y_OVERLAP = 6.0; // kleine Überlappung, damit keine optische Lücke
+
+    // Grösse je WRG-Art (unabhängig voneinander). Die Symbole füllen ihre Zone EXAKT
+    // (FillFactor 1, Padding 0), daher liegen ViewBox-Ränder = Zonenränder.
+    private const double WrgRotorAspect = HvacSchemaSymbols.WrgRotorBreite / HvacSchemaSymbols.WrgSeite; // 1 : 3
+    private const double KvsCoilHeight = 50.0;
+
+    // Anschlusslinien-Brüche (gleiche Geometrie für Platte und Rotor):
+    // - Platte: Eck-Anschluss-Stutzen liegen bei ViewBox-y-Bruch 0.0625 (oben) / 0.9375 (unten).
+    // - Rotor: die INNEREN Grenzlinien liegen ebenfalls bei 0.0625 / 0.9375; die äussersten
+    //   Linien (0/72) sind nur die Box-Kanten. Die Mediumslinien sollen auf die inneren treffen.
+    // Zone so legen, dass diese Brüche exakt auf den Spuren (yTop/yBot) sitzen.
+    private const double WrgInnerLineTopFrac = HvacSchemaSymbols.WrgAnschluss / HvacSchemaSymbols.WrgSeite; // 0.0625
+    private const double WrgInnerLineBotFrac = 1.0 - WrgInnerLineTopFrac; // 0.9375
+
+    private void UpdateWrgPlacement()
+    {
+        var leftEnd = _baseLimits[Medium.Aussenluft].XMax; // 600
+        var rightStart = _baseLimits[Medium.Abluft].XMin;  // 810
+        var yTop = _baseLimits[Medium.Aussenluft].YLine;   // 50  (Zuluft-Spur bei Tausch)
+        var yBot = _baseLimits[Medium.Fortluft].YLine;     // 150 (Abluft-Spur bei Tausch)
+
+        if (SelectedWrgTyp == WrgTyp.KVS)
+        {
+            // KVS: je ein Register auf der oberen (AUL/ZUL) und unteren (ABL/FOL) Spur.
+            WrgWidth = 64;
+            WrgY = yTop - KvsCoilHeight / 2.0;            // 25
+            WrgHeight = (yBot - yTop) + KvsCoilHeight;    // 150
+        }
+        else if (SelectedWrgTyp == WrgTyp.Plattentauscher)
+        {
+            // Platte (quadratisch): Höhe so, dass die Eck-Stutzen auf yTop/yBot fallen;
+            // Breite = Höhe → Stutzen an den x-Zonenrändern = Track-Enden. So docken alle
+            // vier Mediumslinien exakt an die Stutzen an.
+            WrgHeight = (yBot - yTop) / (WrgInnerLineBotFrac - WrgInnerLineTopFrac); // 100 / 0.875 ≈ 114.3
+            WrgWidth = WrgHeight;
+            WrgY = yTop - WrgInnerLineTopFrac * WrgHeight;                          // ≈ 42.86
+        }
+        else // Rotor: hochkant. Die Mediumslinien sollen auf die INNEREN Grenzlinien
+             // (ViewBox-y 4.5/67.5) treffen, nicht auf die äussersten Box-Kanten (0/72).
+             // Daher Box höher legen und über yTop/yBot hinausragen lassen.
+        {
+            WrgHeight = (yBot - yTop) / (WrgInnerLineBotFrac - WrgInnerLineTopFrac); // 100 / 0.875 ≈ 114.3
+            WrgWidth = WrgHeight * WrgRotorAspect;                                   // Aspekt beibehalten
+            WrgY = yTop - WrgInnerLineTopFrac * WrgHeight;                           // ≈ 42.86
+        }
+
+        WrgX = Math.Round(leftEnd + (rightStart - leftEnd - WrgWidth) / 2.0);
+    }
+
+    private bool OverlapsWrgZone(double xLeft, double width, double gap)
+    {
+        // Wenn WRG aus ist oder die Werte noch nicht sauber sind -> keine Sperrzone
+        if (!WrgEnabled || WrgWidth <= 0) return false;
+
+        double wrgLeft = WrgX - gap;
+        double wrgRight = WrgX + WrgWidth + gap;
+
+        double left = xLeft;
+        double right = xLeft + width;
+
+        return right > wrgLeft && left < wrgRight;
+    }
+
+    private double GetNextXFor(Medium medium, double deviceWidth = 70)
+    {
+        var gap = Config.SchemaLayout.DeviceGap;
+        var wrgGap = Config.SchemaLayout.WrgGap;
+        var lim = GetLimit(medium);
+
+        // Track-Grenzen so, dass der Apparat komplett sichtbar bleibt
+        double minX = lim.XMin + gap;
+        double maxX = lim.XMax - deviceWidth - gap;
+
+        double step = deviceWidth + gap;
+
+        // WRG-Sperrzone (nur wenn WRG aktiv)
+        double wrgRightStart = WrgX + WrgWidth + wrgGap;
+
+        // existierende Geräte dieser Spur
+        var xs = Devices
+            .Where(d => d.Medium == medium)
+            .Select(d => d.X)
+            .OrderBy(x => x)
+            .ToList();
+
+        // 1) Wenn noch keine Geräte: starte links, aber nicht in WRG-Zone
+        if (xs.Count == 0)
+        {
+            double start = minX;
+            if (OverlapsWrgZone(start, deviceWidth, wrgGap))
+                start = wrgRightStart;
+
+            return Math.Clamp(start, minX, maxX);
+        }
+
+        // 2) Kandidat: rechts vom letzten Gerät
+        double xCandidate = xs.Last() + step;
+
+        // Falls Kandidat in WRG-Zone landet -> hinter WRG springen
+        if (OverlapsWrgZone(xCandidate, deviceWidth, wrgGap))
+            xCandidate = wrgRightStart;
+
+        if (xCandidate <= maxX)
+            return Math.Clamp(xCandidate, minX, maxX);
+
+        // 3) Sonst: erste Lücke suchen (WRG-Zone überspringen)
+        double cursor = minX;
+
+        foreach (var x in xs)
+        {
+            // Cursor darf nicht in WRG-Zone liegen
+            if (OverlapsWrgZone(cursor, deviceWidth, wrgGap))
+                cursor = wrgRightStart;
+
+            // Wenn wir gesprungen sind: alte (linke) Geräte ignorieren
+            if (x < cursor)
+                continue;
+
+            if (x - cursor >= step)
+                return Math.Clamp(cursor, minX, maxX);
+
+            cursor = x + step;
+        }
+
+        // Cursor am Ende ebenfalls WRG-frei machen
+        if (OverlapsWrgZone(cursor, deviceWidth, wrgGap))
+            cursor = wrgRightStart;
+
+        return Math.Clamp(cursor, minX, maxX);
+    }
+}

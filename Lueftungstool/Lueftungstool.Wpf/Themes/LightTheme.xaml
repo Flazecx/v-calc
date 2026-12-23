@@ -1,0 +1,132 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Light Theme Brushes -->
+    <SolidColorBrush x:Key="App.BackgroundBrush"       Color="#F0F2F5"/>
+    <SolidColorBrush x:Key="App.ForegroundBrush"       Color="#1A1A1A"/>
+    <SolidColorBrush x:Key="App.ControlBackgroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="App.ControlBorderBrush"    Color="#C5CAD4"/>
+    <SolidColorBrush x:Key="App.AccentBrush"           Color="#C8500A"/>
+    <SolidColorBrush x:Key="App.DataGridHeaderBrush"   Color="#E8EDF5"/>
+
+    <!-- Mapped to existing dynamic resource keys for compatibility -->
+    <SolidColorBrush x:Key="BackgroundColor"  Color="#F0F2F5"/>
+    <SolidColorBrush x:Key="SurfaceColor"     Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TextPrimary"      Color="#1A1A1A"/>
+    <SolidColorBrush x:Key="TextSecondary"    Color="#5C6370"/>
+    <SolidColorBrush x:Key="DividerColor"     Color="#C5CAD4"/>
+    <SolidColorBrush x:Key="HoverColor"       Color="#E8EDF5"/>
+
+    <!-- DataGrid & cell tinting -->
+    <SolidColorBrush x:Key="SurfaceVariant"    Color="#F5F7FA"/>
+    <SolidColorBrush x:Key="DataGridAltRow"    Color="#F8F9FB"/>
+    <SolidColorBrush x:Key="EditableCellTint"  Color="#F0F6FF"/>
+
+    <!-- Season switch tokens -->
+    <SolidColorBrush x:Key="SeasonSummerBg"    Color="#FFF0CC"/>
+    <SolidColorBrush x:Key="SeasonSummerFg"    Color="#7A4800"/>
+    <SolidColorBrush x:Key="SeasonSummerFgDim" Color="#A89040"/>
+    <SolidColorBrush x:Key="SeasonSummerBgDim" Color="#FFF8E0"/>
+    <SolidColorBrush x:Key="SeasonSummerBorder" Color="#E0B060"/>
+    <SolidColorBrush x:Key="SeasonWinterBg"    Color="#C5D5EC"/>
+    <SolidColorBrush x:Key="SeasonWinterFg"    Color="#0F2448"/>
+
+    <!-- Semantic status colors -->
+    <SolidColorBrush x:Key="SuccessColor"      Color="#2E7D32"/>
+    <SolidColorBrush x:Key="SuccessFg"         Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DangerColor"       Color="#B71C1C"/>
+    <SolidColorBrush x:Key="DangerFg"          Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="InfoColor"         Color="#1565C0"/>
+    <SolidColorBrush x:Key="InfoFg"            Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="AccentFg"          Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DangerBannerBg"    Color="#FFE5E5"/>
+    <SolidColorBrush x:Key="InfoBannerBg"      Color="#E3F2FD"/>
+    <SolidColorBrush x:Key="InfoBannerBorder"  Color="#90CAF9"/>
+    <SolidColorBrush x:Key="InfoBannerTitle"   Color="#0D47A1"/>
+    <SolidColorBrush x:Key="InfoBannerText"    Color="#1565C0"/>
+    <SolidColorBrush x:Key="IoBadgeDI"         Color="#1565C0"/>
+    <SolidColorBrush x:Key="IoBadgeDO"         Color="#2E7D32"/>
+    <SolidColorBrush x:Key="IoBadgeAI"         Color="#E65100"/>
+    <SolidColorBrush x:Key="IoBadgeAO"         Color="#6A1B9A"/>
+
+    <!-- Sub-tab active state -->
+    <SolidColorBrush x:Key="SubTabActiveBg"      Color="#1A3A6B"/>
+    <SolidColorBrush x:Key="SubTabActiveFg"      Color="#FFFFFF"/>
+
+    <!-- Status indicator surfaces (success / warning chips & rows) -->
+    <SolidColorBrush x:Key="StatusSuccessBg"     Color="#E6F4EA"/>
+    <SolidColorBrush x:Key="StatusSuccessBorder" Color="#4CAF50"/>
+    <SolidColorBrush x:Key="StatusWarnBg"        Color="#FFF3E0"/>
+    <SolidColorBrush x:Key="StatusWarnBorder"    Color="#FF9800"/>
+
+    <!-- Hint / notice panel (amber-tinted, used for empty-state warnings) -->
+    <SolidColorBrush x:Key="HintBackgroundBrush" Color="#FFFDE7"/>
+    <SolidColorBrush x:Key="HintBorderBrush"     Color="#F9A825"/>
+
+    <!-- Info / detail panel surface (cool blue-gray tint) -->
+    <SolidColorBrush x:Key="InfoSurfaceBrush"    Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="InfoBorderBrush"     Color="#D8E1EC"/>
+
+    <!-- Section header text (dark blue-gray headings) -->
+    <SolidColorBrush x:Key="SectionHeaderBrush"  Color="#35506B"/>
+
+    <!-- Muted accent text (brownish, used in hint/warning messages) -->
+    <SolidColorBrush x:Key="MutedTextBrush"      Color="#795548"/>
+
+    <!-- General panel / row background (light gray surfaces) -->
+    <SolidColorBrush x:Key="PanelSurfaceBrush"   Color="#F2F2F2"/>
+
+    <!-- Warning / missing-value text (dark orange) -->
+    <SolidColorBrush x:Key="WarnTextBrush"       Color="#E65100"/>
+
+    <!-- Default IO-badge background (neutral gray) -->
+    <SolidColorBrush x:Key="IoBadgeDefault"      Color="#E0E0E0"/>
+
+    <!-- Disabled / inactive text -->
+    <SolidColorBrush x:Key="DisabledTextBrush"   Color="#BBBBBB"/>
+
+    <!-- Validation error field background -->
+    <SolidColorBrush x:Key="ValidationErrorBg"   Color="#FFF5F5"/>
+
+    <!-- Badge / chip backgrounds (status indicators in lists & summaries) -->
+    <SolidColorBrush x:Key="BadgeSuccessBg"      Color="#C8E6C9"/>
+    <SolidColorBrush x:Key="BadgeWarnBg"         Color="#FDEBD0"/>
+    <SolidColorBrush x:Key="BadgeDangerBg"       Color="#FFCDD2"/>
+    <SolidColorBrush x:Key="BadgeInfoBg"         Color="#BBDEFB"/>
+    <SolidColorBrush x:Key="BadgeAmberBg"        Color="#FFF9C4"/>
+
+    <!-- Warn/amber accent text (lighter orange than WarningColor) -->
+    <SolidColorBrush x:Key="WarnAccentColor"     Color="#E67E22"/>
+    <SolidColorBrush x:Key="AmberTextBrush"      Color="#F57F17"/>
+
+    <!-- ── App-Chrome (Kopf-/Statuszeile) — technisches Papier-Weiss statt
+         Farbfläche; Trennung nur über feine 1px-Linien (CAD-Ästhetik) ── -->
+    <SolidColorBrush x:Key="ChromeBackground"    Color="#FAFAF7"/>
+    <SolidColorBrush x:Key="ChromeText"          Color="#22272E"/>
+    <SolidColorBrush x:Key="ChromeTextSecondary" Color="#6B7280"/>
+    <SolidColorBrush x:Key="ChromeBorder"        Color="#D8D5CC"/>
+    <SolidColorBrush x:Key="ChromeHover"         Color="#EFEDE6"/>
+
+    <!-- Status bar subtitle text -->
+    <SolidColorBrush x:Key="StatusBarText"       Color="#6B7280"/>
+
+    <!-- ScrollBar thumb -->
+    <SolidColorBrush x:Key="ScrollBarThumb"      Color="#C5CAD4"/>
+    <SolidColorBrush x:Key="ScrollBarThumbHover" Color="#9EA5B0"/>
+
+    <!-- DataGrid column header -->
+    <SolidColorBrush x:Key="DataGridHeaderBg"    Color="#E8EDF5"/>
+    <SolidColorBrush x:Key="DataGridHeaderFg"    Color="#5C6370"/>
+
+    <!-- Sidebar (Navigations-Rail) — Graphit/Tusche statt Navy;
+         Auswahl-Marker bleibt Signalorange (AccentColor) -->
+    <SolidColorBrush x:Key="SidebarBackground"       Color="#22272E"/>
+    <SolidColorBrush x:Key="SidebarItemText"         Color="#B8BDC7"/>
+    <SolidColorBrush x:Key="SidebarItemTextSelected" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SidebarItemHover"        Color="#2C323B"/>
+    <SolidColorBrush x:Key="SidebarItemSelectedBg"   Color="#333A45"/>
+    <SolidColorBrush x:Key="SidebarGroupHeaderText"  Color="#7A828E"/>
+    <SolidColorBrush x:Key="SidebarDivider"          Color="#2C323B"/>
+    <SolidColorBrush x:Key="SidebarCollapseButtonFg" Color="#7A828E"/>
+
+</ResourceDictionary>

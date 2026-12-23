@@ -1,0 +1,124 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.WirtschaftlichkeitView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="900"
+             d:DataContext="{d:DesignInstance vm:WirtschaftlichkeitViewModel}">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4">
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="&#xE9F5;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                           VerticalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,8,0"/>
+                <TextBlock Text="Wirtschaftlichkeit" FontSize="20" FontWeight="Bold"
+                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Eingaben -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Annahmen" Style="{StaticResource SubSectionHeaderStyle}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="180"/>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="24"/>
+                            <ColumnDefinition Width="Auto" MinWidth="180"/>
+                            <ColumnDefinition Width="120"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Strompreis [CHF/kWh]" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox   Grid.Row="0" Grid.Column="1" Margin="0,4"
+                                   Text="{Binding StrompreisChfPerKwh, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.###}}"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="Wärmepreis [CHF/kWh]" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox   Grid.Row="0" Grid.Column="4" Margin="0,4"
+                                   Text="{Binding WaermepreisChfPerKwh, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.###}}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Betrachtungszeitraum [Jahre]" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox   Grid.Row="1" Grid.Column="1" Margin="0,4"
+                                   Text="{Binding BetrachtungszeitraumJahre, UpdateSourceTrigger=LostFocus}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="3" Text="WRG-Mehrinvestition [CHF]" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox   Grid.Row="1" Grid.Column="4" Margin="0,4"
+                                   Text="{Binding WrgMehrinvestitionChf, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- KPIs -->
+            <UniformGrid Columns="4" Margin="0,0,0,12">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="Ventilator-Stromkosten" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                        <TextBlock Text="{Binding TotalStromkostenChfPerA, StringFormat={}{0:N0} CHF/a}" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Margin="3,0">
+                    <StackPanel>
+                        <TextBlock Text="WRG-Einsparung" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                        <TextBlock Text="{Binding TotalEinsparungChfPerA, StringFormat={}{0:N0} CHF/a}" FontSize="18" FontWeight="Bold" Foreground="#2E7D32"/>
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                   ToolTip="Der Druckverlust der WRG kostet Ventilatorstrom auf beiden Luftseiten. Diese Stromkosten sind in den Ventilator-Stromkosten enthalten und werden für die Amortisation von der Einsparung abgezogen.">
+                            <Run Text="Strom für Δp WRG:"/>
+                            <Run Text="{Binding TotalWrgStromkostenChfPerA, Mode=OneWay, StringFormat={}{0:N0} CHF/a}"/>
+                            <Run Text="· netto"/>
+                            <Run Text="{Binding TotalNettonutzenChfPerA, Mode=OneWay, StringFormat={}{0:N0} CHF/a}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Margin="3,0">
+                    <StackPanel>
+                        <TextBlock Text="Amortisation WRG" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                        <TextBlock Text="{Binding AmortisationJahre, StringFormat={}{0:0.#} Jahre, TargetNullValue=—}" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Netto-LCC (Zeitraum)" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                        <TextBlock Text="{Binding TotalLccChf, StringFormat={}{0:N0} CHF}" FontSize="18" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Tabelle je Anlage -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Je Anlage" Style="{StaticResource SubSectionHeaderStyle}"/>
+                    <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False"
+                              CanUserAddRows="False" IsReadOnly="True"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                              Background="Transparent" MinHeight="80">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Anlage" Binding="{Binding AnlageName}" Width="*"/>
+                            <DataGridTextColumn Header="Stromkosten/a" Binding="{Binding StromkostenChfPerA, StringFormat={}{0:N0} CHF}" Width="140"/>
+                            <DataGridTextColumn Header="WRG-Einsparung/a" Binding="{Binding EinsparungChfPerA, StringFormat={}{0:N0} CHF}" Width="160"/>
+                            <DataGridTextColumn Header="Strom Δp WRG/a" Binding="{Binding WrgStromkostenChfPerA, StringFormat={}{0:N0} CHF}" Width="140"/>
+                            <DataGridTextColumn Header="Netto-LCC" Binding="{Binding LccChf, StringFormat={}{0:N0} CHF}" Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Text="Noch keine Anlage vorhanden — lege im Tab Anlagenaufteilung eine Anlage an."
+                               Foreground="{DynamicResource TextSecondary}" FontStyle="Italic" Margin="0,8,0,0"
+                               Visibility="{Binding HatKeineAnlagen, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Margin="0,10,0,0" FontSize="11" Opacity="0.7" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondary}"
+                       Text="Preise sind eigene Annahmen. Netto-LCC = (Stromkosten − WRG-Einsparung) × Jahre + WRG-Mehrinvestition. Amortisation = WRG-Mehrinvestition ÷ (WRG-Einsparung − Stromkosten für den Druckverlust der WRG); ohne Nettonutzen keine Amortisation."/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

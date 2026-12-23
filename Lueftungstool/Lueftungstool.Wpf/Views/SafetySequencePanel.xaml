@@ -1,0 +1,200 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.SafetySequencePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Lueftungstool.Wpf.Converters"
+             d:DesignWidth="800"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Header -->
+        <TextBlock FontSize="16" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,12">
+            <Run Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+            <Run Text=" Sicherheits-Sequenzeditor"/>
+        </TextBlock>
+
+        <!-- Frostschutz -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6" Margin="0,0,0,14">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="FROSTSCHUTZ" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <Grid Margin="12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                              IsChecked="{Binding SafetySeqFrostschutzEnabled, Mode=TwoWay}">
+                        <TextBlock Text="Frostschutz aktiv" FontSize="12"/>
+                    </CheckBox>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Grenzwert"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding SafetySeqFrostGrenzwert, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Strategie"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Row="4" Grid.Column="1"
+                              ItemsSource="{Binding AvailableFroststrategien}"
+                              SelectedItem="{Binding SafetySeqFroststrategie, Mode=TwoWay}"
+                              FontSize="12" Padding="6,4"/>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Verzögerung"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding SafetySeqFrostVerzoegerung, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" s" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Brandfall -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6" Margin="0,0,0,14">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="BRANDFALL" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <Grid Margin="12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <CheckBox Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                              IsChecked="{Binding SafetySeqBrandfallEnabled, Mode=TwoWay}">
+                        <TextBlock Text="Brandfallsteuerung aktiv" FontSize="12"/>
+                    </CheckBox>
+
+                    <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                              IsChecked="{Binding SafetySeqBrandfallKlappen, Mode=TwoWay}">
+                        <TextBlock Text="Brandschutzklappen schliessen" FontSize="12"/>
+                    </CheckBox>
+
+                    <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                              IsChecked="{Binding SafetySeqBrandfallVentStop, Mode=TwoWay}">
+                        <TextBlock Text="Ventilatoren stoppen" FontSize="12"/>
+                    </CheckBox>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Verzögerung"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding SafetySeqBrandfallVerzoegerung, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" s" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Freigabe / Nachlauf -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="FREIGABE / NACHLAUF" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <Grid Margin="12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Freigabe-Logik"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Row="0" Grid.Column="1"
+                              ItemsSource="{Binding AvailableStartlogiken}"
+                              SelectedItem="{Binding SafetySeqFreigabeLogik, Mode=TwoWay}"
+                              FontSize="12" Padding="6,4"/>
+
+                    <CheckBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                              IsChecked="{Binding SafetySeqNachlaufEnabled, Mode=TwoWay}">
+                        <TextBlock Text="Nachlauf aktiv" FontSize="12"/>
+                    </CheckBox>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Nachlaufzeit"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding SafetySeqNachlaufzeit, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" min" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <CheckBox Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2"
+                              IsChecked="{Binding SafetySeqVorlaufEnabled, Mode=TwoWay}">
+                        <TextBlock Text="Vorlauf aktiv" FontSize="12"/>
+                    </CheckBox>
+
+                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Vorlaufzeit"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding SafetySeqVorlaufzeit, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" min" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

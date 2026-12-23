@@ -1,0 +1,182 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.FunctionAndControlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="clr-namespace:Lueftungstool.Wpf.Views"
+             xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+             xmlns:converters="clr-namespace:Lueftungstool.Wpf.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="1400"
+             d:DataContext="{d:DesignInstance vm:FunctionAndControlViewModel}">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Alias to global TabItem style (underline variant is the default) -->
+        <Style x:Key="FuncInnerTabStyle" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}"/>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Module breadcrumb / context line -->
+        <Border DockPanel.Dock="Top" Padding="4,0,4,6">
+            <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}">
+                <Run Text="Anlage: "/>
+                <Run Text="{Binding AnlageName, Mode=OneWay}"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimary}"/>
+                <Run Text="  —  Funktion &amp; Regelung"
+                     Foreground="{DynamicResource TextSecondary}"/>
+            </TextBlock>
+        </Border>
+
+        <!-- ── Always-visible KPI strip (ersetzt den früheren Übersicht-Tab) ── -->
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource SurfaceColor}" CornerRadius="6"
+                Padding="12,7" Margin="0,0,0,8"
+                BorderThickness="1" BorderBrush="{DynamicResource DividerColor}">
+            <Border.Effect>
+                <DropShadowEffect ShadowDepth="1" BlurRadius="3" Opacity="0.06" Color="Black"/>
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- WRG -->
+                <TextBlock Text="WRG:" FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                           VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,18,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="Nein"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Schema.WrgEnabled}" Value="True">
+                                    <Setter Property="Text" Value="Ja"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource SuccessColor}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Regelbare Apparate -->
+                <TextBlock Text="Regelbare Apparate:" FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                           VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <TextBlock Text="{Binding Schema.RegeltechnikRows.Count}"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}"
+                           VerticalAlignment="Center" Margin="0,0,18,0"/>
+
+                <!-- IO-Signale -->
+                <TextBlock Text="IO:" FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <Border Background="{DynamicResource IoBadgeDI}" CornerRadius="3" Padding="6,2" Margin="0,0,3,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="DI " Foreground="White" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding Schema.IoDiCount}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="{DynamicResource IoBadgeDO}" CornerRadius="3" Padding="6,2" Margin="0,0,3,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="DO " Foreground="White" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding Schema.IoDoCount}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="{DynamicResource IoBadgeAI}" CornerRadius="3" Padding="6,2" Margin="0,0,3,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="AI " Foreground="White" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding Schema.IoAiCount}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="{DynamicResource IoBadgeAO}" CornerRadius="3" Padding="6,2">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="AO " Foreground="White" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding Schema.IoAoCount}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Leerer IO-Hinweis -->
+                <TextBlock Visibility="{Binding Schema.IoListeLeer, Converter={StaticResource BoolToVis}}"
+                           Text="noch keine IO-Punkte"
+                           FontSize="10" FontStyle="Italic"
+                           Foreground="{DynamicResource TextSecondary}"
+                           VerticalAlignment="Center" Margin="10,0,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Change-impact panel: Auswirkungen letzter Änderung (immer sichtbar, sobald Einträge) -->
+        <Border DockPanel.Dock="Top"
+                Visibility="{Binding ChangeImpactPanel.HasEntries, Converter={StaticResource BoolToVis}}"
+                Background="{DynamicResource HintBackgroundBrush}" CornerRadius="4" Padding="14,10"
+                Margin="0,0,0,8" BorderThickness="1" BorderBrush="{DynamicResource HintBorderBrush}">
+            <StackPanel>
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="Auswirkungen letzter Änderung"
+                               FontWeight="SemiBold" FontSize="13"
+                               Foreground="{DynamicResource WarnTextBrush}"/>
+                    <Button Grid.Column="1"
+                            Content="✕ Schliessen"
+                            Command="{Binding ChangeImpactPanel.ClearCommand}"
+                            Padding="8,3" FontSize="11"
+                            Background="Transparent" BorderThickness="0"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Cursor="Hand"/>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding ChangeImpactPanel.Entries}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayLabel}"
+                                       FontSize="12" Margin="0,1"
+                                       FontFamily="Consolas, Courier New, monospace"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Inner sub-tab strip -->
+        <TabControl Background="Transparent"
+                    BorderThickness="0"
+                    SelectedIndex="{Binding SelectedSubTab, Mode=TwoWay}"
+                    ItemContainerStyle="{StaticResource FuncInnerTabStyle}">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel>
+                        <TabPanel DockPanel.Dock="Top" IsItemsHost="True" Background="Transparent"/>
+                        <Border Background="{DynamicResource DividerColor}"
+                                DockPanel.Dock="Top" Height="1" Margin="0,0,0,6"/>
+                        <ContentPresenter ContentSource="SelectedContent"/>
+                    </DockPanel>
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <!-- ── Konfiguration ──────────────────────────────────────────── -->
+            <TabItem Header="Konfiguration">
+                <!-- Die ehemaligen "Textgenerierungsparameter" (WRG/Lufterhitzer/
+                     Luftkühler/VAV/Frostschutz/Brandfall-Details) sind nun direkt
+                     in die Funktions-Karten der RegeltechnikView integriert.
+                     Anlagenzweck wurde in den Ausgabe-Tab (Funktionsbeschrieb) verschoben. -->
+                <views:RegeltechnikView DataContext="{Binding Schema}"/>
+            </TabItem>
+
+            <!-- ── Sequenzen ─────────────────────────────────────────────── -->
+            <TabItem Header="Sequenzen">
+                <views:SequenceEditorView DataContext="{Binding Schema}"/>
+            </TabItem>
+
+            <!-- ── Ausgabe ───────────────────────────────────────────────── -->
+            <TabItem Header="Ausgabe">
+                <views:AusgabeView/>
+            </TabItem>
+
+            <!-- ── Komponenten ────────────────────────────────────────────── -->
+            <TabItem Header="Komponenten">
+                <views:PlantComponentsView DataContext="{Binding PlantComponents}"/>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</UserControl>

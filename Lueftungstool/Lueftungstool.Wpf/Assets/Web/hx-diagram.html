@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<!--
+  T-x Diagram – WebView2 / D3.js  (T-x / psychrometric orientation)
+  ========================================================================
+  Hosted inside the WebView2 control defined in HxView.xaml.
+  The C# backend pushes data via PostWebMessageAsJson() (WebMessage envelope).
+  window.updateDiagram(payload) is retained for backward compatibility / debug.
+
+  Layout
+  ------
+  • Left  (~70 %): SVG plot – axes, background curves, series lines/dots, links
+  • Right (~30 %): data pane – legend + live hover details
+
+  Axes (T-x orientation matching the classic canvas view)
+  -------------------------------------------------------
+  • Horizontal axis : x  – absolute humidity [g/kg]  (limited to ~30 g/kg)
+  • Vertical axis   : T  – temperature [°C]           (higher T at top)
+  • Enthalpy isolines (h = const) appear as diagonal lines sloping upper-left → lower-right.
+  • Relative-humidity curves are rendered as smooth fan-shaped curves.
+  • The saturation curve (φ = 100 %) bounds the upper region.
+
+  Extension points
+  ----------------
+  • CFG              – adjust default axis ranges, enthalpy guide lines, RH steps
+  • MEDIUM_COLOR     – keep in sync with WPF App.xaml brushes
+  • drawLinks()      – change link dash pattern, colour, label position
+  • drawSeries()     – change dot radius, label offset
+  • onPointOver()    – alter hover-highlight behaviour
+  • renderDataPane() – add / remove fields shown in the right-side panel
+  • updateDiagram()  – extend the JSON contract with the C# backend
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>h-x Diagramm</title>
+  <style>
+    /* ---------- CSS variables (updated by hxDiagram/theme message) ---------- */
+    :root {
+      --bg:   #ffffff;
+      --fg:   #222222;
+      --line: #808080;
+      --text: #444444;
+    }
+
+    /* ---------- page layout ---------- */
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Segoe UI", sans-serif;
+      font-size: 12px;
+      overflow: hidden;
+    }
+    #container {
+      display: flex;
+      flex-direction: row;
+      width: 100%; height: 100%;
+    }
+    #diagram-wrap {
+      flex: 1 1 auto;
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+    }
+    #diagram {
+      display: block;
+      width: 100%; height: 100%;
+    }
+
+    /* ---------- right-side data pane ---------- */
+    #data-pane {
+      flex: 0 0 210px;
+      border-left: 1px solid #d0d0d0;
+      background: var(--bg);
+      padding: 10px 10px;
+      overflow-y: auto;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #data-pane h3 {
+      margin: 0 0 5px 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 3px;
+    }
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--fg);
+      padding: 1px 0;
+    }
+    .data-row .lbl { color: var(--text); white-space: nowrap; }
+    .data-row .val { font-weight: 600; text-align: right; }
+    #hover-section { display: none; }
+    #legend-section { margin-top: auto; }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+    .legend-swatch {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ---------- diagram background curves ---------- */
+    .axis path, .axis line { stroke: var(--line); shape-rendering: crispEdges; }
+    .axis text             { fill: var(--text); }
+    .grid line             { stroke: var(--line); stroke-dasharray: 2,3; opacity: 0.35; }
+    .rh-curve              { fill: none; stroke: var(--line); stroke-width: 1; opacity: 0.55; }
+    .rh-curve.rh-50        { stroke: var(--line); stroke-width: 2; opacity: 0.75; }
+    .isotherm              { fill: none; stroke: var(--line); stroke-width: 0.8; opacity: 0.55; }
+    .isotherm-fine         { fill: none; stroke: var(--line); stroke-width: 0.3; opacity: 0.30; }
+    .fine-grid-line        { stroke: var(--line); stroke-width: 0.3; opacity: 0.20; }
+    .saturation-curve      { fill: none; stroke: var(--line); stroke-width: 2.5; opacity: 0.9; }
+
+    /* ---------- series connecting lines ---------- */
+    .series-line { fill: none; stroke-width: 2; opacity: 0.85; }
+    .series-line.highlighted { stroke-width: 3.5; opacity: 1; }
+
+    /* ---------- cross-medium link lines (e.g. WRG) ---------- */
+    /* To adjust the link style, change stroke-dasharray or stroke below. */
+    .link-line {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 1.5;
+      stroke-dasharray: 5,3;
+      opacity: 0.7;
+    }
+    .link-line.highlighted { stroke: #555; stroke-width: 2; opacity: 1; }
+
+    /* Apparat-Hilfslinie: Out-Punkt → 100%-Wirkungsgradpunkt
+       (z.B. Luftkühler → ADP). Mediumsfarbe wird per inline-stroke gesetzt. */
+    .link-line.cooler-adp {
+      stroke-width: 1.6;
+      stroke-dasharray: 6,4;
+      opacity: 0.75;
+    }
+
+    /* Umluftklappe: Abgriff → Mischpunkt (orange, gestrichelt). */
+    .link-line.umluft {
+      stroke-width: 1.8;
+      stroke-dasharray: 6,4;
+      opacity: 0.9;
+    }
+
+    /* ---------- data points ---------- */
+    .point circle {
+      r: 5;
+      stroke: #fff;
+      stroke-width: 1.5;
+      cursor: pointer;
+    }
+    .point circle.highlighted { r: 8; stroke-width: 2; }
+    .point text { font-size: 10px; pointer-events: none; fill: var(--fg); }
+
+    /* Draggable points: grab cursor and highlight while dragging */
+    .point.draggable circle { cursor: grab; }
+    .point.dragging  circle { cursor: grabbing !important; }
+    .point.dragging  circle { r: 8; stroke-width: 2; }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <!-- SVG diagram (left) -->
+    <div id="diagram-wrap">
+      <svg id="diagram"></svg>
+    </div>
+
+    <!-- Data pane (right) -->
+    <div id="data-pane">
+      <!-- Drag-active panel – shown while the user drags a draggable point -->
+      <div id="drag-section" style="display:none">
+        <h3 id="drag-medium-lbl">Drag</h3>
+        <div id="drag-rows"></div>
+      </div>
+
+      <!-- Hover details – shown only while the cursor is over a point -->
+      <div id="hover-section">
+        <h3 id="hover-medium-lbl">Punkt</h3>
+        <div id="hover-rows"></div>
+      </div>
+
+      <!-- Axis key -->
+      <div id="axis-section">
+        <h3>Achsen</h3>
+        <div class="data-row"><span class="lbl">Horizontal</span><span class="val">x [g/kg]</span></div>
+        <div class="data-row"><span class="lbl">Vertikal</span><span class="val">T [°C]</span></div>
+        <div class="data-row"><span class="lbl">Diagonale</span><span class="val">h [kJ/kg]</span></div>
+        <div class="data-row"><span class="lbl">Kurven</span><span class="val">φ [%]</span></div>
+      </div>
+
+      <!-- Medium legend – pinned to the bottom of the data pane -->
+      <div id="legend-section">
+        <h3>Legende</h3>
+        <div id="legend-items"></div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    D3 v7 – offline-first: loads from the bundled local copy at
+    Assets/Web/lib/d3.min.js (relative to this file), with a CDN fallback.
+  -->
+  <script src="lib/d3.min.js"></script>
+  <script>
+    if (typeof d3 === 'undefined') {
+      // Local copy not found – fall back to CDN.
+      document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"><\/script>');
+    }
+  </script>
+
+  <script>
+    // =========================================================================
+    //  Configuration
+    //  Adjust these values to change the default view range and helper-line
+    //  density. hLines and rhSteps can be freely extended or reduced.
+    // =========================================================================
+    const CFG = {
+      pad:        { top: 24, right: 55, bottom: 48, left: 60 },
+      xMin:         0,    // g/kg – absolute humidity, horizontal axis
+      xMax:        30,    // limited to ~30 g/kg per requirement
+      tMin:       -20,    // °C – temperature, vertical axis (bottom)
+      tMax:        55,    // °C – temperature, vertical axis (top)
+      // Enthalpy guide lines drawn as diagonal lines (upper-left → lower-right).
+      // Extend CFG.hLines to add more guide lines.
+      hLines:     [-10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90],
+      // Relative-humidity guide curves.
+      // Extend CFG.rhSteps to add more humidity curves.
+      rhSteps:    [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+      // Fine grid steps – change these values to adjust the fine grid density.
+      // tStep: spacing in °C between fine temperature isotherms (1 = one per degree).
+      // xStep: spacing in g/kg between fine absolute-humidity grid lines.
+      // hStep: spacing in kJ/kg between fine enthalpy isolines.
+      tStep:      1,    // °C   – e.g. change to 2 for one line per 2 °C
+      xStep:      1,    // g/kg – e.g. change to 2 for one line per 2 g/kg
+      hStep:      5,    // kJ/kg – e.g. change to 2 for one line per 2 kJ/kg
+    };
+
+    // Medium colours – must match the CSS classes above AND the WPF App.xaml
+    // brushes (BrushAUL, BrushABL, …).
+    const MEDIUM_COLOR = {
+      Aussenluft: '#43A047',  // Grün  (AUL)
+      Abluft:     '#FDD835',  // Gelb  (ABL)
+      Zuluft:     '#E53935',  // Rot   (ZUL)
+      Fortluft:   '#795548',  // Braun (FOL)
+    };
+    const MEDIUM_LABEL = {
+      Aussenluft: 'Außenluft',
+      Abluft:     'Abluft',
+      Zuluft:     'Zuluft',
+      Fortluft:   'Fortluft',
+    };
+
+    // =========================================================================
+    //  Psychrometric helpers
+    //  Mirror of Psychrometrics.cs – keep both in sync when changing formulas.
+    //  All chart-geometry callers pass _ambientPressure_hPa so that the diagram
+    //  uses the same pressure basis as the backend.  The default parameter
+    //  (1013.25 hPa) is retained only as a safe fallback for standalone use.
+    // =========================================================================
+
+    /** Saturation vapour pressure [hPa] via Magnus formula */
+    function pvSat_hPa(t_C) {
+      return 6.1078 * Math.exp(17.269 * t_C / (237.29 + t_C));
+    }
+
+    /** Absolute humidity [g/kg] for T [°C] and φ [%] */
+    function absHumidity_gPerKg(t_C, rh_pct, p_hPa = 1013.25) {
+      const pvs = pvSat_hPa(t_C);
+      const pv  = (rh_pct / 100) * pvs;
+      const W   = 0.6219 * pv / (p_hPa - pv);
+      return Math.max(0, W * 1000);
+    }
+
+    /** Specific enthalpy [kJ/kg] from T [°C] and x [g/kg] */
+    function enthalpy_kJPerKg(t_C, x_gPerKg) {
+      const x = x_gPerKg / 1000;           // kg/kg
+      return 1.006 * t_C + x * (2501 + 1.86 * t_C);
+    }
+
+    /**
+     * Temperature [°C] for fixed enthalpy h [kJ/kg] and absolute humidity x [g/kg].
+     * Inverse of enthalpy_kJPerKg with respect to T.
+     * h = 1.006·T + x/1000·(2501 + 1.86·T)  →  T = (h − 2501·x/1000) / (1.006 + 1.86·x/1000)
+     */
+    function temp_C_fromH_x(h_kJPerKg, x_gPerKg) {
+      const denom = 1.006 + 1.86 * x_gPerKg / 1000;
+      if (denom <= 1e-9) return NaN;
+      return (h_kJPerKg - 2501 * x_gPerKg / 1000) / denom;
+    }
+
+    /**
+     * Temperature [°C] for fixed absolute humidity x [g/kg] and relative humidity φ [%].
+     * Inverse of absHumidity_gPerKg with respect to T, solved by bisection.
+     * Returns NaN if no solution exists in [-60, 120] °C.
+     */
+    function temp_C_fromX_rh(x_gPerKg, rh_pct, p_hPa = 1013.25) {
+      const f = t => absHumidity_gPerKg(t, rh_pct, p_hPa) - x_gPerKg;
+      const flo = f(-60), fhi = f(120);
+      if (flo * fhi > 0) return NaN;
+      let lo = -60, hi = 120;
+      for (let iter = 0; iter < 60; iter++) {
+        const mid = (lo + hi) / 2;
+        if (f(mid) * flo < 0) hi = mid; else lo = mid;
+      }
+      return (lo + hi) / 2;
+    }
+
+    /**
+     * Intersection [x, T] of an enthalpy isoline (h = const) with the saturation
+     * curve (φ = 100 %).  Returns null if no intersection exists in plot range.
+     */
+    function saturationEnthalpyIntersection(h_kJPerKg) {
+      // f(T) = temp_C_fromH_x(h, absHumidity_gPerKg(T, 100)) − T = 0
+      const f = t => temp_C_fromH_x(h_kJPerKg, absHumidity_gPerKg(t, 100, _ambientPressure_hPa)) - t;
+      const lo0 = -50, hi0 = 100;
+      const flo = f(lo0), fhi = f(hi0);
+      if (isNaN(flo) || isNaN(fhi) || flo * fhi > 0) return null;
+      let lo = lo0, hi = hi0;
+      for (let iter = 0; iter < 60; iter++) {
+        const mid = (lo + hi) / 2;
+        const fm = f(mid);
+        if (isNaN(fm)) break;
+        if (fm * flo < 0) hi = mid; else lo = mid;
+      }
+      const T_sat = (lo + hi) / 2;
+      const x_sat = absHumidity_gPerKg(T_sat, 100, _ambientPressure_hPa);
+      return [x_sat, T_sat];
+    }
+
+    /**
+     * Find the temperature [°C] at which the RH curve for `rh` exits the right
+     * boundary of the plot (x = CFG.xMax).  Returns null if the curve stays
+     * within xMax over the entire temperature range tMin…tMax.
+     */
+    function rhExitTemp(rh) {
+      if (absHumidity_gPerKg(CFG.tMax, rh, _ambientPressure_hPa) <= CFG.xMax) return null;
+      let lo = CFG.tMin, hi = CFG.tMax;
+      const flo = absHumidity_gPerKg(lo, rh, _ambientPressure_hPa) - CFG.xMax;
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) / 2;
+        if ((absHumidity_gPerKg(mid, rh, _ambientPressure_hPa) - CFG.xMax) * flo < 0) hi = mid; else lo = mid;
+      }
+      return (lo + hi) / 2;
+    }
+
+    // =========================================================================
+    //  SVG setup – drawing layers (back to front)
+    // =========================================================================
+    const svg = d3.select('#diagram');
+    const pad = CFG.pad;
+
+    const layerFineGrid = svg.append('g').attr('class', 'layer-fine-grid');
+    const layerGrid    = svg.append('g').attr('class', 'layer-grid');
+    const layerRh      = svg.append('g').attr('class', 'layer-rh');
+    const layerIsoFine = svg.append('g').attr('class', 'layer-isotherms-fine');
+    const layerIso     = svg.append('g').attr('class', 'layer-isotherms');
+    const layerSat     = svg.append('g').attr('class', 'layer-sat');
+    const layerLinks   = svg.append('g').attr('class', 'layer-links');
+    const layerSeries  = svg.append('g').attr('class', 'layer-series');
+    const layerPoints  = svg.append('g').attr('class', 'layer-points');
+    const layerAxes    = svg.append('g').attr('class', 'layer-axes');
+    // Labels layer is intentionally NOT clipped so labels near the boundary are fully visible.
+    const layerLabels  = svg.append('g').attr('class', 'layer-labels');
+
+    // Inner plot dimensions (updated on every resize)
+    let scX, scT, W, H;
+
+    // Runtime data – replaced entirely by each updateDiagram() call
+    let _seriesData = [];  // Array<{ medium, points: [{t, x, rh, label, details, deviceId, draggable, dragConstraint}] }>
+    let _links      = [];  // Array<{ label, fromT_C, fromX_gPerKg, toT_C, toX_gPerKg }>
+
+    // Ambient pressure [hPa] provided by the backend from project installation
+    // altitude. All psychrometric chart geometry uses this value so that the
+    // diagram is consistent with the backend calculation.  Falls back to
+    // standard sea-level pressure when the payload does not include it.
+    let _ambientPressure_hPa = 1013.25;
+
+    // -------------------------------------------------------------------------
+    // Drag support
+    // Draggable points (draggable:true in the JSON) use D3 drag behaviour.
+    // During a drag the point is moved live (JS-side constraint applied) and
+    // the series connecting line is updated in-place, without a full redraw.
+    // On drag-end a dragCommit message is posted to the C# host via the
+    // WebView2 host-object bridge (window.chrome.webview.postMessage), which
+    // calls SchemaViewModel.ApplyHxPointEdit() and triggers a new updateDiagram.
+    // -------------------------------------------------------------------------
+
+    // State while a drag interaction is in progress.  null = no drag active.
+    let _dragState = null;
+    // {
+    //   refIdx   : number        – index into _seriesRefs
+    //   ptIdx    : number        – index within the series' pts array
+    //   medium   : string
+    //   linePath : D3 selection  – the <path> connecting the series points
+    //   ptGrp    : D3 selection  – the dragged .point group element
+    //   ptData   : object        – original point data (never mutated)
+    //   lineGen  : function      – d3.line() generator (shared)
+    //   pts      : Array         – series points (read-only reference)
+    //   previewT : number        – current drag preview temperature [°C]
+    //   previewX : number        – current drag preview humidity    [g/kg]
+    // }
+
+    // Rendering references rebuilt on every drawSeries() call.
+    // Allows O(1) updates to individual elements during drag.
+    let _seriesRefs = [];
+    // Array<{
+    //   medium   : string,
+    //   pts      : Array,          – series points array
+    //   linePath : D3 selection,   – <path> connecting-line element
+    //   ptGroups : Array<D3 sel>,  – one per point, in pts order
+    //   lineGen  : function,       – d3.line() generator
+    // }>
+
+    // =========================================================================
+    //  Scales & resize
+    // =========================================================================
+    function computeSize() {
+      const el = document.getElementById('diagram');
+      W = el.clientWidth  - pad.left - pad.right;
+      H = el.clientHeight - pad.top  - pad.bottom;
+      if (W < 10) W = 400;
+      if (H < 10) H = 300;
+    }
+
+    function buildScales() {
+      // Horizontal axis: x (absolute humidity) [g/kg]
+      scX = d3.scaleLinear().domain([CFG.xMin, CFG.xMax]).range([0, W]);
+      // Vertical axis: T (temperature) [°C] – higher T at top
+      scT = d3.scaleLinear().domain([CFG.tMin, CFG.tMax]).range([H, 0]);
+    }
+
+    /** Map an air-state (t [°C], x [g/kg]) to SVG pixel coordinates. */
+    function toSvg(t_C, x_gPerKg) {
+      return { px: scX(x_gPerKg), py: scT(t_C) };
+    }
+
+    // =========================================================================
+    //  Background drawing
+    // =========================================================================
+    function drawAxes() {
+      layerAxes.selectAll('*').remove();
+
+      const axisX = d3.axisBottom(scX).ticks(8);
+      const axisT = d3.axisLeft(scT).ticks(8);
+
+      // Horizontal axis: absolute humidity x [g/kg]
+      layerAxes.append('g')
+        .attr('class', 'axis axis-x')
+        .attr('transform', `translate(${pad.left},${pad.top + H})`)
+        .call(axisX)
+        .append('text')
+          .attr('x', W / 2).attr('y', 40)
+          .attr('fill', 'var(--text)').attr('text-anchor', 'middle')
+          .text('Absolute Feuchte  x  [g/kg]');
+
+      // Vertical axis: temperature T [°C]
+      layerAxes.append('g')
+        .attr('class', 'axis axis-t')
+        .attr('transform', `translate(${pad.left},${pad.top})`)
+        .call(axisT)
+        .append('text')
+          .attr('transform', 'rotate(-90)')
+          .attr('x', -H / 2).attr('y', -48)
+          .attr('fill', 'var(--text)').attr('text-anchor', 'middle')
+          .text('Temperatur  T  [°C]');
+    }
+
+    function drawGrid() {
+      layerGrid.selectAll('*').remove();
+      const g = layerGrid.append('g')
+        .attr('class', 'grid')
+        .attr('transform', `translate(${pad.left},${pad.top})`);
+
+      // Vertical grid lines (x)
+      scX.ticks(8).forEach(x => {
+        g.append('line')
+          .attr('x1', scX(x)).attr('x2', scX(x))
+          .attr('y1', 0).attr('y2', H);
+      });
+      // Horizontal grid lines (T)
+      scT.ticks(8).forEach(t => {
+        g.append('line')
+          .attr('x1', 0).attr('x2', W)
+          .attr('y1', scT(t)).attr('y2', scT(t));
+      });
+    }
+
+    /**
+     * Fine grid lines: one thin horizontal line per CFG.tStep degrees and one
+     * thin vertical line per CFG.xStep g/kg.
+     * Adjust CFG.tStep / CFG.xStep to change the density.
+     */
+    function drawFineGrid() {
+      layerFineGrid.selectAll('*').remove();
+      const g = layerFineGrid.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+
+      // Fine horizontal lines – one per tStep °C
+      const tFirst = Math.ceil(CFG.tMin / CFG.tStep) * CFG.tStep;
+      for (let t = tFirst; t <= CFG.tMax + 1e-9; t += CFG.tStep) {
+        g.append('line')
+          .attr('class', 'fine-grid-line')
+          .attr('x1', 0).attr('x2', W)
+          .attr('y1', scT(t)).attr('y2', scT(t));
+      }
+
+      // Fine vertical lines – one per xStep g/kg
+      const xFirst = Math.ceil(CFG.xMin / CFG.xStep) * CFG.xStep;
+      for (let x = xFirst; x <= CFG.xMax + 1e-9; x += CFG.xStep) {
+        g.append('line')
+          .attr('class', 'fine-grid-line')
+          .attr('x1', scX(x)).attr('x2', scX(x))
+          .attr('y1', 0).attr('y2', H);
+      }
+    }
+
+    /**
+     * Fine enthalpy isolines: draws thin diagonal lines for every CFG.hStep
+     * kJ/kg, including values not already covered by CFG.hLines.
+     * Adjust CFG.hStep to change the density.
+     */
+    function drawFineEnthalpyLines() {
+      layerIsoFine.selectAll('*').remove();
+      const g = layerIsoFine.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+
+      // Determine range from visible hLines
+      const allH = CFG.hLines;
+      const hMin = Math.min(...allH);
+      const hMax = Math.max(...allH);
+      const hLineSet = new Set(allH);
+
+      const steps = 60;
+
+      const hFirst = Math.ceil(hMin / CFG.hStep) * CFG.hStep;
+      for (let hVal = hFirst; hVal <= hMax + 1e-9; hVal += CFG.hStep) {
+        const hRounded = Math.round(hVal * 1e6) / 1e6;
+        if (hLineSet.has(hRounded)) continue; // already drawn as a major line
+
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const x = CFG.xMin + (CFG.xMax - CFG.xMin) * i / steps;
+          const t = temp_C_fromH_x(hRounded, x);
+          if (isNaN(t)) continue;
+          if (t < CFG.tMin - 1 || t > CFG.tMax + 1) continue;
+          pts.push([x, t]);
+        }
+        if (pts.length < 2) continue;
+
+        const line = d3.line().x(d => scX(d[0])).y(d => scT(d[1]));
+        g.append('path').datum(pts).attr('class', 'isotherm-fine').attr('d', line);
+      }
+    }
+
+    /**
+     * Enthalpy guide lines: for fixed h, T = (h − 2501·x/1000) / (1.006 + 1.86·x/1000)
+     * is a slightly curved function of x, producing diagonal lines sloping from
+     * upper-left to lower-right in T-x space.
+     * Add more enthalpy values to CFG.hLines to draw additional guide lines.
+     */
+    function drawEnthalpyLines() {
+      layerIso.selectAll('*').remove();
+      const g = layerIso.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+      const steps = 100;
+
+      CFG.hLines.forEach(hVal => {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const x = CFG.xMin + (CFG.xMax - CFG.xMin) * i / steps;
+          const t = temp_C_fromH_x(hVal, x);
+          if (isNaN(t)) continue;
+          // Allow a small margin outside the view so lines reach the edge
+          if (t < CFG.tMin - 1 || t > CFG.tMax + 1) continue;
+          pts.push([x, t]);
+        }
+        if (pts.length < 2) return;
+
+        const line = d3.line()
+          .x(d => scX(d[0]))
+          .y(d => scT(d[1]));
+
+        // Reuse the .isotherm CSS class (yellow-ish diagonal styling)
+        g.append('path').datum(pts).attr('class', 'isotherm').attr('d', line);
+
+        // Place label below the saturation curve at the intersection of this
+        // enthalpy isoline with φ=100 %, following the arc of the saturation curve.
+        const intersection = saturationEnthalpyIntersection(hVal);
+        if (intersection) {
+          const [ix, iT] = intersection;
+          // Only label if the intersection is within the plot ranges
+          if (ix >= CFG.xMin && ix <= CFG.xMax && iT >= CFG.tMin && iT <= CFG.tMax) {
+            // Compute tangent angle of enthalpy isoline at the intersection point
+            // so the label is rotated to lie along the line
+            const dx = 0.3; // g/kg – small step for tangent estimation
+            const x2 = Math.min(ix + dx, CFG.xMax);
+            const t2 = temp_C_fromH_x(hVal, x2);
+            const px1 = scX(ix),  py1 = scT(iT);
+            const px2 = scX(x2),  py2 = scT(isNaN(t2) ? iT : t2);
+            const angle = Math.atan2(py2 - py1, px2 - px1) * 180 / Math.PI;
+
+            // Offset label ~8 px below the intersection in screen coords
+            // (positive screen-y = lower temperature in the diagram = below the sat. curve)
+            const lx = pad.left + px1;
+            const ly = pad.top  + py1 + 8;
+
+            layerLabels.append('text')
+              .attr('x', lx)
+              .attr('y', ly)
+              .attr('fill', 'var(--line)')
+              .attr('font-size', '10px')
+              .attr('text-anchor', 'middle')
+              .attr('dominant-baseline', 'middle')
+              .attr('opacity', '0.75')
+              .attr('transform', `rotate(${angle}, ${lx}, ${ly})`)
+              .text(`${hVal}`);
+          }
+        } else {
+          // Fallback: label at the left edge when no saturation intersection exists
+          const tAtXmin = temp_C_fromH_x(hVal, CFG.xMin);
+          const labelX = (!isNaN(tAtXmin) && tAtXmin >= CFG.tMin && tAtXmin <= CFG.tMax)
+            ? CFG.xMin : pts[0][0];
+          const labelT = (!isNaN(tAtXmin) && tAtXmin >= CFG.tMin && tAtXmin <= CFG.tMax)
+            ? tAtXmin : pts[0][1];
+          const lx = pad.left + scX(labelX) - 2;
+          const ly = pad.top  + scT(labelT) - 4;
+          layerLabels.append('text')
+            .attr('x', Math.max(2, lx))
+            .attr('y', Math.max(12, Math.min(pad.top + H + pad.bottom - 2, ly)))
+            .attr('fill', 'var(--line)')
+            .attr('font-size', '10px')
+            .attr('text-anchor', 'end')
+            .attr('opacity', '0.75')
+            .text(`${hVal}`);
+        }
+      });
+
+      // Add a single "h [kJ/kg]" legend label along the enthalpy isolines.
+      // It is placed below the lowest enthalpy line label (near the saturation
+      // curve) so that readers can identify what the diagonal isolines represent.
+      const lowestH = Math.min(...CFG.hLines);
+      const lowestIntersection = saturationEnthalpyIntersection(lowestH);
+      if (lowestIntersection) {
+        const [ix, iT] = lowestIntersection;
+        if (ix >= CFG.xMin && ix <= CFG.xMax && iT >= CFG.tMin && iT <= CFG.tMax) {
+          const dx = 0.3;
+          const x2 = Math.min(ix + dx, CFG.xMax);
+          const t2 = temp_C_fromH_x(lowestH, x2);
+          const px1 = scX(ix), py1 = scT(iT);
+          const px2 = scX(x2), py2 = scT(isNaN(t2) ? iT : t2);
+          const angle = Math.atan2(py2 - py1, px2 - px1) * 180 / Math.PI;
+          const lx = pad.left + px1;
+          const ly = pad.top  + py1 + 20; // a bit further below the value label
+          layerLabels.append('text')
+            .attr('x', lx)
+            .attr('y', ly)
+            .attr('fill', 'var(--line)')
+            .attr('font-size', '9px')
+            .attr('text-anchor', 'middle')
+            .attr('dominant-baseline', 'middle')
+            .attr('opacity', '0.65')
+            .attr('transform', `rotate(${angle}, ${lx}, ${ly})`)
+            .text('h [kJ/kg]');
+        }
+      }
+    }
+
+    /**
+     * Relative-humidity curves: for fixed φ, scan T from tMin to tMax and
+     * compute x(T, φ) = absHumidity_gPerKg(T, φ).  This produces naturally
+     * monotonic, smooth curves without kinks.  The clip-path on layerRh clips
+     * any portion extending beyond xMax so all curves share a consistent
+     * right-hand boundary.
+     */
+    function drawRhCurves() {
+      layerRh.selectAll('*').remove();
+      const g = layerRh.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+      const steps = 120; // finer grid for smoother CatmullRom curves
+
+      // Pass 1: draw curves and collect raw label positions
+      const labelData = [];
+      CFG.rhSteps.forEach(rh => {
+        const pts = [];
+        // Iterate over T from tMin to tMax; x = absHumidity(T, φ) is
+        // monotonically increasing in T, so the resulting curve is smooth and
+        // free of kinks regardless of the RH value.
+        for (let i = 0; i <= steps; i++) {
+          const t = CFG.tMin + (CFG.tMax - CFG.tMin) * i / steps;
+          const x = absHumidity_gPerKg(t, rh, _ambientPressure_hPa);
+          pts.push([x, t]);
+        }
+        if (pts.length < 2) return;
+
+        const line = d3.line()
+          .x(d => scX(d[0]))
+          .y(d => scT(d[1]))
+          .curve(d3.curveCatmullRom);
+
+        const curveClass = rh === 50 ? 'rh-curve rh-50' : 'rh-curve';
+        g.append('path').datum(pts).attr('class', curveClass).attr('d', line);
+
+        // Label position: place outside the right boundary of the plot so the
+        // labels are always visible and not covered by data (mirrors the way the
+        // "Temperatur" axis label is placed outside the plot area).
+        // For curves that exit the right edge (x = xMax at some T), the label
+        // y-coordinate comes from rhExitTemp(); for curves that never reach xMax
+        // (low RH at the top), fall back to the topmost visible point.
+        const tExit = rhExitTemp(rh);
+        const isBold = rh === 50 || rh === 100;
+        let rawLy;
+        if (tExit !== null && tExit >= CFG.tMin && tExit <= CFG.tMax) {
+          rawLy = pad.top + scT(tExit);
+        } else {
+          // Fallback: use topmost (lowest y) visible point
+          const visiblePts = pts.filter(p => p[0] <= CFG.xMax && p[1] <= CFG.tMax + 0.1);
+          if (visiblePts.length < 1) return;
+          const topPt = visiblePts[visiblePts.length - 1]; // highest T = lowest y
+          rawLy = pad.top + scT(topPt[1]);
+        }
+
+        const lx = pad.left + W + 6; // just outside the right edge of the plot
+        const ly = Math.max(pad.top + 8, Math.min(pad.top + H - 8, rawLy));
+        // anchorLy is the actual curve exit position (before any anti-overlap
+        // nudging) – used as the start point for the leader line so that the
+        // visual connection to the curve is always correct.
+        const anchorLy = Math.max(pad.top, Math.min(pad.top + H, rawLy));
+
+        labelData.push({ rh, lx, ly, anchorLy, isBold });
+      });
+
+      // Pass 2: anti-overlap – sort by y, then nudge downward where needed
+      const LABEL_MIN_GAP = 14; // px – minimum vertical distance between labels
+      labelData.sort((a, b) => a.ly - b.ly);
+      for (let i = 1; i < labelData.length; i++) {
+        if (labelData[i].ly - labelData[i - 1].ly < LABEL_MIN_GAP) {
+          labelData[i].ly = labelData[i - 1].ly + LABEL_MIN_GAP;
+        }
+      }
+      // Reverse pass: if nudging downward pushed a label below the plot, pull
+      // it back and shift the label above it upward.
+      for (let i = labelData.length - 1; i >= 0; i--) {
+        if (labelData[i].ly > pad.top + H - 8) {
+          labelData[i].ly = pad.top + H - 8;
+        }
+        if (i > 0 && labelData[i].ly - labelData[i - 1].ly < LABEL_MIN_GAP) {
+          labelData[i - 1].ly = labelData[i].ly - LABEL_MIN_GAP;
+        }
+      }
+      // Final clamp to top margin after reverse pass
+      for (const d of labelData) {
+        d.ly = Math.max(pad.top + 8, d.ly);
+      }
+
+      // Pass 3: render leader lines then labels with semi-transparent backgrounds
+      // The leader line connects the anchor (where the curve meets the right plot
+      // boundary) to the final label position so the curve–label association is
+      // always unambiguous even after anti-overlap nudging.
+      const anchorX = pad.left + W; // right boundary of the plot area
+      const labelG = layerLabels.append('g');
+      labelData.forEach(d => {
+        // Approximate text dimensions – "100 %" at 11 px is the widest label;
+        // using a slightly generous width avoids expensive getBBox() calls.
+        const fs      = d.isBold ? 11 : 10;
+        const approxW = 30; // px – generous enough for "100 %" at 11 px
+        const approxH = fs + 2;
+
+        // Leader line: from curve anchor (right edge of plot) to label start.
+        // Always drawn so the curve–label association is consistent across all
+        // labels regardless of whether anti-overlap nudging shifted them.
+        const leaderOpacity = d.isBold ? 0.55 : 0.40;
+        if (Math.abs(d.anchorLy - d.ly) > 1) {
+          labelG.append('line')
+            .attr('x1', anchorX)
+            .attr('y1', d.anchorLy)
+            .attr('x2', d.lx - 2)
+            .attr('y2', d.ly)
+            .attr('stroke', 'var(--line)')
+            .attr('stroke-width', 0.8)
+            .attr('opacity', leaderOpacity);
+        } else {
+          // Anchor and label are aligned – draw a short horizontal tick to
+          // maintain a consistent visual connection to every curve.
+          labelG.append('line')
+            .attr('x1', anchorX)
+            .attr('y1', d.ly)
+            .attr('x2', d.lx - 2)
+            .attr('y2', d.ly)
+            .attr('stroke', 'var(--line)')
+            .attr('stroke-width', 0.8)
+            .attr('opacity', leaderOpacity);
+        }
+
+        labelG.append('rect')
+          .attr('x', d.lx - 1)
+          .attr('y', d.ly - approxH / 2 - 1)
+          .attr('width',  approxW + 2)
+          .attr('height', approxH + 2)
+          .attr('fill', 'var(--bg)')
+          .attr('opacity', 0.65)
+          .attr('rx', 2);
+
+        labelG.append('text')
+          .attr('x', d.lx)
+          .attr('y', d.ly)
+          .attr('fill', 'var(--line)')
+          .attr('font-size', `${fs}px`)
+          .attr('font-weight', d.isBold ? '600' : 'normal')
+          .attr('dominant-baseline', 'middle')
+          .attr('opacity', d.isBold ? '0.9' : '0.75')
+          .text(`${d.rh} %`);
+      });
+    }
+
+    function drawSaturationCurve() {
+      layerSat.selectAll('*').remove();
+      const g = layerSat.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+      const pts = [];
+      for (let i = 0; i <= 120; i++) {
+        // Extend 10 °C above tMax so the saturation curve reaches the top
+        // boundary; a smaller margin than RH curves suffices here because
+        // the saturation curve already exits the right boundary at moderate T.
+        const t = CFG.tMin + (CFG.tMax - CFG.tMin + 10) * i / 120;
+        const x = absHumidity_gPerKg(t, 100, _ambientPressure_hPa);
+        if (x < CFG.xMin - 0.1 || x > CFG.xMax + 0.1) continue;
+        if (t < CFG.tMin - 0.1 || t > CFG.tMax + 0.1) continue;
+        pts.push([x, t]);
+      }
+      const line = d3.line()
+        .x(d => scX(d[0])).y(d => scT(d[1])).curve(d3.curveCatmullRom);
+      g.append('path').datum(pts).attr('class', 'saturation-curve').attr('d', line);
+    }
+
+    // =========================================================================
+    //  Link lines – cross-medium connections (e.g. heat-recovery unit)
+    //  To change the visual style, edit the .link-line CSS class above or the
+    //  attrs set in this function.  To add arrow markers, define a <marker>
+    //  in the SVG <defs> and set marker-end on the appended <line>.
+    // =========================================================================
+    function drawLinks() {
+      layerLinks.selectAll('*').remove();
+      if (!_links || _links.length === 0) return;
+
+      const g = layerLinks.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+
+      _links.forEach((lk, i) => {
+        const a = toSvg(lk.fromT_C, lk.fromX_gPerKg);
+        const b = toSvg(lk.toT_C,   lk.toX_gPerKg);
+
+        // Stilauswahl je nach Linientyp – Default = klassische WRG-Linie.
+        // "cooler-adp" und "umluft" werden vom C#-Backend zusätzlich erzeugt
+        // (siehe SchemaViewModel.UpdateHxOutputs) und hier visuell unterschieden.
+        const kind = lk.kind || 'wrg';
+        const cls  = kind === 'cooler-adp' ? 'link-line cooler-adp'
+                   : kind === 'umluft'     ? 'link-line umluft'
+                   : 'link-line';
+
+        const line = g.append('line')
+          .attr('class', cls)
+          .attr('data-link-idx', i)
+          .attr('data-link-kind', kind)
+          .attr('x1', a.px).attr('y1', a.py)
+          .attr('x2', b.px).attr('y2', b.py);
+
+        // Optionaler Farb-Override aus dem Payload (z.B. Mediumsfarbe für ADP,
+        // Orange für Umluft). Fällt auf das CSS (--line) zurück, wenn null.
+        if (lk.color) line.attr('stroke', lk.color);
+
+        // Optional label near the midpoint of the link
+        if (lk.label) {
+          const labelColor = lk.color || 'var(--line)';
+          g.append('text')
+            .attr('x', (a.px + b.px) / 2 + 4)
+            .attr('y', (a.py + b.py) / 2 - 4)
+            .attr('fill', labelColor)
+            .attr('font-size', '9px')
+            .text(lk.label);
+        }
+      });
+    }
+
+    // =========================================================================
+    //  Series rendering – connecting lines + labelled dots
+    // =========================================================================
+    function drawSeries() {
+      layerSeries.selectAll('*').remove();
+      layerPoints.selectAll('*').remove();
+
+      // Rebuild series rendering references on every redraw.
+      // Any active drag is automatically cancelled because _dragState.ptGrp
+      // now points to a removed element; the next pointer event clears it.
+      _seriesRefs = [];
+
+      if (!_seriesData || _seriesData.length === 0) return;
+
+      const gS = layerSeries.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+      const gP = layerPoints.append('g').attr('transform', `translate(${pad.left},${pad.top})`);
+
+      // Shared line generator – plots directly in T-x space
+      const lineGen = d3.line()
+        .x(d => scX(d.x))
+        .y(d => scT(d.t))
+        .defined(d => d.t != null && d.x != null);
+
+      _seriesData.forEach((series, seriesIdx) => {
+        const color = MEDIUM_COLOR[series.medium] || '#777';
+        const pts   = series.points;
+        if (!pts || pts.length === 0) return;
+
+        // Connecting line between consecutive points of the same medium
+        const linePath = gS.append('path')
+          .datum(pts)
+          .attr('class', `series-line medium-${series.medium}`)
+          .attr('data-medium', series.medium)
+          .attr('d', lineGen)
+          .attr('stroke', color);
+
+        // Store per-series reference for in-place drag preview updates
+        const refEntry = { medium: series.medium, pts, linePath, ptGroups: [], lineGen };
+        _seriesRefs.push(refEntry);
+        const refIdx = _seriesRefs.length - 1;
+
+        // Individual dots with labels
+        pts.forEach((pt, ptIdx) => {
+          const { px, py } = toSvg(pt.t, pt.x);
+          const grp = gP.append('g')
+            .attr('class', `point medium-${series.medium}${pt.draggable ? ' draggable' : ''}`)
+            .attr('transform', `translate(${px},${py})`);
+
+          grp.append('circle')
+            .attr('fill', color)
+            .on('mouseover', function(evt) {
+              // Suppress hover tooltip while a drag is in progress
+              if (_dragState) return;
+              onPointOver(evt, pt, series.medium, linePath);
+            })
+            .on('mouseout', function() {
+              if (_dragState) return;
+              onPointOut(linePath);
+            });
+
+          // Label displayed next to the dot
+          if (pt.label) {
+            grp.append('text')
+              .attr('dx', 8).attr('dy', 4)
+              .attr('fill', color)
+              .text(pt.label);
+          }
+
+          // Store the group reference for drag preview updates
+          refEntry.ptGroups.push(grp);
+
+          // ---------------------------------------------------------------
+          // D3 drag behaviour – only attached to draggable points.
+          //
+          // Coordinate system note:
+          //   gP has transform="translate(pad.left, pad.top)".
+          //   D3 drag reports evt.x / evt.y in gP's local coordinate system,
+          //   which spans [0..W] × [0..H] – the same domain as scX / scT.
+          //   Therefore scX.invert(evt.x) gives x_gPerKg and
+          //   scT.invert(evt.y) gives T_C directly.
+          // ---------------------------------------------------------------
+          if (pt.draggable) {
+            grp.call(
+              d3.drag()
+                .filter(evt => evt.button === 0) // left-button only
+                .on('start', function(evt) {
+                  // Prevent panning or other SVG interactions from firing
+                  evt.sourceEvent.stopPropagation();
+
+                  _dragState = {
+                    refIdx,
+                    ptIdx,
+                    medium:   series.medium,
+                    linePath,
+                    ptGrp:    grp,
+                    ptData:   pt,
+                    lineGen,
+                    pts,
+                    previewT: pt.t,
+                    previewX: pt.x,
+                  };
+
+                  grp.classed('dragging', true);
+
+                  // Show drag data pane, hide hover pane
+                  const lbl = document.getElementById('drag-medium-lbl');
+                  if (lbl) {
+                    lbl.textContent = MEDIUM_LABEL[series.medium] || series.medium;
+                    lbl.style.color = color;
+                  }
+                  document.getElementById('drag-section').style.display = 'block';
+                  showHoverSection(false);
+                })
+                .on('drag', function(evt) {
+                  if (!_dragState
+                      || _dragState.ptIdx  !== ptIdx
+                      || _dragState.refIdx !== refIdx) return;
+
+                  // Convert SVG-local pixel coords to physical-state values
+                  const rawX = scX.invert(evt.x);
+                  const rawT = scT.invert(evt.y);
+
+                  // Apply device-specific process-line constraint
+                  let { t: ct, x: cx } = constrainDragPoint(pt, rawT, rawX);
+
+                  // Clamp to current axis limits
+                  ct = Math.max(CFG.tMin, Math.min(CFG.tMax, ct));
+                  cx = Math.max(CFG.xMin, Math.min(CFG.xMax, cx));
+
+                  // Saturation boundary: x cannot exceed x_sat(T)
+                  cx = Math.min(cx, absHumidity_gPerKg(ct, 100, _ambientPressure_hPa));
+                  cx = Math.max(0, cx);
+
+                  _dragState.previewT = ct;
+                  _dragState.previewX = cx;
+
+                  // Move the point group to the new position
+                  const { px: npx, py: npy } = toSvg(ct, cx);
+                  grp.attr('transform', `translate(${npx},${npy})`);
+
+                  // Update the series connecting line in-place
+                  const previewPts = pts.map((p, i) =>
+                    i === ptIdx ? { ...p, t: ct, x: cx } : p
+                  );
+                  linePath.attr('d', lineGen(previewPts));
+
+                  // Highlight any link lines connected to this point
+                  highlightLinksNear(cx, ct);
+
+                  // Update right-side data pane with live values
+                  const h = enthalpy_kJPerKg(ct, cx);
+                  const rowsEl = document.getElementById('drag-rows');
+                  if (rowsEl) {
+                    rowsEl.innerHTML = [
+                      { label: 'Bezeichnung', value: pt.label || '—' },
+                      { label: 'T',           value: `${ct.toFixed(1)} °C` },
+                      { label: 'x',           value: `${cx.toFixed(2)} g/kg` },
+                      { label: 'h',           value: `${h.toFixed(1)} kJ/kg` },
+                    ].map(r =>
+                      `<div class="data-row">
+                         <span class="lbl">${r.label}</span>
+                         <span class="val">${r.value}</span>
+                       </div>`
+                    ).join('');
+                  }
+                })
+                .on('end', function() {
+                  if (!_dragState) return;
+                  const { previewT, previewX, ptData } = _dragState;
+
+                  grp.classed('dragging', false);
+
+                  // Commit the drag to the C# backend via the WebView2 host-object
+                  // bridge.  The backend calls ApplyHxPointEdit() → RequestRecalc()
+                  // → HxSeries fires PropertyChanged → SendPointsToWebView() pushes
+                  // the refreshed diagram back via window.updateDiagram().
+                  if (ptData.deviceId != null
+                      && window.chrome && window.chrome.webview) {
+                    window.chrome.webview.postMessage(JSON.stringify({
+                      action:   'dragCommit',
+                      deviceId: ptData.deviceId,
+                      t:        previewT,
+                      x:        previewX,
+                    }));
+                  }
+
+                  // Reset UI state
+                  document.getElementById('drag-section').style.display = 'none';
+                  layerLinks.selectAll('.link-line').classed('highlighted', false);
+                  _dragState = null;
+                })
+            );
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    //  Hover & highlight
+    //  Extend onPointOver() to add animations or show additional overlays.
+    // =========================================================================
+
+    /** Called when the cursor enters a point circle. */
+    function onPointOver(evt, pt, medium, linePath) {
+      // Enlarge the hovered circle
+      d3.select(evt.currentTarget).classed('highlighted', true);
+      // Bold the series connecting line
+      if (linePath) linePath.classed('highlighted', true);
+      // Highlight any link lines connected to this point
+      highlightLinksNear(pt.x, pt.t);
+      // Update the right-side data pane
+      renderDataPane(pt, medium);
+      showHoverSection(true);
+    }
+
+    /** Called when the cursor leaves a point circle. */
+    function onPointOut(linePath) {
+      layerPoints.selectAll('circle').classed('highlighted', false);
+      layerSeries.selectAll('.series-line').classed('highlighted', false);
+      layerLinks.selectAll('.link-line').classed('highlighted', false);
+      showHoverSection(false);
+    }
+
+    /**
+     * Highlight link lines whose start or end point is within `tol` units of
+     * the given (x_gPerKg, t_C).  `tol` is in g/kg for x and °C for t.
+     * Adjust to widen or narrow the match radius independently per axis.
+     */
+    function highlightLinksNear(x_gPerKg, t_C, tol = 0.3) {
+      layerLinks.selectAll('.link-line').classed('highlighted', function () {
+        const i = +d3.select(this).attr('data-link-idx');
+        if (isNaN(i) || !_links[i]) return false;
+        const lk = _links[i];
+        const nearFrom = Math.abs(lk.fromX_gPerKg - x_gPerKg) < tol
+                      && Math.abs(lk.fromT_C       - t_C)     < tol;
+        const nearTo   = Math.abs(lk.toX_gPerKg   - x_gPerKg) < tol
+                      && Math.abs(lk.toT_C         - t_C)     < tol;
+        return nearFrom || nearTo;
+      });
+    }
+
+    // =========================================================================
+    //  Drag constraint helpers
+    //  Mirror the constraint logic in SchemaViewModel.TryConstrainHxDrag()
+    //  so that the live drag preview is accurate without a C# round-trip on
+    //  every pointer-move event.
+    //
+    //  Each constraint type corresponds to an ApparatTyp in the C# backend:
+    //    heater              → ApparatTyp.Lufterhitzer
+    //    cooler              → ApparatTyp.Luftkuehler
+    //    humidifier_adiabatic→ ApparatTyp.Befeuchter (Adiabat/Zerstäubung)
+    //    humidifier_steam    → ApparatTyp.Befeuchter (Dampf)
+    //    mixer               → ApparatTyp.Mischbox
+    //    free                → no constraint (axis limits only)
+    // =========================================================================
+
+    /**
+     * Project point (t, x) onto the segment from (at, ax) to (bt, bx),
+     * clamped so the result lies on the segment.  Returns { t, x }.
+     */
+    function dragProjectToSeg(t, x, at, ax, bt, bx) {
+      const dt = bt - at, dx = bx - ax;
+      const denom = dt * dt + dx * dx;
+      if (denom < 1e-12) return { t: at, x: ax };
+      const s = Math.max(0, Math.min(1, ((t - at) * dt + (x - ax) * dx) / denom));
+      return { t: at + s * dt, x: ax + s * dx };
+    }
+
+    /** Squared Euclidean distance in (t [°C], x [g/kg]) space. */
+    function dragDist2(t1, x1, t2, x2) {
+      return (t1 - t2) ** 2 + (x1 - x2) ** 2;
+    }
+
+    /**
+     * Physical moist-air mixing state at fraction f ∈ [0, 1].
+     * f = 0 → pure inlet state; f = 1 → pure tap (Umluft) state.
+     * Mixing is linear in both x (humidity ratio) and h (enthalpy); T is derived
+     * from the inverse enthalpy formula:
+     *   h = 1.006·T + W·(2501 + 1.86·T)  where W = x/1000 [kg/kg]
+     *   →  T = (h − 2501·W) / (1.006 + 1.86·W)
+     * This mirrors MixerCurve.GetMixStateAtFraction() in the C# backend.
+     *
+     * @param {number} f   – mixing fraction [0..1]
+     * @param {object} c   – drag constraint with inletT, inletX, tapT, tapX
+     * @returns {{ t: number, x: number }}
+     */
+    function mixStateAtFraction(f, c) {
+      f = Math.max(0, Math.min(1, f));
+      const hIn  = enthalpy_kJPerKg(c.inletT, c.inletX);
+      const hTap = enthalpy_kJPerKg(c.tapT,   c.tapX);
+
+      const xMix = (1 - f) * c.inletX + f * c.tapX;   // g/kg – linear
+      const hMix = (1 - f) * hIn       + f * hTap;     // kJ/kg – linear
+
+      const tMix = temp_C_fromH_x(hMix, xMix);
+      return { t: isNaN(tMix) ? c.inletT : tMix, x: xMix };
+    }
+
+    /**
+     * Finds the fraction f ∈ [0, 1] on the physical mixing curve whose (T, x)
+     * point is closest to the given cursor position (t, x).
+     * Uses a coarse scan of COARSE_N points followed by a refined scan around
+     * the best candidate.
+     *
+     * @param {number} t  – cursor temperature [°C]
+     * @param {number} x  – cursor humidity [g/kg]
+     * @param {object} c  – drag constraint (inletT, inletX, tapT, tapX)
+     * @returns {number} best fraction f ∈ [0, 1]
+     */
+    function mixFindNearestFraction(t, x, c) {
+      const COARSE_N = 60;
+      let bestF = 0, bestD2 = Infinity;
+
+      // 1) Coarse scan over [0, 1]
+      for (let i = 0; i <= COARSE_N; i++) {
+        const f = i / COARSE_N;
+        const { t: tm, x: xm } = mixStateAtFraction(f, c);
+        const d2 = dragDist2(t, x, tm, xm);
+        if (d2 < bestD2) { bestD2 = d2; bestF = f; }
+      }
+
+      // 2) Refined scan in the neighbourhood of bestF
+      const step = 1 / COARSE_N;
+      const lo   = Math.max(0, bestF - step);
+      const hi   = Math.min(1, bestF + step);
+      const REFINE_N = 40;
+      for (let i = 0; i <= REFINE_N; i++) {
+        const f = lo + (hi - lo) * i / REFINE_N;
+        const { t: tm, x: xm } = mixStateAtFraction(f, c);
+        const d2 = dragDist2(t, x, tm, xm);
+        if (d2 < bestD2) { bestD2 = d2; bestF = f; }
+      }
+
+      return Math.max(0, Math.min(1, bestF));
+    }
+
+    /**
+     * Apply the device-specific drag constraint to a raw (t, x) drag position.
+     * Constraint parameters come from SchemaViewModel.GetHxDragConstraint() and
+     * are embedded in each point's dragConstraint field by SendPointsToWebView().
+     *
+     * @param {object} pt  – point data object (must have .dragConstraint)
+     * @param {number} t   – raw drag temperature [°C]
+     * @param {number} x   – raw drag humidity [g/kg]
+     * @returns {{ t: number, x: number }} constrained position
+     */
+    function constrainDragPoint(pt, t, x) {
+      const c = pt.dragConstraint;
+      if (!c) return { t, x };
+
+      switch (c.type) {
+        case 'heater':
+          // Sensible heating only: x is fixed at inlet, T must not drop below inletT
+          return { t: Math.max(c.inletT, t), x: c.inletX };
+
+        case 'cooler': {
+          // Project onto the cooling process line of the calculation core
+          // (DeviceEngine.ApplyCooler): one straight segment from the inlet to
+          // (adpT, endX).  Wet coil: endX = saturation humidity at the ADP;
+          // dry coil: endX = inletX (horizontal line).
+          if (c.adpT >= c.inletT - 1e-9) return { t: c.inletT, x: c.inletX };
+          return dragProjectToSeg(t, x, c.inletT, c.inletX, c.adpT, c.endX);
+        }
+
+        case 'humidifier_adiabatic': {
+          // Isenthalpic (constant-h) humidification:
+          //   T decreases from inletT, x increases along the isenthalpic curve.
+          // Constants: 2501 kJ/kg = latent heat of vaporisation at 0 °C,
+          //            1.86 kJ/(kg·K) = specific heat of water vapour.
+          const clampedT = Math.min(c.inletT, t);
+          const denom    = 2501 + 1.86 * clampedT;
+          const xOnLine  = denom > 1e-9
+            ? Math.max(0, (c.inletH - 1.006 * clampedT) / denom * 1000)
+            : c.inletX;
+          return { t: clampedT, x: Math.max(c.inletX, xOnLine) };
+        }
+
+        case 'humidifier_steam':
+          // Steam humidification: both T and x increase from inlet
+          return { t: Math.max(c.inletT, t), x: Math.max(c.inletX, x) };
+
+        case 'mixer': {
+          // Project onto the physical mixing curve (linear in h and x, not T).
+          // Uses nearest-point search over f ∈ [0, 1] via mixFindNearestFraction().
+          // This mirrors MixerCurve.FindNearestFraction() in the C# backend.
+          const bestF = mixFindNearestFraction(t, x, c);
+          return mixStateAtFraction(bestF, c);
+        }
+
+        default:
+          return { t, x };
+      }
+    }
+
+    // =========================================================================
+    //  Data pane (right panel)
+    //  Add fields to the `rows` array in renderDataPane() to show more data,
+    //  or change the formatting of existing values there.
+    // =========================================================================
+    function showHoverSection(visible) {
+      document.getElementById('hover-section').style.display = visible ? 'block' : 'none';
+    }
+
+    /**
+     * Populate the right-side panel with the hovered point's data.
+     * @param {object} pt     – { t, x, rh, label, details }
+     * @param {string} medium – e.g. "Aussenluft"
+     */
+    function renderDataPane(pt, medium) {
+      const lbl = document.getElementById('hover-medium-lbl');
+      lbl.textContent = MEDIUM_LABEL[medium] || medium;
+      lbl.style.color = MEDIUM_COLOR[medium] || '#333';
+
+      const h = enthalpy_kJPerKg(pt.t, pt.x);
+      // Add rows here to extend the displayed data.
+      const rows = [
+        { label: 'Bezeichnung', value: pt.label   || '—' },
+        { label: 'T',           value: `${pt.t.toFixed(1)} °C` },
+        { label: 'x',           value: `${pt.x.toFixed(2)} g/kg` },
+        { label: 'h',           value: `${h.toFixed(1)} kJ/kg` },
+      ];
+      if (pt.rh != null) rows.push({ label: 'φ', value: `${pt.rh.toFixed(0)} %` });
+      if (pt.details) rows.push({ label: 'Details', value: pt.details });
+
+      document.getElementById('hover-rows').innerHTML = rows
+        .map(r => `<div class="data-row">
+                     <span class="lbl">${r.label}</span>
+                     <span class="val">${r.value}</span>
+                   </div>`)
+        .join('');
+    }
+
+    /** Rebuild the medium legend in the data pane. */
+    function renderLegend() {
+      document.getElementById('legend-items').innerHTML =
+        Object.entries(MEDIUM_LABEL)
+          .map(([key, name]) =>
+            `<div class="legend-item">
+               <div class="legend-swatch" style="background:${MEDIUM_COLOR[key] || '#aaa'}"></div>
+               <span>${name}</span>
+             </div>`)
+          .join('');
+    }
+
+    // =========================================================================
+    //  Full redraw
+    // =========================================================================
+    function redraw() {
+      computeSize();
+      buildScales();
+
+      // Clip path – prevents curves from bleeding outside the plot area.
+      svg.select('defs').remove();
+      const defs = svg.append('defs');
+      defs.append('clipPath').attr('id', 'plot-clip')
+        .append('rect').attr('x', pad.left).attr('y', pad.top).attr('width', W).attr('height', H);
+
+      // Apply clip to data layers; layerLabels is intentionally NOT clipped.
+      [layerFineGrid, layerGrid, layerRh, layerIsoFine, layerIso, layerSat,
+       layerLinks, layerSeries, layerPoints].forEach(l => {
+        l.attr('clip-path', 'url(#plot-clip)');
+      });
+
+      // Clear the unclipped labels layer before each redraw
+      layerLabels.selectAll('*').remove();
+
+      drawFineGrid();
+      drawGrid();
+      drawRhCurves();
+      drawFineEnthalpyLines();
+      drawEnthalpyLines();
+      drawSaturationCurve();
+      drawLinks();
+      drawSeries();
+      drawAxes();
+      renderLegend();
+    }
+
+    // =========================================================================
+    //  Public API – called from C# via WebView2.ExecuteScriptAsync
+    // =========================================================================
+
+    /**
+     * Receives diagram data from the WPF backend and triggers a full redraw.
+     *
+     * Expected JSON shape (produced by HxView.xaml.cs → SendPointsToWebView):
+     * {
+     *   "xMin": 0, "xMax": 30,    // humidity axis range [g/kg]
+     *   "tMin": -20, "tMax": 55,  // temperature axis range [°C]
+     *   "renderToken": "capture-123",  // optional: unique identifier for render handshake
+     *   "useWinter": false,            // explicit season selection
+     *   "series": [
+     *     {
+     *       "medium": "Aussenluft",
+     *       "points": [
+     *         { "t": 5.0, "x": 3.2, "rh": 80.0, "label": "AUL", "details": "…" }
+     *       ]
+     *     }
+     *   ],
+     *   "links": [
+     *     { "label": "WRG",
+     *       "fromT_C": 5.0, "fromX_gPerKg": 3.2,
+     *       "toT_C":  18.0, "toX_gPerKg":   3.2 }
+     *   ]
+     * }
+     *
+     * To extend the bridge (e.g. annotations), add properties to the anonymous
+     * object in C# SendPointsToWebView() and handle them here before redraw().
+     */
+    window.updateDiagram = function (jsonPayload) {
+      try {
+        const data = typeof jsonPayload === 'string'
+          ? JSON.parse(jsonPayload) : jsonPayload;
+
+        _seriesData = data.series || [];
+        _links      = data.links  || [];
+
+        // Ambient pressure – use value from backend payload when provided;
+        // fall back to standard sea-level pressure only when absent.
+        if (data.ambientPressure_hPa != null && isFinite(data.ambientPressure_hPa) && data.ambientPressure_hPa > 0) {
+          _ambientPressure_hPa = data.ambientPressure_hPa;
+        } else {
+          _ambientPressure_hPa = 1013.25;
+        }
+
+        // Explicit axis range overrides
+        if (data.xMin != null) CFG.xMin = data.xMin;
+        if (data.xMax != null) CFG.xMax = data.xMax;
+        if (data.tMin != null) CFG.tMin = data.tMin;
+        if (data.tMax != null) CFG.tMax = data.tMax;
+
+        // Auto-scale x range from data when not explicitly provided
+        if (data.xMin == null && _seriesData.length > 0) {
+          const allX = _seriesData.flatMap(s => s.points).map(p => p.x);
+          if (allX.length > 0) {
+            CFG.xMin = Math.max(0, Math.min(...allX) - 1);
+            CFG.xMax = Math.min(30, Math.ceil(Math.max(...allX)) + 2);
+          }
+        }
+
+        // Auto-scale T range from data when not explicitly provided
+        if (data.tMin == null && data.tMax == null && _seriesData.length > 0) {
+          const allT = _seriesData.flatMap(s => s.points).map(p => p.t);
+          if (allT.length > 0) {
+            CFG.tMin = Math.floor(Math.min(...allT) / 5) * 5 - 5;
+            CFG.tMax = Math.ceil(Math.max(...allT)  / 5) * 5 + 5;
+          }
+        }
+
+        redraw();
+
+        // Render handshake: notify WPF when rendering is complete.
+        // Use requestAnimationFrame to ensure the browser has painted the updated
+        // diagram before signaling completion, avoiding false completion signals
+        // that could cause the host to capture a stale frame.
+        if (data.renderToken) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              _postToHost({ action: 'renderComplete', renderToken: data.renderToken });
+            });
+          });
+        }
+      } catch (err) {
+        console.error('updateDiagram: failed to parse payload', err);
+      }
+    };
+
+    /**
+     * Add a single point to an existing (or new) series.
+     * Useful for incremental updates without re-sending the full dataset.
+     */
+    window.addPoint = function (medium, t, x, label, details) {
+      let series = _seriesData.find(s => s.medium === medium);
+      if (!series) {
+        series = { medium, points: [] };
+        _seriesData.push(series);
+      }
+      series.points.push({ t, x, label: label || '', details: details || '' });
+      redraw();
+    };
+
+    /**
+     * Optional callback for C# to push server-side constrained coordinates
+     * back during a drag.  Not required when the JS constraint is accurate,
+     * but available as a fallback override.
+     *
+     * Called from C# via:
+     *   ExecuteScriptAsync($"window.applyDragPreview({deviceId},{t},{x})")
+     */
+    window.applyDragPreview = function (deviceId, t, x) {
+      if (!_dragState || !_dragState.ptData || _dragState.ptData.deviceId !== deviceId) return;
+
+      _dragState.previewT = t;
+      _dragState.previewX = x;
+
+      // Move the point group
+      const { px, py } = toSvg(t, x);
+      _dragState.ptGrp.attr('transform', `translate(${px},${py})`);
+
+      // Update the series connecting line
+      const previewPts = _dragState.pts.map((p, i) =>
+        i === _dragState.ptIdx ? { ...p, t, x } : p
+      );
+      _dragState.linePath.attr('d', _dragState.lineGen(previewPts));
+    };
+
+    /** Remove all series and links, then redraw the background. */
+    window.clearPoints = function () {
+      _seriesData = [];
+      _links      = [];
+      redraw();
+    };
+
+    // =========================================================================
+    //  SVG Export
+    //  Serialises the current SVG element to a string and posts it back to
+    //  the C# host via the WebView2 bridge.  The host then shows a SaveFileDialog.
+    // =========================================================================
+    window.exportSvg = function () {
+      try {
+        const svgEl = document.getElementById('diagram');
+        if (!svgEl) return;
+
+        // Collect all <style> sheets to embed in the SVG
+        let styleText = '';
+        for (const sheet of document.styleSheets) {
+          try {
+            for (const rule of sheet.cssRules) styleText += rule.cssText + '\n';
+          } catch (_) { /* cross-origin sheet – skip */ }
+        }
+
+        // Clone so we can modify without affecting the live view
+        const clone = svgEl.cloneNode(true);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+
+        // Embed current CSS variable values so the exported file is self-contained
+        const varOverrides = [
+          `--bg:${getComputedStyle(document.documentElement).getPropertyValue('--bg') || '#ffffff'}`,
+          `--fg:${getComputedStyle(document.documentElement).getPropertyValue('--fg') || '#222222'}`,
+          `--line:${getComputedStyle(document.documentElement).getPropertyValue('--line') || '#808080'}`,
+          `--text:${getComputedStyle(document.documentElement).getPropertyValue('--text') || '#444444'}`,
+        ].join(';');
+
+        const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        styleEl.textContent = `:root{${varOverrides}}\n` + styleText;
+        clone.insertBefore(styleEl, clone.firstChild);
+
+        const serializer = new XMLSerializer();
+        const svgString  = '<?xml version="1.0" encoding="UTF-8"?>\n'
+                         + serializer.serializeToString(clone);
+
+        _postToHost({ action: 'exportSvg', svg: svgString });
+      } catch (err) {
+        _postToHost({ action: 'log', message: '[exportSvg] error: ' + err });
+      }
+    };
+
+    // =========================================================================
+    //  Bootstrap
+    // =========================================================================
+    window.addEventListener('resize', () => redraw());
+    redraw();
+
+    // =========================================================================
+    //  WebView2 WebMessage bridge – WPF → Web (receive diagram updates)
+    // =========================================================================
+
+    /**
+     * Receive diagram-update messages from the WPF backend posted via
+     * CoreWebView2.PostWebMessageAsJson().
+     *
+     * Expected envelope:
+     *   { "type": "hxDiagram/update", "version": 1, "payload": { … } }
+     *   { "type": "hxDiagram/theme",  "version": 1, "payload": { isDark, background, foreground, line } }
+     *
+     * window.updateDiagram() is kept for backward compatibility and debug use.
+     */
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', function (evt) {
+        try {
+          const msg = typeof evt.data === 'string' ? JSON.parse(evt.data) : evt.data;
+          if (!msg) return;
+
+          if (msg.type === 'hxDiagram/update' && msg.payload) {
+            window.updateDiagram(msg.payload);
+          } else if (msg.type === 'hxDiagram/theme' && msg.payload) {
+            const p = msg.payload;
+            const root = document.documentElement;
+            if (p.background) {
+              root.style.setProperty('--bg',   p.background);
+              document.body.style.background = p.background;
+              document.body.style.color      = p.foreground || '';
+            }
+            if (p.foreground) root.style.setProperty('--fg',   p.foreground);
+            if (p.line)       root.style.setProperty('--line', p.line);
+            if (p.foreground) root.style.setProperty('--text', p.foreground);
+            // Update data-pane border to match theme
+            const dp = document.getElementById('data-pane');
+            if (dp) dp.style.background = p.background || '';
+            redraw();
+          }
+        } catch (err) {
+          console.error('[hx-diagram] WebMessage parse error:', err);
+        }
+      });
+    }
+
+    // =========================================================================
+    //  JS → C# error bridge: forward unhandled errors to the WPF host
+    // =========================================================================
+
+    function _postToHost(obj) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify(obj));
+      }
+    }
+
+    window.onerror = function (message, source, line, col, error) {
+      _postToHost({ action: 'jsError', message: String(message), source: String(source), line: line || 0, col: col || 0 });
+      return false; // do not suppress default browser handling
+    };
+
+    window.addEventListener('unhandledrejection', function (evt) {
+      var msg = evt.reason ? (evt.reason.message || String(evt.reason)) : 'unhandled rejection';
+      _postToHost({ action: 'jsUnhandledRejection', message: msg, source: '', line: 0 });
+    });
+
+  </script>
+</body>
+</html>

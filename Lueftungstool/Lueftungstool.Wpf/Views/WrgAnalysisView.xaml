@@ -1,0 +1,273 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.WrgAnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900"
+             d:DataContext="{d:DesignInstance Type=vm:WrgAnalysisViewModel}">
+
+    <UserControl.Resources>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Margin" Value="5,2"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5,2"/>
+        </Style>
+        <Style x:Key="HeaderTextBlock" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="5,10,5,5"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="10">
+
+            <!-- Titel -->
+            <TextBlock Text="WRG Engineering-Analyse"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Margin="0,0,0,15"/>
+
+            <TextBlock Text="Vergleichen Sie verschiedene WRG-Szenarien an einem Betriebspunkt: Zustand der Zuluft nach dem Übertrager und der Anteil des Heiz- bzw. Kühlbedarfs, den die WRG bis zur Zieltemperatur deckt."
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextSecondary}"
+                       Margin="0,0,0,20"/>
+
+            <!-- Eingabe: Luftzustände -->
+            <GroupBox Header="Luftzustände" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Aussenluft -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Aussenluft (AUL):"/>
+                    <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="T ="/>
+                        <TextBox Text="{Binding OutdoorTemp_C, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="°C"/>
+                        <TextBlock Text="   φ ="/>
+                        <TextBox Text="{Binding OutdoorRh_Percent, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="%"/>
+                    </StackPanel>
+
+                    <!-- Abluft -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Abluft (ABL):"/>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="T ="/>
+                        <TextBox Text="{Binding ExhaustTemp_C, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="°C"/>
+                        <TextBlock Text="   φ ="/>
+                        <TextBox Text="{Binding ExhaustRh_Percent, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="%"/>
+                    </StackPanel>
+
+                    <!-- Höhe: eigener Wert dieses Vergleichs; die Höhe des Projekts lässt sich übernehmen -->
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Höhe:"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
+                        <TextBox Text="{Binding Altitude_m, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="m ü. M."/>
+                        <TextBlock Text="{Binding HoehenHinweis}"
+                                   Foreground="{DynamicResource WarnTextBrush}"
+                                   Margin="12,2,5,2"/>
+                        <Button Content="Projekthöhe übernehmen"
+                                Command="{Binding ProjektHoeheUebernehmenCommand}"
+                                Visibility="{Binding HoeheWeichtAb, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Padding="8,2"
+                                Margin="5,2"/>
+                    </StackPanel>
+
+                    <!-- Zieltemperatur -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Zieltemperatur der Zuluft:"
+                               ToolTip="Auf diese Temperatur soll die Zuluft gebracht werden – bei isothermer Lüftung die Raumtemperatur. Gegen sie wird die Bedarfsdeckung gerechnet."/>
+                    <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding TargetRoomTemp_C, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="°C"/>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+
+            <!-- Szenarien -->
+            <GroupBox Header="WRG-Szenarien" Margin="0,0,0,10">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Scenarios}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource DividerColor}" BorderThickness="1" CornerRadius="4" Margin="0,2" Padding="5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <CheckBox Grid.Column="0"
+                                                  IsChecked="{Binding IsEnabled}"
+                                                  VerticalAlignment="Center"/>
+
+                                        <TextBox Grid.Column="1"
+                                                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                 Width="140"
+                                                 Margin="5,2"/>
+
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                            <TextBlock Text="εT ="/>
+                                            <TextBox Text="{Binding SensibleEfficiency, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
+                                            <TextBlock Text="%"/>
+                                            <TextBlock Text="   εx ="/>
+                                            <TextBox Text="{Binding LatentEfficiency, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
+                                            <TextBlock Text="%"/>
+                                            <!-- Warum das Szenario nicht gerechnet wird (leer = wird gerechnet) -->
+                                            <TextBlock Text="{Binding Hinweis}"
+                                                       Foreground="{DynamicResource WarnTextBrush}"
+                                                       FontWeight="SemiBold"
+                                                       Margin="12,2,5,2"/>
+                                        </StackPanel>
+
+                                        <Button Grid.Column="3"
+                                                Command="{Binding DataContext.RemoveScenarioCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Width="30"
+                                                Height="25"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                ToolTip="Szenario entfernen">
+                                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                       VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                       Foreground="{DynamicResource TextSecondary}"/>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Content="+ Szenario hinzufügen"
+                            Command="{Binding AddScenarioCommand}"
+                            Width="150"
+                            HorizontalAlignment="Left"
+                            Margin="5,5,5,0"/>
+                </StackPanel>
+            </GroupBox>
+
+            <!-- Berechnen-Button -->
+            <Button Content="Vergleich durchführen"
+                    Command="{Binding CalculateCommand}"
+                    Width="180"
+                    Height="35"
+                    Margin="0,10,0,15"
+                    HorizontalAlignment="Left"
+                    Background="{DynamicResource PrimaryColor}"
+                    Foreground="White"
+                    FontWeight="Bold"/>
+
+            <!-- Ergebnisse: ohne WRG -->
+            <GroupBox Header="Ohne WRG (Aussenluft unverändert)" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Temperatur:"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding BaselineSupplyTemp, StringFormat={}{0} °C}"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Relative Feuchte:"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BaselineSupplyRh, StringFormat={}{0} %}"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Absolute Feuchte:"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding BaselineSupplyX, StringFormat={}{0} g/kg}"/>
+                </Grid>
+            </GroupBox>
+
+            <!-- Ergebnisse: Szenarien -->
+            <GroupBox Header="Szenario-Vergleich" Margin="0,0,0,10">
+                <DataGrid ItemsSource="{Binding Results}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          CanUserReorderColumns="False"
+                          GridLinesVisibility="Horizontal"
+                          HeadersVisibility="Column"
+                          AlternatingRowBackground="{DynamicResource DataGridAltRow}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Szenario" Binding="{Binding ScenarioName}" Width="140"/>
+                        <DataGridTextColumn Header="T_ZUL [°C]" Binding="{Binding SupplyTemp_C}" Width="80"/>
+                        <DataGridTextColumn Header="φ_ZUL [%]" Binding="{Binding SupplyRh_Percent}" Width="80"/>
+                        <DataGridTextColumn Header="x_ZUL [g/kg]" Binding="{Binding SupplyX_gPerKg}" Width="90"/>
+                        <DataGridTextColumn Header="ΔT [K]" Binding="{Binding TemperatureLift_K}" Width="70"/>
+                        <DataGridTextColumn Header="Δh [kJ/kg]" Binding="{Binding EnthalpyGain_kJPerKg}" Width="90"/>
+                        <DataGridTextColumn Header="Δx [g/kg]" Binding="{Binding MoistureGain_gPerKg}" Width="80"/>
+                        <DataGridTextColumn Header="T_FOL [°C]" Binding="{Binding ExhaustTemp_C}" Width="80"/>
+                        <DataGridTextColumn Header="Bedarf gedeckt" Binding="{Binding Coverage}" Width="110"/>
+                        <DataGridTextColumn Header="Rest bis Ziel [K]" Binding="{Binding RemainingToTarget_K}" Width="110"/>
+                        <DataGridTextColumn Header="Hinweis" Binding="{Binding Hinweis}" Width="*" MinWidth="220">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource WarnTextBrush}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </GroupBox>
+
+            <!-- Zusammenfassung -->
+            <GroupBox Header="Zusammenfassung" Margin="0,0,0,10">
+                <TextBlock Text="{Binding SummaryText}"
+                           Foreground="{Binding SummaryColor}"
+                           TextWrapping="Wrap"
+                           FontWeight="SemiBold"
+                           Margin="5"/>
+            </GroupBox>
+
+            <!-- Hinweise -->
+            <Border Background="{DynamicResource InfoSurfaceBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="So ist die Tabelle zu lesen:" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBlock TextWrapping="Wrap">
+                        • εT = Rückwärmzahl (Temperaturübertragung), εx = Rückfeuchtzahl (Feuchteübertragung, nur bei Übertragern mit Feuchterückgewinn). Ein leeres Feld εx zählt als 0.
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                        • T_ZUL, φ_ZUL, x_ZUL = Zustand der Zuluft direkt nach dem Übertrager. ΔT, Δh, Δx = Gewinn gegenüber der Aussenluft. x und h gelten je kg trockene Luft.
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                        • T_FOL = Fortluft nach dem Übertrager.
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                        • Bedarf gedeckt = Anteil des Temperaturhubs von der Aussenluft zur Zieltemperatur, den die WRG deckt (höchstens 100 %). Ein negativer Wert heisst: Die WRG wirkt dem Bedarf entgegen – umgehen (Bypass).
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                        • Rest bis Ziel = Zieltemperatur − T_ZUL. Positiv = nachheizen, negativ = die Zuluft liegt über dem Ziel.
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                        • Gerechnet wird trocken und mit gleichen Luftmengen auf beiden Seiten. Kondensat wird ausgewiesen, seine Wärme ist nicht bilanziert; die gerechnete Fortluft liegt damit eher zu kalt.
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,198 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Views.MaterialImportReviewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        mc:Ignorable="d"
+        Title="Importierte Materialpositionen überprüfen"
+        Height="720" Width="1200"
+        MinWidth="900" MinHeight="540"
+        SizeToContent="Manual"
+        ResizeMode="CanResizeWithGrip"
+        IconGlyph="&#xE8B5;"
+        d:DataContext="{d:DesignInstance Type=vm:MaterialImportReviewViewModel}">
+
+    <dialogs:DialogBase.Resources>
+        <Style x:Key="HeaderTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <Style x:Key="StatusBadgeStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="4,0"/>
+        </Style>
+    </dialogs:DialogBase.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header with counts -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceVariant}" Padding="12" CornerRadius="6" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Überprüfen Sie die importierten Materialpositionen und wählen Sie aus, welche in die Materialauszug aufgenommen werden sollen."
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,8"/>
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource StatusBadgeStyle}" Background="{DynamicResource BadgeAmberBg}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⏳ Ausstehend: " FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding PendingCount}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatusBadgeStyle}" Background="{DynamicResource BadgeSuccessBg}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE73E; " FontFamily="Segoe MDL2 Assets" FontWeight="SemiBold"/><TextBlock Text="Akzeptiert: " FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding AcceptedCount}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatusBadgeStyle}" Background="{DynamicResource BadgeDangerBg}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE711; " FontFamily="Segoe MDL2 Assets" FontWeight="SemiBold"/><TextBlock Text="Abgelehnt: " FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding RejectedCount}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Action buttons -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Content="Markierte akzeptieren"
+                    Command="{Binding AcceptSelectedCommand}"
+                    Padding="12,6"
+                    Margin="0,0,8,0"/>
+            <Button Content="Markierte ablehnen"
+                    Command="{Binding RejectSelectedCommand}"
+                    Padding="12,6"
+                    Margin="0,0,8,0"/>
+            <Separator Width="1" Margin="8,0" Background="{DynamicResource DividerColor}"/>
+            <Button Content="Alle Ausstehenden akzeptieren"
+                    Command="{Binding AcceptAllPendingCommand}"
+                    Padding="12,6"
+                    Margin="0,0,8,0"/>
+            <Button Content="Alle Ausstehenden ablehnen"
+                    Command="{Binding RejectAllPendingCommand}"
+                    Padding="12,6"/>
+        </StackPanel>
+
+        <!-- Material positions list -->
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding ReviewItems}"
+                  SelectedItem="{Binding SelectedItem}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  SelectionMode="Single"
+                  GridLinesVisibility="Horizontal"
+                  HeadersVisibility="Column"
+                  AlternatingRowBackground="{DynamicResource DataGridAltRow}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Status"
+                                    Binding="{Binding ReviewDecision}"
+                                    Width="100"
+                                    IsReadOnly="True"/>
+                <DataGridTextColumn Header="Kategorie"
+                                    Binding="{Binding Category}"
+                                    Width="120"
+                                    IsReadOnly="True"/>
+                <DataGridTextColumn Header="Bezeichnung"
+                                    Binding="{Binding Designation}"
+                                    Width="*"
+                                    IsReadOnly="True"/>
+                <DataGridTextColumn Header="Menge"
+                                    Binding="{Binding Quantity}"
+                                    Width="80"
+                                    IsReadOnly="True"/>
+                <DataGridTextColumn Header="Einheit"
+                                    Binding="{Binding Unit}"
+                                    Width="80"
+                                    IsReadOnly="True"/>
+                <DataGridTextColumn Header="Abmessung"
+                                    Binding="{Binding DimensionText}"
+                                    Width="120"
+                                    IsReadOnly="True"/>
+                <DataGridTextColumn Header="Hersteller"
+                                    Binding="{Binding Manufacturer}"
+                                    Width="140"
+                                    IsReadOnly="True"/>
+                <DataGridTextColumn Header="Mapping"
+                                    Binding="{Binding MappingStatus}"
+                                    Width="100"
+                                    IsReadOnly="True"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Detail panel for selected item -->
+        <Expander Grid.Row="3"
+                  Header="Details zur ausgewählten Position"
+                  IsExpanded="True"
+                  Margin="0,12,0,0"
+                  Visibility="{Binding SelectedItem, Converter={StaticResource NullToVisibilityConverter}}">
+            <Border Background="{DynamicResource SurfaceVariant}" Padding="12" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="CAD-Kategorie:" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedItem.CadCategory}"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Mapping-Status:" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedItem.MappingStatus}" Margin="0,4,0,0"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Mapping-Hinweise:" FontWeight="SemiBold" Margin="0,4,0,0"
+                               Visibility="{Binding SelectedItem.MappingNotes, Converter={StaticResource NullToVisibilityConverter}}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedItem.MappingNotes}"
+                               TextWrapping="Wrap" Margin="0,4,0,0"
+                               Visibility="{Binding SelectedItem.MappingNotes, Converter={StaticResource NullToVisibilityConverter}}"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Überprüfungsnotizen:" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                    <TextBox Grid.Row="3" Grid.Column="1"
+                             Text="{Binding SelectedItem.ReviewNotes, UpdateSourceTrigger=PropertyChanged}"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             MinHeight="60"
+                             Padding="6,4"
+                             Margin="0,8,0,0"
+                             VerticalScrollBarVisibility="Auto"/>
+                </Grid>
+            </Border>
+        </Expander>
+
+    </Grid>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Abbrechen"
+                    Command="{Binding CancelCommand}"
+                    Click="OnCancelClick"
+                    IsCancel="True"
+                    MinWidth="100"
+                    Padding="14,8"
+                    Margin="0,0,8,0"/>
+            <Button Content="Änderungen übernehmen"
+                    Command="{Binding ConfirmCommand}"
+                    Click="OnOkClick"
+                    IsDefault="True"
+                    MinWidth="140"
+                    Padding="14,8"
+                    Style="{StaticResource AccentButtonStyle}"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

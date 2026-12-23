@@ -1,0 +1,62 @@
+name: ✨ Feature Request
+description: Schlage eine neue Funktion oder Verbesserung vor
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deinen Vorschlag! Je konkreter, desto besser können wir ihn einschätzen.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem löst das Feature?
+      description: Beschreibe den Bedarf oder das Problem, nicht nur die Lösung.
+      placeholder: Aktuell muss man ..., das ist umständlich, weil ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Vorgeschlagene Lösung
+      description: Wie sollte die Funktion aussehen oder funktionieren?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen
+      description: Hast du andere Ansätze in Betracht gezogen?
+    validations:
+      required: false
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Wie wichtig ist dir das?
+      options:
+        - Nice to have
+        - Wäre hilfreich
+        - Wichtig
+        - Blocker für meine Nutzung
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Zusätzlicher Kontext
+      description: Skizzen, Beispiele, Links – alles, was hilft (optional).
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vorab-Check
+      options:
+        - label: Ich habe geprüft, dass es dazu noch keinen offenen Vorschlag gibt.
+          required: true

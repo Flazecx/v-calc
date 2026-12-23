@@ -1,0 +1,337 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="900">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+        <conv:StringToVisibilityConverter x:Key="StringToVis"/>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="4">
+            <!-- Titel -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <TextBlock Text="&#xE80A;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                           VerticalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,8,0"/>
+                <TextBlock Text="Projektübersicht" FontSize="20" FontWeight="Bold"
+                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <!-- ZONE 1: Projekt-Kurzstatus                                 -->
+            <!-- ═══════════════════════════════════════════════════════════ -->
+
+            <!-- Projektinfo -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Projektinformationen" Style="{StaticResource SubSectionHeaderStyle}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Projektdatei:"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,2"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1"
+                                   Text="{Binding ProjectPath, FallbackValue='(Nicht gespeichert)'}"
+                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondary}" Margin="0,2"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Sachbearbeiter:"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,2"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1"
+                                   Text="{Binding Sachbearbeiter, FallbackValue='-'}"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="0,2"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Standort:"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,2"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1"
+                                   Text="{Binding AnlagenStandort, FallbackValue='-'}"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="0,2"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Klimastation:"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,2"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1"
+                                   Text="{Binding KlimaStation, FallbackValue='-'}"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="0,2"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Kennzahlen -->
+            <TextBlock Text="Kennzahlen" Style="{StaticResource SubSectionHeaderStyle}"/>
+            <UniformGrid Columns="4" Margin="0,0,0,12">
+                <!-- Räume -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE7C5;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding TotalRooms}" FontSize="26" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}"/>
+                        <TextBlock Text="Räume" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+                <!-- Gesamtfläche -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE81D;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding TotalArea_m2, StringFormat={}{0:0.0} m²}" FontSize="26" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}"/>
+                        <TextBlock Text="Gesamtfläche" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+                <!-- Personen -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding TotalPersons}" FontSize="26" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}"/>
+                        <TextBlock Text="Personen" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+                <!-- Anlagen -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE8CB;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding TotalAnlagen}" FontSize="26" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}"/>
+                        <TextBlock Text="Anlagen" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Total Volumenstrom banner -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                <StackPanel HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,4">
+                        <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,8,0"/>
+                        <TextBlock Text="V̇ Zuluft total: " FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding TotalSupplyAirflow_m3h, StringFormat={}{0:0} m³/h}"
+                                   FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" FontSize="15" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource DangerColor}" Margin="0,0,8,0"/>
+                        <TextBlock Text="V̇ Abluft an Anlage total: " FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding TotalExtractAirflow_m3h, StringFormat={}{0:0} m³/h}"
+                                   FontWeight="Bold" Foreground="{DynamicResource DangerColor}" FontSize="15" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <!-- Bilanz-Hinweis -->
+                    <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource DangerColor}"
+                               Text="{Binding AirflowBalanceDelta_m3h, StringFormat='ΔV̇ (ZUL−ABL) = {0:+0;−0;0} m³/h – Zuluft und Abluft total weichen voneinander ab.'}"
+                               Visibility="{Binding HasAirflowBalanceWarning, Converter={StaticResource BoolToVisConverter}}"/>
+                    <!-- Drucktendenz -->
+                    <TextBlock Margin="0,2,0,0" HorizontalAlignment="Center" FontSize="11"
+                               Foreground="{DynamicResource TextSecondary}"
+                               Text="{Binding PressureTendencyLabel, StringFormat='Drucktendenz: {0}'}"/>
+                    <!-- Kettenbilanz-Hinweis (Phase 7b) -->
+                    <TextBlock Margin="0,2,0,0" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource DangerColor}"
+                               Text="{Binding TransferChainImbalance_m3h, StringFormat='Überströmungsketten nicht ausgeglichen (ΔV̇ = {0:+0;−0;0} m³/h).'}"
+                               Visibility="{Binding HasTransferChainImbalance, Converter={StaticResource BoolToVisConverter}}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <!-- ZONE 2: Kritische technische KPIs (Druckverlust / Energie) -->
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <TextBlock Text="Technische Gesamtübersicht" Style="{StaticResource SubSectionHeaderStyle}" Margin="0,4,0,0"/>
+            <UniformGrid Columns="3" Margin="0,0,0,12">
+                <!-- Druckverlust Zuluft -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE74A;" FontFamily="Segoe MDL2 Assets" FontSize="18"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding MaxSupplyPressureLoss_Pa, StringFormat={}{0:N0} Pa}" FontSize="22" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}"/>
+                        <TextBlock Text="{Binding SupplyPressureLabel}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                   ToolTip="Gesamtdruck der Zuluftseite aus dem Druckverlust-Tab. Bei mehreren Anlagen der höchste Wert – Druckverluste verschiedener Anlagen lassen sich nicht addieren."
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+                <!-- Druckverlust Abluft -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE74B;" FontFamily="Segoe MDL2 Assets" FontSize="18"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding MaxExhaustPressureLoss_Pa, StringFormat={}{0:N0} Pa}" FontSize="22" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}"/>
+                        <TextBlock Text="{Binding ExhaustPressureLabel}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                   ToolTip="Gesamtdruck der Abluftseite aus dem Druckverlust-Tab. Bei mehreren Anlagen der höchste Wert – Druckverluste verschiedener Anlagen lassen sich nicht addieren."
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+                <!-- WRG Ø -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="18"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}" Margin="0,0,0,4"/>
+                        <TextBlock FontSize="22" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryColor}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding AvgWrgEfficiency_Pct, StringFormat={}{0:N0} %}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasWrg}" Value="False">
+                                            <Setter Property="Text" Value="–"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding WrgLabel}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                   ToolTip="Rückwärmzahl, mit der die Einsparung gerechnet ist. Bei mehreren Anlagen mit WRG das Mittel, gewichtet mit dem Zuluft-Volumenstrom."
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Energie-Banner -->
+            <UniformGrid Columns="2" Margin="0,0,0,12">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xEC0A;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource SuccessColor}" Margin="0,0,8,0"/>
+                        <TextBlock Text="Heizeinsparung: " FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding TotalHeatingEnergySaved_kWh, StringFormat={}{0:N0} kWh/a}"
+                                   FontWeight="Bold" Foreground="{DynamicResource SuccessColor}" FontSize="14" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource WarnAccentColor}" Margin="0,0,8,0"/>
+                        <TextBlock Text="Ventilatorenergie: " FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding TotalFanEnergy_kWh, StringFormat={}{0:N0} kWh/a}"
+                                   FontWeight="Bold" Foreground="{DynamicResource WarnAccentColor}" FontSize="14" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <!-- ZONE 3: Cockpit — Checkliste + Befunde (aus der Prüf-Engine) -->
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <UniformGrid Columns="2">
+
+                <!-- Nächste Schritte (Vollständigkeits-Checkliste) -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Nächste Schritte" Style="{StaticResource SubSectionHeaderStyle}"/>
+                            <TextBlock Text="{Binding Pruefung.OffeneSchritteCount, StringFormat=' ({0} offen)'}"
+                                       FontSize="13" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Pruefung.Checklist}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding NavigateCommand}"
+                                            HorizontalContentAlignment="Stretch"
+                                            Background="Transparent" BorderThickness="0"
+                                            Cursor="Hand" Padding="2,3" Margin="0,1">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Glyph}" Width="20" FontWeight="Bold"
+                                                       VerticalAlignment="Top">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                                                <Setter Property="Foreground" Value="#2E7D32"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap"
+                                                           Foreground="{DynamicResource TextPrimary}"/>
+                                                <TextBlock Text="{Binding Hint}" FontSize="11" TextWrapping="Wrap"
+                                                           Foreground="{DynamicResource TextSecondary}"
+                                                           Visibility="{Binding Hint, Converter={StaticResource StringToVis}}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Befunde (klickbar → Sprung zur Quelle) -->
+                <Border Style="{StaticResource CardStyle}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Befunde" Style="{StaticResource SubSectionHeaderStyle}"/>
+                            <Border Background="{DynamicResource StatusWarnBg}" CornerRadius="8" Padding="6,1" Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding Pruefung.IsStale, Converter={StaticResource BoolToVisConverter}}">
+                                <TextBlock Text="veraltet" FontSize="10" Foreground="{DynamicResource WarnTextBrush}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Severity-Zähler -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <Border Background="{DynamicResource BadgeDangerBg}" CornerRadius="10" Padding="8,2" Margin="0,0,8,0">
+                                <TextBlock FontSize="11" FontWeight="SemiBold">
+                                    <Run Text="{Binding Pruefung.FehlerCount, Mode=OneWay}"/> <Run Text="Fehler"/>
+                                </TextBlock>
+                            </Border>
+                            <Border Background="{DynamicResource BadgeWarnBg}" CornerRadius="10" Padding="8,2">
+                                <TextBlock FontSize="11" FontWeight="SemiBold">
+                                    <Run Text="{Binding Pruefung.WarnungCount, Mode=OneWay}"/> <Run Text="Warnungen"/>
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="✓ Keine Fehler oder Warnungen" Foreground="#2E7D32" FontSize="12"
+                                   Visibility="{Binding Pruefung.HasNoTopBefunde, Converter={StaticResource BoolToVisConverter}}"/>
+
+                        <ItemsControl ItemsSource="{Binding Pruefung.TopBefunde}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding NavigateCommand}"
+                                            HorizontalContentAlignment="Stretch"
+                                            Background="Transparent" BorderThickness="0"
+                                            Cursor="Hand" Padding="2,3" Margin="0,1"
+                                            ToolTip="{Binding Meldung}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding SeverityGlyph}" FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="12" Width="20" VerticalAlignment="Top"
+                                                       Foreground="{DynamicResource TextSecondary}"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Titel}" TextWrapping="Wrap"
+                                                           Foreground="{DynamicResource TextPrimary}"/>
+                                                <TextBlock Text="{Binding Quelle}" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondary}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

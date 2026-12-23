@@ -1,0 +1,272 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Views.Tender.TenderCatalogPositionEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels.Tender"
+        xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        mc:Ignorable="d"
+        Title="Katalogposition bearbeiten"
+        Width="640"
+        MinWidth="480"
+        MinHeight="480"
+        MaxHeight="860"
+        IconGlyph="&#xE70F;"
+        d:DataContext="{d:DesignInstance Type=vm:TenderCatalogPositionEditViewModel}">
+
+    <dialogs:DialogBase.Resources>
+        <conv:StringToVisibilityConverter x:Key="StringToVisibility"/>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,5,0,2"/>
+        </Style>
+
+        <Style x:Key="ValidationError" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DangerColor}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,1,0,4"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <Style x:Key="FormTextBox" TargetType="TextBox">
+            <Setter Property="Padding" Value="5,4"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        </Style>
+
+        <Style x:Key="DialogButton" TargetType="Button">
+            <Setter Property="Padding" Value="18,7"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource DialogButton}">
+            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="0.85"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </dialogs:DialogBase.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Scrollable form -->
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <!-- Row 1: Positionsnummer + BKP -->
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Positionsnummer *" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding PositionNumber, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FormTextBox}"/>
+                        <TextBlock Text="{Binding PositionNumberError}"
+                                   Style="{StaticResource ValidationError}"
+                                   Visibility="{Binding PositionNumberError, Converter={StaticResource StringToVisibility}}"/>
+                        <TextBlock Text="{Binding DuplicatePositionNumberWarning}"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Margin="0,1,0,4"
+                                   Visibility="{Binding DuplicatePositionNumberWarning, Converter={StaticResource StringToVisibility}}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="BKP *" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding BkpCode, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FormTextBox}"/>
+                        <TextBlock Text="{Binding BkpCodeError}"
+                                   Style="{StaticResource ValidationError}"
+                                   Visibility="{Binding BkpCodeError, Converter={StaticResource StringToVisibility}}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 2: Bezeichnung -->
+                <TextBlock Text="Bezeichnung *" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource FormTextBox}"
+                         Margin="0,0,0,0"/>
+                <TextBlock Text="{Binding TitleError}"
+                           Style="{StaticResource ValidationError}"
+                           Visibility="{Binding TitleError, Converter={StaticResource StringToVisibility}}"/>
+
+                <!-- Row 3: Ausschreibungstext -->
+                <TextBlock Text="Ausschreibungstext *" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding TenderText, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource FormTextBox}"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         Height="90"
+                         VerticalScrollBarVisibility="Auto"
+                         Margin="0,0,0,0"/>
+                <TextBlock Text="{Binding TenderTextError}"
+                           Style="{StaticResource ValidationError}"
+                           Visibility="{Binding TenderTextError, Converter={StaticResource StringToVisibility}}"/>
+
+                <!-- Row 4: Einheit + Standardmenge -->
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Einheit *" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding Unit, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FormTextBox}"/>
+                        <TextBlock Text="{Binding UnitError}"
+                                   Style="{StaticResource ValidationError}"
+                                   Visibility="{Binding UnitError, Converter={StaticResource StringToVisibility}}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Standardmenge" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding DefaultQuantityText, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FormTextBox}"/>
+                        <TextBlock Text="{Binding DefaultQuantityError}"
+                                   Style="{StaticResource ValidationError}"
+                                   Visibility="{Binding DefaultQuantityError, Converter={StaticResource StringToVisibility}}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 5: NPK-Hinweis -->
+                <TextBlock Text="NPK-Hinweis" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding NpkChapterHint, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource FormTextBox}"
+                         Margin="0,0,0,8"/>
+
+                <!-- Row 5b: LV output metadata -->
+                <TextBlock Text="LV-Ausgabe Metadaten"
+                           FontWeight="SemiBold"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextSecondary}"
+                           Margin="0,4,0,4"/>
+
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Mengenbezeichnung" Style="{StaticResource FieldLabel}"
+                                   ToolTip="z.B. Fläche, Anzahl, Länge"/>
+                        <TextBox Text="{Binding QuantityLabel, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FormTextBox}"
+                                 ToolTip="z.B. Fläche, Anzahl, Länge"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,4">
+                        <CheckBox Content="Preisfelder anzeigen"
+                                  IsChecked="{Binding ShowPriceFields}"
+                                  VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Platzhalter EP" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding UnitPricePlaceholder, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FormTextBox}"
+                                 ToolTip="Platzhalter für den Einheitspreis, z.B. ..............."/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Platzhalter Total" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding TotalPricePlaceholder, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource FormTextBox}"
+                                 ToolTip="Platzhalter für den Totalpreis, z.B. ..............."/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 6: Bemerkung für Ausgabe -->
+                <TextBlock Text="Bemerkung für Ausgabe" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding PrintRemarks, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource FormTextBox}"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         Height="52"
+                         VerticalScrollBarVisibility="Auto"
+                         Margin="0,0,0,8"/>
+
+                <!-- Row 7: Interne Bemerkung -->
+                <TextBlock Foreground="{DynamicResource WarnAccentColor}" Margin="0,4,0,2" FontSize="12">
+                    <Run Text="Interne Bemerkung"/>
+                    <Run Text="(wird nicht gedruckt)" FontStyle="Italic"/>
+                </TextBlock>
+                <TextBox Text="{Binding InternalRemarks, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource FormTextBox}"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         Height="52"
+                         VerticalScrollBarVisibility="Auto"
+                         Margin="0,0,0,8"/>
+
+                <!-- Row 8: Tags -->
+                <TextBlock Text="Tags (kommagetrennt)" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding TagsText, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource FormTextBox}"
+                         Margin="0,0,0,8"
+                         ToolTip="Mehrere Tags durch Komma trennen, z.B.: Filter, Lüftungsgerät, Dämmung"/>
+
+                <!-- Row 9: Checkboxes -->
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,12">
+                    <CheckBox Content="Favorit"
+                              IsChecked="{Binding IsFavorite}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,20,0"/>
+                    <CheckBox Content="Archiviert"
+                              IsChecked="{Binding IsArchived}"
+                              VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Text="* Pflichtfelder"
+                           Foreground="{DynamicResource TextSecondary}"
+                           FontSize="11"
+                           Margin="0,0,0,4"/>
+
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Abbrechen"
+                    MinWidth="90" Padding="14,8" Margin="0,0,8,0"
+                    Command="{Binding CancelCommand}"
+                    IsCancel="True"/>
+            <Button Content="Speichern"
+                    MinWidth="100" Padding="14,8"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Command="{Binding SaveCommand}"
+                    IsDefault="True"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

@@ -1,0 +1,108 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Dialogs.StartProjectWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        Title="v-calc — Projekt wählen"
+        Width="780" Height="520"
+        MinWidth="640" MinHeight="420"
+        SizeToContent="Manual"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="True"
+        ShowCloseButton="False"
+        IconGlyph="&#xE8B7;">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="220"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Zuletzt verwendete Projekte -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Zuletzt verwendet" FontWeight="SemiBold"
+                       Margin="0,0,0,6"/>
+
+            <DataGrid Grid.Row="1" x:Name="RecentGrid"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      SelectionMode="Single"
+                      GridLinesVisibility="Horizontal"
+                      BorderThickness="1"
+                      BorderBrush="{DynamicResource DividerColor}"
+                      MouseDoubleClick="RecentGrid_MouseDoubleClick">
+                <DataGrid.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Aus Liste entfernen" Click="RemoveRecent_Click"/>
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="160"/>
+                    <DataGridTextColumn Header="Pfad" Binding="{Binding Path}" Width="*"/>
+                    <DataGridTextColumn Header="Zuletzt geöffnet"
+                                        Binding="{Binding LastOpenedUtc, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}"
+                                        Width="130"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Empty State -->
+            <TextBlock Grid.Row="1" x:Name="EmptyHint"
+                       Text="Noch keine Projekte — starte mit «Neues Projekt…» oder einem Beispielprojekt."
+                       Foreground="{DynamicResource TextSecondary}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       TextWrapping="Wrap" MaxWidth="320" TextAlignment="Center"
+                       Visibility="Collapsed"/>
+        </Grid>
+
+        <!-- Aktionen -->
+        <StackPanel Grid.Column="2">
+            <Button Content="Neues Projekt…"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Padding="10,8" Margin="0,22,0,8"
+                    Click="NewProject_Click"/>
+
+            <Button Content="Projekt öffnen…"
+                    Padding="10,8" Margin="0,0,0,8"
+                    Click="Browse_Click"/>
+
+            <Button Content="Ausgewähltes öffnen"
+                    Padding="10,8" Margin="0,0,0,8"
+                    Click="OpenSelected_Click"/>
+
+            <Separator Margin="0,8,0,8"/>
+
+            <TextBlock x:Name="SamplesCaption" Text="Beispielprojekte" FontWeight="SemiBold"
+                       Margin="0,0,0,6" Visibility="Collapsed"/>
+            <ItemsControl x:Name="SamplesList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Name}"
+                                Padding="10,6" Margin="0,0,0,6"
+                                HorizontalContentAlignment="Left"
+                                Click="Sample_Click"
+                                ToolTip="Öffnet eine Arbeitskopie — das Original bleibt unverändert"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Grid>
+
+    <dialogs:DialogBase.Footer>
+        <DockPanel LastChildFill="False">
+            <Button DockPanel.Dock="Left" x:Name="StartEmptyButton" Content="Ohne Projekt starten"
+                    Padding="12,8"
+                    Click="StartEmpty_Click"
+                    ToolTip="Direkt ins Programm — Projekt kann jederzeit angelegt werden"/>
+            <Button DockPanel.Dock="Right" x:Name="CancelButton" Content="Beenden"
+                    Padding="12,8" IsCancel="True"/>
+        </DockPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

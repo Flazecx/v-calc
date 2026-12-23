@@ -1,0 +1,1296 @@
+﻿<UserControl x:Class="Lueftungstool.Wpf.Views.RoomsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             d:DesignHeight="600" d:DesignWidth="900"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+             xmlns:helpers="clr-namespace:Lueftungstool.Wpf.Helpers"
+             xmlns:m="clr-namespace:Lueftungstool.Wpf.Models"
+             xmlns:loads="clr-namespace:Lueftungstool.Core.Loads;assembly=Lueftungstool.Core"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <UserControl.InputBindings>
+        <KeyBinding Key="C" Modifiers="Ctrl" Command="{Binding CopySelectedRoomsCommand}" />
+        <KeyBinding Key="D" Modifiers="Ctrl" Command="{Binding DuplicateSelectedRoomCommand}" />
+    </UserControl.InputBindings>
+
+    <UserControl.Resources>
+
+        <!-- ObjectDataProvider for RoomAirQualityCategory enum values -->
+        <ObjectDataProvider x:Key="RoomAirQualityCategoryValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="loads:RoomAirQualityCategory"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <!-- ObjectDataProvider for AirflowSizingMethod enum values -->
+        <ObjectDataProvider x:Key="AirflowSizingMethodValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="loads:AirflowSizingMethod"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+
+        <!-- Converter -->
+        <conv:RoomAirQualityCategoryConverter x:Key="RoomAirQualityCategoryConverter"/>
+        <conv:AirflowSizingMethodConverter x:Key="AirflowSizingMethodConverter"/>
+        <conv:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
+        <conv:GroupAllCheckedConverter x:Key="GroupAllCheckedConverter"/>
+        <conv:GroupNameConverter x:Key="GroupNameConverter"/>
+
+        <!-- 2-zeiliger Header (Title + Unit); Titel darf umbrechen,
+             alle Zeilen (auch umbrochene) und die Einheit stehen mittig -->
+        <DataTemplate x:Key="TwoLineHeaderTemplate">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       FontSize="11"/>
+
+                <TextBlock Text="{Binding Unit}"
+                       TextAlignment="Center"
+                       FontSize="10"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Kompakter Header; Höhe wächst mit mehrzeiligen Titeln (keine fixe
+             ColumnHeaderHeight am Grid), MinHeight hält die gewohnte Balkenstärke -->
+        <Style x:Key="CompactHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="{DynamicResource BackgroundColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerColor}"/>
+            <!-- Dezenter Trennstrich rechts, bündig zur Spaltenlinie darunter -->
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        </Style>
+
+        <!-- Basis-Zelle (focus ring replaces default dotted rectangle).
+             Rechter Trennstrich als Border statt DataGrid-Gridline, damit er
+             pixelgenau unter dem Header-Trennstrich liegt (gleicher Zeichenweg). -->
+        <Style x:Key="BaseCellStyle" TargetType="DataGridCell">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerColor}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryColor}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Eingabe-Zellen (light blue tint for editable) -->
+        <Style x:Key="InputCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource BaseCellStyle}">
+            <Setter Property="Background" Value="{DynamicResource EditableCellTint}"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource PrimaryLight}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Berechnungs-Zellen -->
+        <Style x:Key="CalcCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource BaseCellStyle}">
+            <Setter Property="Background" Value="{DynamicResource BackgroundColor}"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource PrimaryLight}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Gruppenstart: Trennlinie links bei Ergebnisblock -->
+        <Style x:Key="GroupStartCalcCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource CalcCellStyle}">
+            <Setter Property="BorderThickness" Value="2,0,1,0"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerColor}"/>
+        </Style>
+
+        <Style x:Key="GroupStartHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource CompactHeaderStyle}">
+            <Setter Property="BorderThickness" Value="2,0,1,1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerColor}"/>
+        </Style>
+
+        <!-- Rundes Auswahl-Kästchen: app-weit in DialogStyles.xaml (RoundSelectCheckBoxStyle),
+             wird auch vom Schema-Vorlagen-Popup genutzt -->
+
+        <!-- Zahlen rechtsbündig (kein Foreground setzen!) -->
+        <Style x:Key="RightTextStyle" TargetType="TextBlock">
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style x:Key="RightEditingTextBoxStyle" TargetType="TextBox">
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0,0,6,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Immer sichtbares Zahlen-Eingabefeld für die Inline-Bearbeitung in der Tabelle.
+             Tab springt zum nächsten Feld, Enter → gleiche Spalte eine Zeile tiefer (Excel-Stil),
+             Fokus markiert den Inhalt (Tippen überschreibt). -->
+        <Style x:Key="GridNumberBoxStyle" TargetType="TextBox">
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0,0,6,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <EventSetter Event="PreviewTextInput" Handler="InputBox_PreviewTextInput"/>
+            <EventSetter Event="PreviewKeyDown" Handler="InputBox_PreviewKeyDown"/>
+            <EventSetter Event="GotKeyboardFocus" Handler="InputBox_GotKeyboardFocus"/>
+        </Style>
+
+        <!-- Detail-Panel (unter der Tabelle) Styles -->
+        <Style x:Key="DetailGroup" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="0,0,10,8"/>
+        </Style>
+        <Style x:Key="DetailGroupTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style x:Key="DetailLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style x:Key="DetailUnit" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+        </Style>
+        <Style x:Key="DetailInput" TargetType="TextBox">
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="Padding" Value="3,1"/>
+            <EventSetter Event="PreviewTextInput" Handler="InputBox_PreviewTextInput"/>
+            <EventSetter Event="GotKeyboardFocus" Handler="InputBox_GotKeyboardFocus"/>
+        </Style>
+        <Style x:Key="DetailResult" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+    </UserControl.Resources>
+
+    <Grid KeyboardNavigation.TabNavigation="Cycle">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <!-- Normale Toolbar (außerhalb des Auswahl-Modus) -->
+            <StackPanel Orientation="Horizontal">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelectionMode}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <Button Content="Raum hinzufügen" Command="{Binding AddRoomCommand}" Margin="0,0,12,0" Style="{StaticResource ToolbarButtonStyle}" ToolTip="Neuen Raum ins Raumbuch aufnehmen" TabIndex="0"/>
+                <Button Content="Auswahl" Command="{Binding EnterSelectionModeCommand}" Style="{StaticResource ToolbarButtonStyle}" ToolTip="Auswahl-Modus: Kästchen zum Anhaken mehrerer Räume einblenden" TabIndex="1"/>
+                <Button Click="ExcelLink_Click" Style="{StaticResource ToolbarButtonStyle}" Margin="12,0,0,0"
+                        ToolTip="Raumbuch in Excel öffnen und bearbeiten — beim Speichern in Excel werden die Änderungen automatisch übernommen">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="16" Height="16" CornerRadius="3" Background="#217346" Margin="0,0,6,0">
+                            <TextBlock Text="X" Foreground="White" FontWeight="Bold" FontSize="10"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="In Excel bearbeiten" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <!-- Status-Chip: sichtbar solange die Excel-Verknüpfung aktiv ist -->
+                <Border CornerRadius="4" Padding="8,4" Margin="8,0,0,0" VerticalAlignment="Center"
+                        Background="{DynamicResource PrimaryLight}" BorderBrush="{DynamicResource PrimaryColor}" BorderThickness="1"
+                        Visibility="{Binding IsExcelLinked, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="🔗 Mit Excel verbunden" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextPrimary}" FontSize="11"/>
+                        <Button Content="Trennen" Click="ExcelUnlink_Click" Margin="8,0,0,0" Padding="6,1"
+                                ToolTip="Excel-Verknüpfung beenden (Überwachung stoppen)"/>
+                    </StackPanel>
+                </Border>
+                <Button Click="Extras_Click" Style="{StaticResource ToolbarButtonStyle}" ToolTip="Weitere Funktionen" TabIndex="8">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Extras"/>
+                        <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="9"
+                                   VerticalAlignment="Center" Margin="6,2,0,0"/>
+                    </StackPanel>
+                    <Button.ContextMenu>
+                        <ContextMenu Style="{StaticResource FlyoutMenuStyle}">
+                            <MenuItem Header="Aus Zwischenablage einfügen" Command="{Binding EinfuegenAusZwischenablageCommand}"
+                                      ToolTip="Räume aus der Zwischenablage einfügen (Excel/CSV)"/>
+                            <MenuItem Header="CSV importieren…" Click="ImportCsv_Click"
+                                      ToolTip="Räume aus einer CSV-/Text-Datei importieren"/>
+                            <MenuItem Header="Bereiche verwalten…" Click="ManageBereiche_Click"
+                                      ToolTip="Bereiche/Zonen anlegen, umbenennen oder löschen"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <CheckBox Content="Nach Geschoss / Bereich gruppieren"
+                          IsChecked="{Binding GroupByStructure}"
+                          VerticalAlignment="Center" Margin="16,0,0,0"
+                          Foreground="{DynamicResource TextPrimary}"
+                          ToolTip="Räume nach Geschoss und Bereich gruppieren (mit Zwischensummen)"
+                          TabIndex="5"/>
+                <CheckBox Content="Eingaben"
+                          IsChecked="{Binding ShowInputColumns}"
+                          VerticalAlignment="Center" Margin="16,0,0,0"
+                          Foreground="{DynamicResource TextPrimary}"
+                          ToolTip="Eingabespalten ein-/ausblenden"/>
+                <CheckBox Content="Berechnungen"
+                          IsChecked="{Binding ShowCalcColumns}"
+                          VerticalAlignment="Center" Margin="10,0,0,0"
+                          Foreground="{DynamicResource TextPrimary}"
+                          ToolTip="Berechnungsspalten ein-/ausblenden (V̇ gewählt bleibt immer sichtbar)"/>
+            </StackPanel>
+
+            <!-- Kontext-Aktionen im Auswahl-Modus (ersetzen die normale Toolbar) -->
+            <StackPanel Orientation="Horizontal">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelectionMode}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="{Binding CheckedCount, StringFormat={}{0} ausgewählt}"
+                           FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,16,0"
+                           Foreground="{DynamicResource TextPrimary}"/>
+                <Button Content="Duplizieren" Command="{Binding DuplicateSelectedRoomCommand}" IsEnabled="{Binding HasCheckedRooms}"
+                        Style="{StaticResource ToolbarButtonStyle}" ToolTip="Angehakte Räume duplizieren"/>
+                <Button Content="Kopieren" Command="{Binding CopySelectedRoomsCommand}" IsEnabled="{Binding HasCheckedRooms}"
+                        Style="{StaticResource ToolbarButtonStyle}" ToolTip="Angehakte Räume in die Zwischenablage kopieren"/>
+                <Button Content="Einfügen" Command="{Binding EinfuegenAusZwischenablageCommand}"
+                        Style="{StaticResource ToolbarButtonStyle}" ToolTip="Räume aus der Zwischenablage einfügen (Excel/CSV)"/>
+                <Button Content="Löschen" Command="{Binding RemoveSelectedCommand}" IsEnabled="{Binding HasCheckedRooms}"
+                        Style="{StaticResource ToolbarButtonStyle}" ToolTip="Angehakte Räume löschen (Rückfrage ab 2 Räumen)"/>
+                <Button Content="Auf Auswahl anwenden…" Click="BulkEdit_Click" IsEnabled="{Binding HasCheckedRooms}"
+                        Style="{StaticResource ToolbarButtonStyle}" ToolTip="Nutzung/Geschoss/Bereich auf die angehakten Räume anwenden"/>
+                <Button Content="Auswahl aufheben" Command="{Binding ExitSelectionModeCommand}" Margin="16,0,0,0"
+                        Style="{StaticResource ToolbarButtonStyle}" ToolTip="Alle Häkchen entfernen und Auswahl-Modus beenden"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" VerticalAlignment="Center">
+                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                           VerticalAlignment="Center" Margin="0,0,4,0"
+                           Foreground="{DynamicResource TextSecondary}"/>
+                <TextBox Text="{Binding RoomSearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="220"
+                         ToolTip="Raum oder Nutzung suchen..."
+                         TabIndex="4"/>
+                <Button Command="{Binding ClearRoomSearchCommand}"
+                        Margin="4,0,0,0" Width="26" ToolTip="Filter zurücksetzen"
+                        Visibility="{Binding RoomSearchText, Converter={StaticResource StringToVisibilityConverter}}"
+                        TabIndex="5">
+                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Empty-State: sichtbar solange das Raumbuch leer ist -->
+        <StackPanel Grid.Row="1" Panel.ZIndex="1">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel" BasedOn="{StaticResource EmptyStatePanelStyle}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Rooms.Count}" Value="0">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="&#xE80F;" Style="{StaticResource EmptyStateGlyphStyle}"/>
+            <TextBlock Text="Noch keine Räume erfasst" Style="{StaticResource EmptyStateTitleStyle}"/>
+            <TextBlock Style="{StaticResource EmptyStateHintStyle}"
+                       Text="«Raum hinzufügen» startet das Raumbuch — oder importiere Räume per DXF-Grundriss (Projekt → Grundriss)."/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="1"
+                x:Name="RoomsDataGrid"
+                ColumnHeaderStyle="{StaticResource CompactHeaderStyle}"
+                FrozenColumnCount="6"
+                RowHeight="32"
+                AlternationCount="2"
+                AlternatingRowBackground="{DynamicResource DataGridAltRow}"
+                Background="{DynamicResource SurfaceColor}"
+                CanUserResizeColumns="True"
+                CanUserReorderColumns="False"
+                CanUserSortColumns="True"
+                Sorting="RoomsDataGrid_Sorting"
+                GridLinesVisibility="Horizontal"
+                HorizontalGridLinesBrush="{DynamicResource DividerColor}"
+                UseLayoutRounding="True"
+                SnapsToDevicePixels="True"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1"
+                ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                VirtualizingPanel.IsVirtualizing="True"
+                VirtualizingPanel.VirtualizationMode="Recycling"
+                VirtualizingPanel.ScrollUnit="Pixel"
+                VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                  ItemsSource="{Binding RoomsView}"
+                  SelectedItem="{Binding SelectedRoom}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  HeadersVisibility="Column"
+                  IsReadOnly="True"
+                  SelectionChanged="RoomsDataGrid_SelectionChanged"
+                  MouseDoubleClick="RoomsDataGrid_MouseDoubleClick"
+                  AllowDrop="True"
+                  DragOver="RoomsDataGrid_DragOver"
+                  Drop="RoomsDataGrid_Drop"
+                  >
+            <DataGrid.Resources>
+                <!-- Proxy: Spalten liegen nicht im Visual-Tree → über den Proxy binden sie Visibility auf den VM. -->
+                <helpers:BindingProxy x:Key="RoomsProxy" Data="{Binding}"/>
+
+                <!-- Grau für Auto-Zeilen -->
+                <Style x:Key="AutoGreyCellStyle"
+           TargetType="{x:Type DataGridCell}"
+           BasedOn="{StaticResource {x:Type DataGridCell}}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsAutoFromSchema}" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceVariant}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+
+                <!-- Normal (keine Spezialfärbung) -->
+                <Style x:Key="NormalCellStyle"
+           TargetType="{x:Type DataGridCell}"
+           BasedOn="{StaticResource {x:Type DataGridCell}}"/>
+            </DataGrid.Resources>
+
+            <DataGrid.GroupStyle>
+                <!-- Ebene 0: Geschoss — keine eigene Kopfzeile mehr; als Titel dient
+                     nur die Bereichszeile (Ebene 1) direkt über den Räumen. -->
+                <GroupStyle>
+                    <GroupStyle.ContainerStyle>
+                        <Style TargetType="{x:Type GroupItem}">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="{x:Type GroupItem}">
+                                        <ItemsPresenter/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </GroupStyle.ContainerStyle>
+                </GroupStyle>
+                <!-- Ebene 1: Bereich -->
+                <GroupStyle>
+                    <GroupStyle.ContainerStyle>
+                        <Style TargetType="{x:Type GroupItem}">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="{x:Type GroupItem}">
+                                        <Expander IsExpanded="True" BorderThickness="0" Margin="0,4,0,0" Padding="0"
+                                                  RequestBringIntoView="GroupExpander_RequestBringIntoView"
+                                                  HorizontalContentAlignment="Stretch">
+                                            <!-- Schlankes Template ohne Standard-Pfeil: der Kopf beginnt bei x=0,
+                                                 damit der Gruppen-Dot exakt auf der Achse der Raum-Dots liegt.
+                                                 Der Chevron sitzt stattdessen im Header-DockPanel. -->
+                                            <Expander.Template>
+                                                <ControlTemplate TargetType="Expander">
+                                                    <StackPanel>
+                                                        <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                      Focusable="False"
+                                                                      Content="{TemplateBinding Header}"
+                                                                      HorizontalContentAlignment="Stretch">
+                                                            <ToggleButton.Template>
+                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                    <Border Background="Transparent">
+                                                                        <ContentPresenter/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </ToggleButton.Template>
+                                                        </ToggleButton>
+                                                        <ContentPresenter x:Name="ExpandSite" Content="{TemplateBinding Content}" Visibility="Collapsed"/>
+                                                    </StackPanel>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsExpanded" Value="True">
+                                                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Expander.Template>
+                                            <Expander.Header>
+                                                <!-- Header an den sichtbaren Bereich heften, damit der Titel beim
+                                                     horizontalen Scrollen nicht aus dem Bild läuft.
+                                                     HorizontalAlignment=Left: explizite Width würde sonst innerhalb
+                                                     der vollen Tabellenbreite zentriert. -->
+                                                <DockPanel LastChildFill="False" Height="26"
+                                                           HorizontalAlignment="Left"
+                                                           Background="Transparent"
+                                                           AllowDrop="True"
+                                                           DragOver="GroupHeader_DragOver"
+                                                           DragLeave="GroupHeader_DragLeave"
+                                                           Drop="GroupHeader_Drop"
+                                                           Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+                                                    <DockPanel.RenderTransform>
+                                                        <TranslateTransform X="{Binding HorizontalOffset, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"/>
+                                                    </DockPanel.RenderTransform>
+                                                    <!-- Gruppen-Dot (nur im Auswahl-Modus): hakt alle Räume der Gruppe an/ab.
+                                                         Kein eigenes Toggle — der Zustand kommt aus dem Binding (alle angehakt = blau).
+                                                         Margin 3: Kreis-Zentrum bei x=15 = exakt die Achse der Raum-Dots
+                                                         (Kästchen-Spalte 30 px, Dot-Box 24 px). -->
+                                                    <CheckBox DockPanel.Dock="Left" Style="{StaticResource RoundSelectCheckBoxStyle}"
+                                                              Margin="3,0,0,0" VerticalAlignment="Center"
+                                                              Visibility="{Binding Data.IsSelectionMode, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                              ToolTip="Alle Räume dieser Gruppe an-/abwählen"
+                                                              PreviewMouseLeftButtonDown="GroupCheck_PreviewMouseDown">
+                                                        <CheckBox.IsChecked>
+                                                            <MultiBinding Converter="{StaticResource GroupAllCheckedConverter}" Mode="OneWay">
+                                                                <Binding Path="Data.CheckedCount" Source="{StaticResource RoomsProxy}"/>
+                                                                <Binding Path="Items"/>
+                                                            </MultiBinding>
+                                                        </CheckBox.IsChecked>
+                                                    </CheckBox>
+                                                    <!-- Aufklapp-Chevron (ersetzt den Standard-Expander-Pfeil) -->
+                                                    <TextBlock DockPanel.Dock="Left" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                                               VerticalAlignment="Center" Margin="10,1,0,0"
+                                                               Foreground="{DynamicResource TextSecondary}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="&#xE70D;"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsExpanded, RelativeSource={RelativeSource AncestorType=Expander}}" Value="False">
+                                                                        <Setter Property="Text" Value="&#xE76C;"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <!-- Geschoss (Ebene-0-Gruppe, AncestorLevel=2) dezent vor dem
+                                                         Bereichsnamen, damit gleichnamige Bereiche auf verschiedenen
+                                                         Geschossen unterscheidbar bleiben.
+                                                         Margin 60: erster Buchstabe im Normalmodus bündig bei x=80
+                                                         über den Raumnamen (Chevron endet bei ~20). Im Auswahl-Modus
+                                                         rückt der Titel hinter Dot + Chevron. -->
+                                                    <TextBlock DockPanel.Dock="Left" FontSize="13" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondary}"
+                                                               Text="{Binding DataContext.Name, RelativeSource={RelativeSource AncestorType={x:Type GroupItem}, AncestorLevel=2}, Converter={StaticResource GroupNameConverter}, ConverterParameter='(ohne Geschoss)'}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Margin" Value="60,0,0,0"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Data.IsSelectionMode, Source={StaticResource RoomsProxy}}" Value="True">
+                                                                        <Setter Property="Margin" Value="10,0,0,0"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock DockPanel.Dock="Left" Text=" · " FontSize="13" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondary}"/>
+                                                    <TextBlock DockPanel.Dock="Left" FontWeight="SemiBold" FontSize="13"
+                                                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"
+                                                               Text="{Binding Name, Converter={StaticResource GroupNameConverter}, ConverterParameter='(ohne Bereich)'}"/>
+                                                    <TextBlock DockPanel.Dock="Left" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                                                               Text="{Binding ItemCount, StringFormat={}{0} Räume}"/>
+                                                </DockPanel>
+                                            </Expander.Header>
+                                            <ItemsPresenter/>
+                                        </Expander>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </GroupStyle.ContainerStyle>
+                </GroupStyle>
+            </DataGrid.GroupStyle>
+
+            <DataGrid.Columns>
+                <!-- Auswahl-Kästchen (nur im Auswahl-Modus sichtbar; gleitet animiert herein,
+                     Breite wird im Code-Behind animiert). Dient zugleich als Anfasser für
+                     Drag&Drop der angehakten Räume. -->
+                <DataGridTemplateColumn x:Name="CheckColumn" Width="0" MinWidth="0" CanUserSort="False" CanUserResize="False" CanUserReorder="False">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox Style="{StaticResource RoundSelectCheckBoxStyle}"
+                                      IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Visibility="{Binding Data.IsSelectionMode, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                                      ToolTip="Anhaken zum Auswählen; Ziehen verschiebt die angehakten Räume"
+                                      PreviewMouseLeftButtonDown="DragGrip_MouseDown"
+                                      PreviewMouseMove="DragGrip_MouseMove"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Raum-Nr. (frei editierbar) -->
+                <DataGridTemplateColumn Width="70" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="Raumnummer">
+                    <DataGridTemplateColumn.Header>Raum-Nr.</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Raumnummer, UpdateSourceTrigger=PropertyChanged}"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     ToolTip="Raumnummer erfassen (z.B. 1.01)"
+                     Padding="0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Bezeichnung -->
+                <DataGridTemplateColumn Width="160" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="Name">
+                    <DataGridTemplateColumn.Header>Bezeichnung</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     Padding="0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Geschoss (editierbares Dropdown) -->
+                <DataGridTemplateColumn Width="80" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="Geschoss">
+                    <DataGridTemplateColumn.Header>Geschoss</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding DataContext.GeschossVorschlaege, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                      Text="{Binding Geschoss, UpdateSourceTrigger=LostFocus}"
+                      IsEditable="True"
+                      BorderThickness="0" Background="Transparent" Padding="6,4"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Bereich / Zone (feste Auswahl aus verwalteten Bereichen) -->
+                <DataGridTemplateColumn Width="120" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="Bereich">
+                    <DataGridTemplateColumn.Header>Bereich</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding Data.BereichAuswahl, Source={StaticResource RoomsProxy}}"
+                      SelectedItem="{Binding Bereich, UpdateSourceTrigger=PropertyChanged}"
+                      IsEditable="False"
+                      ToolTip="Bereich zuordnen – Auswahlliste über den Button Bereiche verwalten pflegen"
+                      BorderThickness="0" Background="Transparent" Padding="6,4">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource GroupNameConverter}, ConverterParameter='(ohne Bereich)'}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Nutzung (Dropdown aus Nutzungsdaten) -->
+                <DataGridTemplateColumn Width="160" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="Nutzung">
+                    <DataGridTemplateColumn.Header>Nutzung</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding DataContext.Nutzungsarten, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                      SelectedItem="{Binding Nutzung, UpdateSourceTrigger=PropertyChanged}"
+                      IsEditable="False"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      Padding="8,4" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <!-- ANR (inline editierbar) -->
+                <DataGridTemplateColumn Width="70" SortMemberPath="Area_m2"
+                    CellStyle="{StaticResource InputCellStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="ANR" Unit="[m²]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Area_m2, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.##}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Personenanzahl (inline editierbar) -->
+                <DataGridTemplateColumn Width="95" SortMemberPath="Persons"
+                    CellStyle="{StaticResource InputCellStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="Personenanzahl" Unit="[-]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Persons, UpdateSourceTrigger=LostFocus}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Auslegungsmethode -->
+                <DataGridTemplateColumn Width="120" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="SizingMethod"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>Methode</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding Source={StaticResource AirflowSizingMethodValues}}"
+                      SelectedItem="{Binding SizingMethod, UpdateSourceTrigger=PropertyChanged}"
+                      IsEditable="False"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      Padding="8,4">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource AirflowSizingMethodConverter}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Aktivität (Personendaten-Bibliothek, Issue #424): editierbares Dropdown.
+                     Auswahl überträgt sensible/latente Wärme (ΦP/gP) und die Bemerkung als Notiz.
+                     Text-gebunden (wie Geschoss) → ItemsSource-Reset verwirft die Zuordnung nicht. -->
+                <DataGridTemplateColumn Width="140" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="PersonenAktivitaet"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>Aktivität</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding DataContext.PersonenAktivitaeten, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                      Text="{Binding PersonenAktivitaet, UpdateSourceTrigger=LostFocus}"
+                      IsEditable="True"
+                      ToolTip="Aktivität aus den Personendaten wählen – überträgt sensible/latente Wärme (ΦP/gP) und die Notiz in den Raum"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      Padding="8,4" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Notiz (aus Personendaten-Bemerkung übernommen, danach editierbar) -->
+                <DataGridTemplateColumn Width="170" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="Notiz"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>Notiz</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Notiz, UpdateSourceTrigger=LostFocus}"
+                                     TextWrapping="NoWrap"
+                                     VerticalContentAlignment="Center"
+                                     BorderThickness="0" Background="Transparent" Padding="6,4"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Raumluftqualität (RLQ) — nur bei der Methode «Nach RLQ-Stufe» aktiv -->
+                <DataGridTemplateColumn Width="100" CellStyle="{StaticResource InputCellStyle}" SortMemberPath="AirQualityCategory"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>RLQ-Stufe</DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding Source={StaticResource RoomAirQualityCategoryValues}}"
+                      SelectedItem="{Binding AirQualityCategory, UpdateSourceTrigger=PropertyChanged}"
+                      IsEditable="False"
+                      IsEnabled="{Binding IsStufenMode}"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      Padding="8,4">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource RoomAirQualityCategoryConverter}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- V̇ Fläche (qV,e) — inline editierbar, bei der Methode «Nach RLQ-Stufe» gesperrt -->
+                <DataGridTemplateColumn Width="115" SortMemberPath="RateJeFlaecheAnzeige"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.CellStyle>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource InputCellStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsStufenMode}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGridTemplateColumn.CellStyle>
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="Luftmenge pro Fläche" Unit="[m³/(m²·h)]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding RateJeFlaecheAnzeige, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.##}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- V̇ Person (qV,e,P) — inline editierbar, bei der Methode «Nach RLQ-Stufe» gesperrt -->
+                <DataGridTemplateColumn Width="115" SortMemberPath="RateJePersonAnzeige"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.CellStyle>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource InputCellStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsStufenMode}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGridTemplateColumn.CellStyle>
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="Luftmenge pro Person" Unit="[m³/h]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding RateJePersonAnzeige, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.##}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- LH Soll (inline editierbar) -->
+                <DataGridTemplateColumn Width="120" SortMemberPath="LH_dBA"
+                    CellStyle="{StaticResource InputCellStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="Max. Schallpegel" Unit="[dB(A)]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding LH_dBA, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Φint (inline editierbar) -->
+                <DataGridTemplateColumn Width="105" SortMemberPath="PhiInt_Wm2"
+                    CellStyle="{StaticResource InputCellStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="Leistung pro Fläche" Unit="[W/m²]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding PhiInt_Wm2, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- ΦP (inline editierbar) -->
+                <DataGridTemplateColumn Width="105" SortMemberPath="PhiP_Wp"
+                    CellStyle="{StaticResource InputCellStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="Leistung pro Person" Unit="[W/Pers]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding PhiP_Wp, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- gP (latente Personenlast, inline editierbar) — Issue #427 -->
+                <DataGridTemplateColumn Width="90" SortMemberPath="GP_ghp"
+                    CellStyle="{StaticResource InputCellStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="gP" Unit="[g/h·Pers]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding GP_ghp, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- ΔT (inline editierbar) -->
+                <DataGridTemplateColumn Width="130" SortMemberPath="DeltaT_SupIda_K"
+                    CellStyle="{StaticResource InputCellStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="Temperaturdifferenz Zuluft–Raum" Unit="[K]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding DeltaT_SupIda_K, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Δx (inline editierbar) -->
+                <DataGridTemplateColumn Width="105" SortMemberPath="DeltaX_gkg"
+                    CellStyle="{StaticResource InputCellStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
+                    Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DataGridTemplateColumn.Header>
+                        <m:TwoLineHeader Title="Feuchtedifferenz" Unit="[g/kg]"/>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding DeltaX_gkg, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                                     Style="{StaticResource GridNumberBoxStyle}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Berechnungen: Ergebnisblock. x:Name: Ankerspalte für die
+                     „Eingabe|Berechnungen"-Blocklabels unter dem Header (Code-Behind). -->
+                <DataGridTextColumn x:Name="CalcStartColumn"
+                    Binding="{Binding Qv_e_ANR_m3h, StringFormat={}{0:0}}"
+                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Width="115"
+                    IsReadOnly="True"
+                    HeaderStyle="{StaticResource GroupStartHeaderStyle}"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Volumenstrom aus Fläche" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                    <DataGridTextColumn.CellStyle>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource GroupStartCalcCellStyle}">
+                            <Setter Property="ToolTip" Value="{Binding Qv_e_ANR_TooltipText}"/>
+                        </Style>
+                    </DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
+
+                <DataGridTextColumn Binding="{Binding Qv_e_P_P_m3h, StringFormat={}{0:0}}"
+                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Width="115"
+                    IsReadOnly="True"
+                    CellStyle="{StaticResource CalcCellStyle}"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Volumenstrom aus Personen" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+
+                <DataGridTextColumn Binding="{Binding Qv_e_C_m3h, StringFormat={}{0:0}}"
+                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Width="115"
+                    IsReadOnly="True"
+                    CellStyle="{StaticResource CalcCellStyle}"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Volumenstrom aus Thermik" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+
+                <!-- V̇ Feuchte (Feuchte-Volumenstrom) -->
+                <DataGridTextColumn Binding="{Binding Qv_e_X_m3h, StringFormat={}{0:0}}"
+                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Width="125"
+                    IsReadOnly="True"
+                    CellStyle="{StaticResource CalcCellStyle}"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Volumenstrom aus Feuchtelast" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+
+                <!-- V̇ Luftwechsel (Vorgabe × Raumvolumen) -->
+                <DataGridTextColumn Binding="{Binding Qv_e_Ach_m3h, StringFormat={}{0:0}}"
+                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Width="125"
+                    IsReadOnly="True"
+                    CellStyle="{StaticResource CalcCellStyle}"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Volumenstrom aus Luftwechsel" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+
+                <!-- Φ Pers sensibel gesamt = ΦP × Personenzahl [W] — Issue #427 -->
+                <DataGridTextColumn Binding="{Binding PhiPersTot_W, StringFormat={}{0:0}}"
+                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Width="120"
+                    IsReadOnly="True"
+                    CellStyle="{StaticResource CalcCellStyle}"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Leistung nach Personen sensibel" Unit="[W]"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+
+                <!-- Φ Pers latent gesamt = gP × Personenzahl [g/h] — Issue #427 -->
+                <DataGridTextColumn Binding="{Binding GPersTot_gh, StringFormat={}{0:0}}"
+                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Width="120"
+                    IsReadOnly="True"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Φ Pers lat" Unit="[g/h]"/>
+                    </DataGridTextColumn.Header>
+                    <DataGridTextColumn.CellStyle>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource CalcCellStyle}">
+                            <Setter Property="ToolTip" Value="{Binding GPersTot_Tooltip}"/>
+                        </Style>
+                    </DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
+
+                <DataGridTextColumn Binding="{Binding QvProv_m3h, StringFormat={}{0:0}}"
+                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Width="100"
+                    IsReadOnly="True"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="V̇ prov" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                    <DataGridTextColumn.CellStyle>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource CalcCellStyle}">
+                            <Setter Property="ToolTip" Value="{Binding QvProv_TooltipText}"/>
+                        </Style>
+                    </DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
+
+                <DataGridTextColumn Binding="{Binding Qv_m3h, StringFormat={}{0:0}}"
+                    Width="95"
+                    IsReadOnly="True"
+                    ElementStyle="{StaticResource RightTextStyle}"
+                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="V̇ gewählt" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                    <DataGridTextColumn.CellStyle>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource CalcCellStyle}">
+                            <Setter Property="ToolTip" Value="{Binding Qv_TooltipText}"/>
+                        </Style>
+                    </DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
+
+                <!-- Überströmung abgehend -->
+                <DataGridTextColumn Binding="{Binding TransferAirflow_m3h, StringFormat={}{0:0}}"
+                                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    ElementStyle="{StaticResource RightTextStyle}"
+                                    CellStyle="{StaticResource CalcCellStyle}"
+                                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Überstr. ab" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+
+                <!-- Überströmung zugehend -->
+                <DataGridTextColumn Binding="{Binding IncomingTransferAir_m3h, StringFormat={}{0:0}}"
+                                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    ElementStyle="{StaticResource RightTextStyle}"
+                                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="Überstr. zu" Unit="[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                    <DataGridTextColumn.CellStyle>
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource CalcCellStyle}">
+                            <Setter Property="ToolTip" Value="{Binding IncomingTransferSources}"/>
+                        </Style>
+                    </DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
+
+                <!-- V̇ req (effektiv) -->
+                <DataGridTextColumn Binding="{Binding VdotRequired_m3h, StringFormat={}{0:0}}"
+                                    Visibility="{Binding Data.ShowCalcColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    ElementStyle="{StaticResource RightTextStyle}"
+                                    CellStyle="{StaticResource CalcCellStyle}"
+                                    HeaderTemplate="{StaticResource TwoLineHeaderTemplate}">
+                    <DataGridTextColumn.Header>
+                        <m:TwoLineHeader Title="V̇ req" Unit="eff.[m³/h]"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+
+
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Blocklabels „Eingabe | Berechnungen": sitzen in der unteren Kante des
+             grauen Spalten-Headers links/rechts der Blocktrennlinie (dort ist durch
+             MinHeight + zentrierten Inhalt Platz, keine Überdeckung der ersten
+             Datenzeile). Die Position wird im Code-Behind bei jedem Layout-Durchlauf
+             nachgeführt (Spalten-Resize, horizontales Scrollen, Ein-/Ausblenden
+             der Spaltenblöcke). -->
+        <Canvas Grid.Row="1" Panel.ZIndex="2" IsHitTestVisible="False" ClipToBounds="True"
+                x:Name="BlockLabelCanvas">
+            <TextBlock x:Name="InputBlockLabel" Text="Eingabe"
+                       FontSize="9" FontStyle="Italic" Padding="3,0"
+                       Background="{DynamicResource BackgroundColor}"
+                       Foreground="{DynamicResource TextSecondary}"
+                       Visibility="Collapsed"/>
+            <TextBlock x:Name="CalcBlockLabel" Text="Berechnungen"
+                       FontSize="9" FontStyle="Italic" Padding="3,0"
+                       Background="{DynamicResource BackgroundColor}"
+                       Foreground="{DynamicResource TextSecondary}"
+                       Visibility="Collapsed"/>
+        </Canvas>
+
+        <!-- Empty state overlay (shown when no rooms exist) -->
+        <StackPanel Grid.Row="1"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Opacity="0.5"
+                    Visibility="{Binding HasNoRooms, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="48"
+                       HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+            <TextBlock Text="Noch keine Räume vorhanden" FontSize="14" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Margin="0,10,0,4"/>
+            <TextBlock Text="Klicken Sie auf »Raum hinzufügen«, um zu beginnen."
+                       FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+        </StackPanel>
+
+        <!-- Detail-Panel (einklappbar) für den ausgewählten Raum: erweiterte Felder + Raumluftbilanz.
+             Ersetzt das frühere separate Bearbeiten-Fenster (nicht-modal, live editierbar). -->
+        <Expander Grid.Row="2"
+                  Margin="0,8,0,0"
+                  IsExpanded="{Binding IsDetailExpanded}"
+                  Visibility="{Binding HasSelectedRoom, Converter={StaticResource BoolToVisibilityConverter}}"
+                  Background="{DynamicResource SurfaceColor}"
+                  BorderBrush="{DynamicResource DividerColor}" BorderThickness="1">
+            <Expander.Header>
+                <TextBlock VerticalAlignment="Center">
+                    <Run Text="Detail: " Foreground="{DynamicResource TextSecondary}"/><Run Text="{Binding SelectedRoom.Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                </TextBlock>
+            </Expander.Header>
+
+            <!-- Inhalt: DataContext = ausgewählter Raum (live editierbar) -->
+            <Grid DataContext="{Binding SelectedRoom}" Margin="8,10,8,8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <WrapPanel Grid.Row="0" Orientation="Horizontal">
+
+                    <!-- Geometrie & Lasten -->
+                    <Border Style="{StaticResource DetailGroup}">
+                        <StackPanel>
+                            <TextBlock Text="Geometrie &amp; Lasten" Style="{StaticResource DetailGroupTitle}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="Volumen" Style="{StaticResource DetailLabel}"/>
+                                <TextBox Text="{Binding RoomVolume_m3, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="m³" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2"
+                                        ToolTip="Luftwechsel-Vorgabe: Die Luftmenge des Raums beträgt mindestens Luftwechsel × Raumvolumen. 0 = keine Vorgabe.">
+                                <TextBlock Text="Luftwechsel" Style="{StaticResource DetailLabel}"/>
+                                <TextBox Text="{Binding Ach_1h, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.##}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="1/h" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding LuftwechselHinweisText}" Style="{StaticResource DetailUnit}" Margin="0,0,0,2"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="gint" Style="{StaticResource DetailLabel}"/>
+                                <TextBox Text="{Binding GInt_ghm2, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="g/(h·m²)" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hygienischer Bedarf nach RLQ-Stufe: Lüftungseffektivität und Aussenluftanteil -->
+                    <Border Style="{StaticResource DetailGroup}">
+                        <StackPanel>
+                            <TextBlock Text="Bedarf nach RLQ-Stufe" Style="{StaticResource DetailGroupTitle}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2" IsEnabled="{Binding IsStufenMode}"
+                                        ToolTip="Lüftungseffektivität: Der Bedarf der Stufe wird durch diesen Wert geteilt. 1 = ideale Durchmischung; kleiner als 1 = die Luft erreicht die Aufenthaltszone schlechter und es braucht mehr Luft.">
+                                <TextBlock Text="ε_v" Style="{StaticResource DetailLabel}"/>
+                                <TextBox Text="{Binding VentilationEffectiveness, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.##}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="–" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2" IsEnabled="{Binding IsStufenMode}"
+                                        ToolTip="Aussenluftanteil der Zuluft: Bei Umluftbetrieb besteht die Zuluft nur zum Teil aus Aussenluft; die Zuluftmenge des Raums wird entsprechend grösser. 100 % = reine Aussenluft.">
+                                <TextBlock Text="Aussenluft" Style="{StaticResource DetailLabel}"/>
+                                <TextBox Text="{Binding AussenluftanteilProzent, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="%" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding HygieneKorrekturText}" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,2"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Personenlasten (Issue #427): Eingaben pro Person + Total mit Personenzahl -->
+                    <Border Style="{StaticResource DetailGroup}">
+                        <StackPanel>
+                            <TextBlock Text="Personenlasten" Style="{StaticResource DetailGroupTitle}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="ΦP" Style="{StaticResource DetailLabel}"/>
+                                <TextBox Text="{Binding PhiP_Wp, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="W/Pers" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="gP" Style="{StaticResource DetailLabel}"/>
+                                <TextBox Text="{Binding GP_ghp, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="g/(h·Pers)" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="Φ Pers sens" Style="{StaticResource DetailLabel}"/>
+                                <TextBlock Text="{Binding PhiPersTot_W, StringFormat={}{0:0} W}" Style="{StaticResource DetailResult}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="Φ Pers lat" Style="{StaticResource DetailLabel}"/>
+                                <TextBlock Text="{Binding GPersTot_gh, StringFormat={}{0:0} g/h}" Style="{StaticResource DetailResult}" ToolTip="{Binding GPersTot_Tooltip}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Überströmung -->
+                    <Border Style="{StaticResource DetailGroup}">
+                        <StackPanel>
+                            <TextBlock Text="Überströmung" Style="{StaticResource DetailGroupTitle}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="Zielraum" Style="{StaticResource DetailLabel}"/>
+                                <ComboBox Width="150" Height="24" VerticalContentAlignment="Center"
+                                          ItemsSource="{Binding DataContext.Rooms, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          SelectedValue="{Binding TransferTargetRoomId, UpdateSourceTrigger=PropertyChanged}"
+                                          SelectedValuePath="RoomId">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="V̇" Style="{StaticResource DetailLabel}"/>
+                                <TextBox Text="{Binding TransferAirflow_m3h, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="m³/h" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Druckverhältnis -->
+                    <Border Style="{StaticResource DetailGroup}">
+                        <StackPanel>
+                            <TextBlock Text="Druckverhältnis" Style="{StaticResource DetailGroupTitle}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="ΔV̇ Druck" Style="{StaticResource DetailLabel}"
+                                           ToolTip="Positiv = Überdruck (ZUL &gt; ABL), negativ = Unterdruck (ABL &gt; ZUL), 0 = neutral"/>
+                                <TextBox Text="{Binding PressureOffsetAirflow_m3h, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}" Style="{StaticResource DetailInput}"/>
+                                <TextBlock Text="m³/h" Style="{StaticResource DetailUnit}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding PressureTendencyLabel}" Foreground="{DynamicResource TextSecondary}" FontSize="11" Margin="0,2"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Raumluftbilanz (read-only) -->
+                    <Border Style="{StaticResource DetailGroup}">
+                        <StackPanel>
+                            <TextBlock Text="Raumluftbilanz" Style="{StaticResource DetailGroupTitle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="V̇ Zuluft" Style="{StaticResource DetailLabel}"/>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SupplyAirflow_m3h, StringFormat={}{0:0} m³/h}" Style="{StaticResource DetailResult}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="V̇ Abluft lokal" Style="{StaticResource DetailLabel}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ExtractAirflowLocal_m3h, StringFormat={}{0:0} m³/h}" Style="{StaticResource DetailResult}"/>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Überström. ab / ein" Style="{StaticResource DetailLabel}"/>
+                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                                    <TextBlock Text="{Binding TransferOutAirflow_m3h, StringFormat={}−{0:0}}" Foreground="{DynamicResource DangerColor}" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding TransferInAirflow_m3h, StringFormat={} / +{0:0}}" Foreground="{DynamicResource SuccessColor}" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="V̇ Abluft an Anlage" Style="{StaticResource DetailLabel}" FontWeight="SemiBold"/>
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ExtractAirflowToSystem_m3h, StringFormat={}{0:0} m³/h}" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Warnungen -->
+                <StackPanel Grid.Row="1" Margin="0,2,0,0">
+                    <TextBlock Text="{Binding LuftratenWarningText}" Foreground="{DynamicResource DangerColor}" FontSize="11" TextWrapping="Wrap"
+                               Visibility="{Binding LuftratenWarningText, Converter={StaticResource StringToVisibilityConverter}}"/>
+                    <TextBlock Text="{Binding TransferWarningText}" Foreground="{DynamicResource DangerColor}" FontSize="11" TextWrapping="Wrap"
+                               Visibility="{Binding TransferWarningText, Converter={StaticResource StringToVisibilityConverter}}"/>
+                    <TextBlock Text="{Binding PressureWarningText}" Foreground="{DynamicResource DangerColor}" FontSize="11" TextWrapping="Wrap"
+                               Visibility="{Binding PressureWarningText, Converter={StaticResource StringToVisibilityConverter}}"/>
+                    <TextBlock Text="{Binding PressureTransferWarningText}" Foreground="{DynamicResource DangerColor}" FontSize="11" TextWrapping="Wrap"
+                               Visibility="{Binding PressureTransferWarningText, Converter={StaticResource StringToVisibilityConverter}}"/>
+                </StackPanel>
+            </Grid>
+        </Expander>
+
+        <Border Grid.Row="3" Background="{DynamicResource SurfaceColor}" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,12,0,0">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.08" Color="#000000"/>
+            </Border.Effect>
+            <StackPanel>
+                <!-- Schnell-Erfassungszeile: Name eintippen + Enter legt sofort einen Raum an -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock Text="Schnell-Erfassung:" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="QuickAddBox" Width="260" VerticalContentAlignment="Center"
+                             KeyDown="QuickAddBox_KeyDown"
+                             ToolTip="Raumname eingeben und mit Enter sofort anlegen"/>
+                    <TextBlock Text="Name + Enter → neuer Raum" Foreground="{DynamicResource TextSecondary}"
+                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Σ" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding Rooms.Count, StringFormat={}{0} Räume}" Foreground="{DynamicResource TextSecondary}" Margin="0,0,16,0"/>
+                <TextBlock Text="{Binding SumArea_m2, StringFormat={}{0:0.0} m²}" Foreground="{DynamicResource TextSecondary}" Margin="0,0,16,0"/>
+                <TextBlock Text="{Binding SumPersons, StringFormat={}{0} Pers.}" Foreground="{DynamicResource TextSecondary}" Margin="0,0,16,0"/>
+                <TextBlock Text="Total V̇ req:" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,0"/>
+                <TextBlock Text="{Binding TotalVdot_m3h, StringFormat={}{0:0} m³/h}" Margin="10,0,0,0" Foreground="{DynamicResource PrimaryColor}" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding AirDensityText}" Margin="20,0,0,0" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"
+                           ToolTip="Mit dieser Dichte werden die Volumenströme aus Thermik und Feuchtelast gerechnet. Sie folgt der Anlagenhöhe aus den Anlageninfos und gilt ebenso im Schema, in der Energie und im Bericht."/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

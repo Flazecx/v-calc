@@ -1,0 +1,143 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Dialogs.DxfImportWizardDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        mc:Ignorable="d"
+        Title="DXF-Grundriss importieren"
+        Width="900" Height="680"
+        MinWidth="720" MinHeight="520"
+        SizeToContent="Manual"
+        ResizeMode="CanResizeWithGrip"
+        IconGlyph="&#xE8A5;">
+
+    <dialogs:DialogBase.Resources>
+        <conv:StringToVisibilityConverter x:Key="StringToVisibility"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    </dialogs:DialogBase.Resources>
+
+    <dialogs:DialogBase.Footer>
+        <Grid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding StepTitle}" FontSize="14" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Foreground="{DynamicResource ForegroundColor}"/>
+                <TextBlock Text="{Binding StepNumber, StringFormat='  (Schritt {0} von 2)'}"
+                           VerticalAlignment="Center" FontSize="12" Opacity="0.6"
+                           Foreground="{DynamicResource ForegroundColor}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Zurück" Command="{Binding GoBackCommand}" Padding="16,6"
+                        IsEnabled="{Binding CanGoBack}" Margin="0,0,8,0"/>
+                <Button Content="Weiter" Command="{Binding GoNextCommand}" Padding="16,6"
+                        IsEnabled="{Binding CanGoNext}" Margin="0,0,8,0"/>
+                <Button Content="Fertig" Padding="16,6" Click="Finish_Click"
+                        IsEnabled="{Binding CanFinish}" Margin="0,0,8,0"
+                        Style="{StaticResource AccentButtonStyle}"/>
+                <Button Content="Abbrechen" Padding="16,6" IsCancel="True"/>
+            </StackPanel>
+        </Grid>
+    </dialogs:DialogBase.Footer>
+
+    <DockPanel>
+        <!-- Step Content -->
+        <TabControl SelectedIndex="{Binding CurrentStep}" Margin="0"
+                    BorderThickness="0" Background="Transparent">
+            <TabControl.ItemContainerStyle>
+                <Style TargetType="TabItem">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Style>
+            </TabControl.ItemContainerStyle>
+
+            <!-- Step 0: File Selection -->
+            <TabItem>
+                <DockPanel Margin="24">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,16">
+                        <Button Content="Datei wählen..." Command="{Binding BrowseFileCommand}" Padding="12,6"/>
+                        <TextBlock Text="{Binding FilePath}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                   TextTrimming="CharacterEllipsis" Opacity="0.7" MaxWidth="600"
+                                   Foreground="{DynamicResource ForegroundColor}"/>
+                    </StackPanel>
+                    <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" Background="White">
+                        <Viewbox Stretch="Uniform">
+                            <Canvas Width="{Binding PreviewCanvasWidth}" Height="{Binding PreviewCanvasHeight}" ClipToBounds="True">
+                                <ItemsControl ItemsSource="{Binding PreviewLines}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Line X1="{Binding X1}" Y1="{Binding Y1}"
+                                                  X2="{Binding X2}" Y2="{Binding Y2}"
+                                                  Stroke="#666"
+                                                  StrokeThickness="{Binding DataContext.PreviewStrokeThickness,
+                                                      RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Step 1: Scale & Units -->
+            <TabItem>
+                <StackPanel Margin="24" MaxWidth="500" HorizontalAlignment="Left">
+                    <TextBlock Text="Massstab &amp; Einheiten" FontSize="14" FontWeight="SemiBold"
+                               Margin="0,0,0,16" Foreground="{DynamicResource ForegroundColor}"/>
+
+                    <Border Background="{DynamicResource InfoBannerBg}" CornerRadius="4" Padding="10,6" Margin="0,0,0,16"
+                            Visibility="{Binding DetectedUnitInfo, Converter={StaticResource StringToVisibility}}">
+                        <TextBlock Text="{Binding DetectedUnitInfo}" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource InfoBannerTitle}"/>
+                    </Border>
+
+                    <TextBlock Text="DXF-Einheiten → mm Skalierung:" Margin="0,0,0,4"
+                               Foreground="{DynamicResource ForegroundColor}"/>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Slider Value="{Binding UnitScaleToMm}" Minimum="0.01" Maximum="1000"
+                                TickPlacement="None" IsSnapToTickEnabled="False" Margin="0,0,12,0"/>
+                        <TextBox Grid.Column="1" Width="80" Text="{Binding UnitScaleToMm, StringFormat=F2}"
+                                 VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <TextBlock Text="Vordefinierte Einheiten:" Margin="0,0,0,8"
+                               Foreground="{DynamicResource ForegroundColor}"/>
+                    <WrapPanel Margin="0,0,0,24">
+                        <Button Content="mm (1:1)" Padding="8,4" Margin="0,0,8,4"
+                                Click="ScaleMm_Click"/>
+                        <Button Content="cm (×10)" Padding="8,4" Margin="0,0,8,4"
+                                Click="ScaleCm_Click"/>
+                        <Button Content="m (×1000)" Padding="8,4" Margin="0,0,8,4"
+                                Click="ScaleM_Click"/>
+                        <Button Content="Zoll (×25.4)" Padding="8,4" Margin="0,0,8,4"
+                                Click="ScaleInch_Click"/>
+                        <Button Content="Fuss (×304.8)" Padding="8,4" Margin="0,0,8,4"
+                                Click="ScaleFoot_Click"/>
+                    </WrapPanel>
+
+                    <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
+                            Padding="16" CornerRadius="4">
+                        <StackPanel>
+                            <TextBlock Text="Berechnete Abmessungen:" FontWeight="SemiBold" Margin="0,0,0,8"
+                                       Foreground="{DynamicResource ForegroundColor}"/>
+                            <TextBlock Foreground="{DynamicResource ForegroundColor}">
+                                <Run Text="Breite: "/><Run Text="{Binding ScaledWidthM, StringFormat=F1, Mode=OneWay}"/><Run Text=" m"/>
+                            </TextBlock>
+                            <TextBlock Foreground="{DynamicResource ForegroundColor}">
+                                <Run Text="Höhe: "/><Run Text="{Binding ScaledHeightM, StringFormat=F1, Mode=OneWay}"/><Run Text=" m"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</dialogs:DialogBase>

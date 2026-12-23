@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Lueftungstool.Core/Lueftungstool.Core/Lueftungstool.Core.csproj" />
+  <Project Path="Lueftungstool/Lueftungstool.Wpf/Lueftungstool.Wpf.csproj" />
+  <Project Path="Lueftungstool.Tests/Lueftungstool.Tests.csproj" />
+</Solution>

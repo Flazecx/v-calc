@@ -1,0 +1,513 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.SequenceEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:Lueftungstool.Wpf.Converters"
+             xmlns:controls="clr-namespace:Lueftungstool.Wpf.Views.Controls"
+             xmlns:views="clr-namespace:Lueftungstool.Wpf.Views"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="1400">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="SeqModuleListItem" TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="3,0,0,0"
+                                CornerRadius="0,4,4,0"
+                                Padding="10,8,10,8"
+                                Margin="0,1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource HoverColor}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource InfoSurfaceBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush"
+                                        Value="{DynamicResource PrimaryColor}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Compact header -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Sequenzeditor"
+                       FontSize="15" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimary}"/>
+            <TextBlock Text="Aktivierte Funktionen gezielt parametrieren und Sequenzen konfigurieren"
+                       FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                       Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- Two-column layout -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: Module navigation -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource SurfaceColor}"
+                    BorderBrush="{DynamicResource DividerColor}"
+                    BorderThickness="1" CornerRadius="6">
+                <Border.Effect>
+                    <DropShadowEffect ShadowDepth="1" BlurRadius="4"
+                                      Opacity="0.08" Color="Black"/>
+                </Border.Effect>
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Padding="12,10"
+                            BorderBrush="{DynamicResource DividerColor}"
+                            BorderThickness="0,0,0,1">
+                        <TextBlock Text="AKTIVE MODULE" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}"/>
+                    </Border>
+
+                    <!-- Empty state -->
+                    <Border DockPanel.Dock="Top"
+                            Visibility="{Binding HasNoSequenceModules, Converter={StaticResource BoolToVis}}"
+                            Padding="14,20">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets"
+                                       FontSize="24" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       Margin="0,0,0,8"/>
+                            <TextBlock Text="Keine aktiven Module"
+                                       FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,4"/>
+                            <TextBlock Text="Apparate im Schema hinzufügen oder Funktionen in der Konfiguration aktivieren."
+                                       FontSize="10"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ListBox ItemsSource="{Binding AvailableSequenceModules}"
+                             SelectedItem="{Binding SelectedSequenceModule, Mode=TwoWay}"
+                             Visibility="{Binding HasSequenceModules, Converter={StaticResource BoolToVis}}"
+                             ItemContainerStyle="{StaticResource SeqModuleListItem}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Margin="0,4,0,4">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="12"
+                                           Foreground="{DynamicResource TextPrimary}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1"
+                          Width="6"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Stretch"
+                          Background="{DynamicResource DividerColor}"
+                          ShowsPreview="True"/>
+
+            <!-- Right: Editor panel -->
+            <Border Grid.Column="2"
+                    Background="{DynamicResource SurfaceColor}"
+                    BorderBrush="{DynamicResource DividerColor}"
+                    BorderThickness="1" CornerRadius="6">
+                <Border.Effect>
+                    <DropShadowEffect ShadowDepth="1" BlurRadius="4"
+                                      Opacity="0.08" Color="Black"/>
+                </Border.Effect>
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Padding="14,10"
+                            BorderBrush="{DynamicResource DividerColor}"
+                            BorderThickness="0,0,0,1">
+                        <TextBlock Text="{Binding SelectedSequenceModule}"
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}"/>
+                    </Border>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="14,10">
+
+                            <!-- Empty state -->
+                            <Border Visibility="{Binding HasNoSequenceModules, Converter={StaticResource BoolToVis}}"
+                                    Padding="20">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="32" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               Margin="0,0,0,10"/>
+                                    <TextBlock Text="Keine editierbaren Sequenzmodule vorhanden."
+                                               FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Ventilator -->
+                            <StackPanel Visibility="{Binding IsVentilatorSequenceModuleSelected, Converter={StaticResource BoolToVis}}">
+
+                                <!-- Configuration card -->
+                                <Border Background="{DynamicResource PanelSurfaceBrush}"
+                                        BorderBrush="{DynamicResource DividerColor}"
+                                        BorderThickness="1" CornerRadius="6"
+                                        Margin="0,0,0,14">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Top"
+                                                Background="{DynamicResource SurfaceVariant}"
+                                                CornerRadius="6,6,0,0" Padding="12,8">
+                                            <TextBlock Text="Regelungsparameter"
+                                                       FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextSecondary}"/>
+                                        </Border>
+                                        <Grid Margin="12,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="140"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                                       Text="Führungsgrösse"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource TextSecondary}"
+                                                       VerticalAlignment="Center"/>
+                                            <ComboBox Grid.Row="0" Grid.Column="1"
+                                                      ItemsSource="{Binding AvailableFuehrungsgroessen}"
+                                                      SelectedItem="{Binding SelectedFuehrungsgroesse, Mode=TwoWay}"
+                                                      FontSize="12" Padding="6,4"/>
+
+                                            <TextBlock Grid.Row="2" Grid.Column="0"
+                                                       Text="Sequenztyp"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource TextSecondary}"
+                                                       VerticalAlignment="Center"/>
+                                            <ComboBox Grid.Row="2" Grid.Column="1"
+                                                      ItemsSource="{Binding AvailableSequenztypen}"
+                                                      SelectedItem="{Binding SelectedSequenztyp, Mode=TwoWay}"
+                                                      FontSize="12" Padding="6,4"/>
+                                        </Grid>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- CO2 + Stufen -->
+                                <StackPanel Visibility="{Binding IsCo2StufeMode, Converter={StaticResource BoolToVis}}">
+
+                                    <!-- Diagram -->
+                                    <Border Background="{DynamicResource PanelSurfaceBrush}"
+                                            BorderBrush="{DynamicResource DividerColor}"
+                                            BorderThickness="1" CornerRadius="6"
+                                            Margin="0,0,0,12">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Top"
+                                                    Background="{DynamicResource SurfaceVariant}"
+                                                    CornerRadius="6,6,0,0" Padding="12,8">
+                                                <TextBlock Text="Sequenzdarstellung (Stufenregelung)"
+                                                           FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextSecondary}"/>
+                                            </Border>
+                                            <controls:FanSequenceDiagramControl
+                                                Data="{Binding Co2StufeDiagramData}"
+                                                Height="160" Margin="10,6"
+                                                HorizontalAlignment="Stretch"/>
+                                        </DockPanel>
+                                    </Border>
+
+                                    <!-- Stage count -->
+                                    <Border Background="{DynamicResource PanelSurfaceBrush}"
+                                            BorderBrush="{DynamicResource DividerColor}"
+                                            BorderThickness="1" CornerRadius="6"
+                                            Padding="12,8" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="80"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="Anzahl Stufen"
+                                                       FontSize="12" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="1"
+                                                     Text="{Binding FanStageCount, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                     FontSize="12" Padding="5,3"
+                                                     VerticalContentAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Stage rows -->
+                                    <ItemsControl ItemsSource="{Binding OperatingStageRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource PanelSurfaceBrush}"
+                                                        BorderBrush="{DynamicResource DividerColor}"
+                                                        BorderThickness="1" CornerRadius="6"
+                                                        Margin="0,0,0,8">
+                                                    <DockPanel>
+                                                        <Border DockPanel.Dock="Top"
+                                                                Background="{DynamicResource SurfaceVariant}"
+                                                                CornerRadius="6,6,0,0" Padding="10,6">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="8"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0"
+                                                                           Text="{Binding StageNo, StringFormat=Stufe {0}}"
+                                                                           FontWeight="SemiBold" FontSize="12"
+                                                                           VerticalAlignment="Center"
+                                                                           Foreground="{DynamicResource TextPrimary}"/>
+                                                                <TextBox Grid.Column="2"
+                                                                         Text="{Binding Label, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                         FontSize="12" Padding="5,3"
+                                                                         VerticalContentAlignment="Center"/>
+                                                            </Grid>
+                                                        </Border>
+                                                        <Grid Margin="10,8,10,10">
+                                                            <Grid.RowDefinitions>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="6"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="6"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                                <RowDefinition Height="6"/>
+                                                                <RowDefinition Height="Auto"/>
+                                                            </Grid.RowDefinitions>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="130"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="CO&#x2082; min [ppm]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                                            <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding LowerBound, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="CO&#x2082; max [ppm]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                                            <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding UpperBound, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Zuluft V&#x0307; [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                                            <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding SupplyAirflow_m3h, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Abluft V&#x0307; [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                                            <TextBox   Grid.Row="6" Grid.Column="1" Text="{Binding ExtractAirflow_m3h, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+                                                        </Grid>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <!-- CO2 + Stufenlos -->
+                                <StackPanel Visibility="{Binding IsCo2StufenlosMode, Converter={StaticResource BoolToVis}}">
+                                    <Border Background="{DynamicResource PanelSurfaceBrush}"
+                                            BorderBrush="{DynamicResource DividerColor}"
+                                            BorderThickness="1" CornerRadius="6"
+                                            Margin="0,0,0,12">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Top"
+                                                    Background="{DynamicResource SurfaceVariant}"
+                                                    CornerRadius="6,6,0,0" Padding="12,8">
+                                                <TextBlock Text="Sequenzdarstellung (linear)"
+                                                           FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextSecondary}"/>
+                                            </Border>
+                                            <controls:FanSequenceDiagramControl
+                                                Data="{Binding Co2StufenlosDiagramData}"
+                                                Height="160" Margin="10,6"
+                                                HorizontalAlignment="Stretch"/>
+                                        </DockPanel>
+                                    </Border>
+
+                                    <Border Background="{DynamicResource PanelSurfaceBrush}"
+                                            BorderBrush="{DynamicResource DividerColor}"
+                                            BorderThickness="1" CornerRadius="6"
+                                            Padding="12,10" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="160"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="CO&#x2082; Start [ppm]"   FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding FanLinearStart, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="CO&#x2082; Ende [ppm]"    FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding FanLinearEnd, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"   FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Zuluft min [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding FanMinSupply, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"   FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Zuluft max [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="6" Grid.Column="1" Text="{Binding FanMaxSupply, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"   FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="8"  Grid.Column="0" Text="Abluft min [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="8"  Grid.Column="1" Text="{Binding FanMinExtract, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="10" Grid.Column="0" Text="Abluft max [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="10" Grid.Column="1" Text="{Binding FanMaxExtract, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Druck + Stufenlos -->
+                                <StackPanel Visibility="{Binding IsDruckStufenlosMode, Converter={StaticResource BoolToVis}}">
+                                    <Border Background="{DynamicResource PanelSurfaceBrush}"
+                                            BorderBrush="{DynamicResource DividerColor}"
+                                            BorderThickness="1" CornerRadius="6"
+                                            Margin="0,0,0,12">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Top"
+                                                    Background="{DynamicResource SurfaceVariant}"
+                                                    CornerRadius="6,6,0,0" Padding="12,8">
+                                                <TextBlock Text="Sequenzdarstellung (linear, Druck)"
+                                                           FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextSecondary}"/>
+                                            </Border>
+                                            <controls:FanSequenceDiagramControl
+                                                Data="{Binding DruckStufenlosDiagramData}"
+                                                Height="160" Margin="10,6"
+                                                HorizontalAlignment="Stretch"/>
+                                        </DockPanel>
+                                    </Border>
+
+                                    <Border Background="{DynamicResource PanelSurfaceBrush}"
+                                            BorderBrush="{DynamicResource DividerColor}"
+                                            BorderThickness="1" CornerRadius="6"
+                                            Padding="12,10" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="8"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="160"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Druck Start [Pa]"  FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding FanLinearStart, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Druck Ende [Pa]"   FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding FanLinearEnd, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"   FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Zuluft min [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding FanMinSupply, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"   FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Zuluft max [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="6" Grid.Column="1" Text="{Binding FanMaxSupply, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"   FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="8"  Grid.Column="0" Text="Abluft min [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="8"  Grid.Column="1" Text="{Binding FanMinExtract, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+
+                                            <TextBlock Grid.Row="10" Grid.Column="0" Text="Abluft max [m&#x00B3;/h]" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <TextBox   Grid.Row="10" Grid.Column="1" Text="{Binding FanMaxExtract, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" FontSize="12" Padding="5,3" VerticalContentAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Placeholder for unimplemented combinations -->
+                                <Border Visibility="{Binding IsFanSequencePlaceholderMode, Converter={StaticResource BoolToVis}}"
+                                        Background="{DynamicResource PanelSurfaceBrush}"
+                                        BorderBrush="{DynamicResource DividerColor}"
+                                        BorderThickness="1" CornerRadius="6" Padding="20">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="24" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   Margin="0,0,0,8"/>
+                                        <TextBlock Text="Kombination noch nicht implementiert"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondary}"
+                                                   HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                        <TextBlock TextWrapping="Wrap" TextAlignment="Center"
+                                                   FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                                                   MaxWidth="400"
+                                                   Text="Diese Kombination ist als Platzhalter vorbereitet. Die Auswahl wird gespeichert und in einer späteren Version ergänzt."/>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+
+                            <!-- WRG -->
+                            <views:WrgSequencePanel
+                                Visibility="{Binding IsWrgSequenceModuleSelected, Converter={StaticResource BoolToVis}}"
+                                DataContext="{Binding}"/>
+
+                            <!-- Lufterhitzer -->
+                            <views:HeaterSequencePanel
+                                Visibility="{Binding IsHeaterSequenceModuleSelected, Converter={StaticResource BoolToVis}}"
+                                DataContext="{Binding}"/>
+
+                            <!-- Luftkühler -->
+                            <views:CoolerSequencePanel
+                                Visibility="{Binding IsCoolerSequenceModuleSelected, Converter={StaticResource BoolToVis}}"
+                                DataContext="{Binding}"/>
+
+                            <!-- Befeuchter -->
+                            <views:HumidifierSequencePanel
+                                Visibility="{Binding IsHumidifierSequenceModuleSelected, Converter={StaticResource BoolToVis}}"
+                                DataContext="{Binding}"/>
+
+                            <!-- Sicherheit -->
+                            <views:SafetySequencePanel
+                                Visibility="{Binding IsSafetySequenceModuleSelected, Converter={StaticResource BoolToVis}}"
+                                DataContext="{Binding}"/>
+
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

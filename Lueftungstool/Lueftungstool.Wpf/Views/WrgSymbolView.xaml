@@ -1,0 +1,100 @@
+﻿<UserControl x:Class="Lueftungstool.Wpf.Views.WrgSymbolView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:Lueftungstool.Wpf.Models"
+             xmlns:controls="clr-namespace:Lueftungstool.Wpf.Views.Controls"
+             x:Name="root">
+
+    <UserControl.Resources>
+        <!-- kleiner Text oben/unten -->
+        <Style x:Key="LegendTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Kein eigener Kasten mehr: das WRG-Symbol (Rechteck + Kreuz/Register) IST die WRG. -->
+    <Border Background="Transparent"
+            ClipToBounds="False">
+
+        <Grid>
+
+            <!-- Platte/Rotor: EIN Symbol, das beide Ströme verbindet (Kreuzstrom-Block bzw. Rotor) -->
+            <controls:HvacSymbolControl
+                WrgTyp="{Binding WrgTyp, ElementName=root}"
+                Stroke="#222222"
+                Margin="0"
+                IsHitTestVisible="False">
+                <controls:HvacSymbolControl.Style>
+                    <Style TargetType="controls:HvacSymbolControl">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding WrgTyp, ElementName=root}" Value="{x:Static models:WrgTyp.KVS}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </controls:HvacSymbolControl.Style>
+            </controls:HvacSymbolControl>
+
+            <!-- KVS: ZWEI Register (je Strang) + Pumpen-/Soleleitung; ersetzt den einen Kasten. -->
+            <Grid IsHitTestVisible="False">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding WrgTyp, ElementName=root}" Value="{x:Static models:WrgTyp.KVS}">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <!-- Register oben: Zuluft-Strang (AUL→ZUL) -->
+                <controls:HvacSymbolControl Grid.Row="0"
+                    WrgTyp="{Binding WrgTyp, ElementName=root}" Stroke="#222222" IsHitTestVisible="False"/>
+                <!-- Register unten: Abluft-Strang (ABL→FOL) -->
+                <controls:HvacSymbolControl Grid.Row="2"
+                    WrgTyp="{Binding WrgTyp, ElementName=root}" Stroke="#222222" IsHitTestVisible="False"/>
+                <!-- Vor-/Rücklauf der Sole (KVS): einfacher Vor- und Rücklauf im Gegenstrom.
+                     Rot (warm) rechts, blau (kalt) links. Ohne Pumpenkreis.
+                     Breite < Register-Breite (~25px), damit die Leitungen nicht seitlich überstehen. -->
+                <Grid Grid.Row="1" HorizontalAlignment="Center" Width="22" IsHitTestVisible="False">
+                    <Rectangle Width="2" Fill="#1565C0" HorizontalAlignment="Left"  VerticalAlignment="Stretch"/>
+                    <Rectangle Width="2" Fill="#C62828" HorizontalAlignment="Right" VerticalAlignment="Stretch"/>
+                </Grid>
+            </Grid>
+
+            <!-- Medien-Tags (ZUL/ABL/FOL/AUL) entfernt: werden nicht mehr benötigt. -->
+
+            <!-- Text mittig (bei KVS ausgeblendet, da dort die Pumpenleitung in der Mitte liegt) -->
+            <StackPanel Orientation="Vertical"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,0"
+                        IsHitTestVisible="False">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding WrgTyp, ElementName=root}" Value="{x:Static models:WrgTyp.KVS}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="{Binding BottomText, ElementName=root}"
+                           Style="{StaticResource LegendTextStyle}"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+
+        </Grid>
+    </Border>
+</UserControl>

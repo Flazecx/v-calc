@@ -1,0 +1,104 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationIcon>Assets\Icons\AppIcon.ico</ApplicationIcon>
+    <!-- Per-Monitor-V2-DPI (scharf auf Multi-Monitor-Setups mit unterschiedlicher Skalierung) -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Single Source of Truth für die Produktversion: wird vom Update-Check
+         (UpdateCheckService) und vom Installer (installer/build-installer.ps1) gelesen. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\Icons\AppIcon.ico" />
+    <None Remove="Assets\Icons\Befeuchter.png" />
+    <None Remove="Assets\Icons\Filter.png" />
+    <None Remove="Assets\Icons\LE.png" />
+    <None Remove="Assets\Icons\Leerteil.png" />
+    <None Remove="Assets\Icons\LK.png" />
+    <None Remove="Assets\Icons\Paint projekt.paint" />
+    <None Remove="Assets\Icons\SD.png" />
+    <None Remove="Assets\Icons\Tropfenabscheider.png" />
+    <None Remove="Assets\Icons\Umluftklappe.png" />
+    <None Remove="Assets\Icons\Ventilator.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="11.11.0" />
+    <PackageReference Include="OxyPlot.Wpf" Version="2.2.0" />
+    <PackageReference Include="Serilog" Version="4.3.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3124.44" />
+    <PackageReference Include="ClosedXML" Version="0.105.0" />
+    <PackageReference Include="IxMilia.Dxf" Version="0.8.2" />
+    <PackageReference Include="PdfPig" Version="0.1.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Lueftungstool.Core\Lueftungstool.Core\Lueftungstool.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Web\hx-diagram.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Web\lib\d3.min.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Web\leitungsnetz-3d.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Web\lib\three.min.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Web\lib\OrbitControls.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <!-- Drittanbieter-Lizenzhinweise: liegen als lose Datei neben der EXE
+         (auch beim SingleFile-Publish) — Pflicht bei MIT/Apache-Komponenten. -->
+    <Content Include="THIRD-PARTY-NOTICES.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+    <!-- Beispielprojekte: liegen als lose Dateien neben der EXE (auch beim
+         SingleFile-Publish), Discovery via SampleProjectLocator. -->
+    <Content Include="Distribution\Beispiele\*.vcalc">
+      <Link>Beispiele\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Icons\AppIcon.ico" />
+    <Resource Include="Assets\Icons\Befeuchter.png" />
+    <Resource Include="Assets\Icons\Filter.png" />
+    <Resource Include="Assets\Icons\Gegenlaeufige Klappen.png" />
+    <Resource Include="Assets\Icons\Gleichlaeufige Klappe.png" />
+    <Resource Include="Assets\Icons\LE.png" />
+    <Resource Include="Assets\Icons\Leerteil.png" />
+    <Resource Include="Assets\Icons\LK.png" />
+    <Resource Include="Assets\Icons\Paint projekt.paint" />
+    <Resource Include="Assets\Icons\SD.png" />
+    <Resource Include="Assets\Icons\Tropfenabscheider.png" />
+    <Resource Include="Assets\Icons\Umluftklappe.png" />
+    <Resource Include="Assets\Icons\Ventilator.png" />
+  </ItemGroup>
+
+</Project>

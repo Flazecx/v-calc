@@ -1,0 +1,62 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Dialogs.UpdateAvailableDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        Title="Update verfügbar"
+        Width="520"
+        IconGlyph="&#xE7B8;">
+
+    <StackPanel>
+        <!-- Version -->
+        <TextBlock x:Name="VersionLabel" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource TextPrimary}"/>
+
+        <!-- Required Warning -->
+        <Border x:Name="RequiredWarning" Background="{DynamicResource DangerBannerBg}" BorderBrush="{DynamicResource DangerColor}" BorderThickness="1" Padding="12" CornerRadius="4" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                           VerticalAlignment="Center" Foreground="{DynamicResource DangerColor}" Margin="0,0,6,0"/>
+                <TextBlock Text="Dieses Update ist erforderlich und wird bald erzwungen."
+                           Foreground="{DynamicResource DangerColor}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Release Notes -->
+        <TextBlock Text="Neue Features:" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource TextPrimary}"/>
+        <TextBox x:Name="ReleaseNotesTextBox"
+                 Height="150"
+                 IsReadOnly="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
+                 Background="{DynamicResource SurfaceVariant}"
+                 BorderBrush="{DynamicResource DividerColor}"/>
+
+        <!-- Download-Fortschritt -->
+        <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,12,0,0">
+            <TextBlock x:Name="ProgressLabel" Text="Update wird heruntergeladen…"
+                       Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
+            <ProgressBar x:Name="DownloadProgress" Height="8" Minimum="0" Maximum="100"/>
+        </StackPanel>
+    </StackPanel>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Ignorieren"
+                    Click="OnIgnore_Click"
+                    Padding="14,8"
+                    Background="Transparent"
+                    Foreground="{DynamicResource TextSecondary}"
+                    BorderThickness="0"
+                    Margin="0,0,8,0"/>
+            <Button Content="Später"
+                    Click="OnRemind_Click"
+                    Padding="14,8"
+                    Margin="0,0,8,0"/>
+            <Button x:Name="DownloadButton"
+                    Content="Herunterladen und installieren"
+                    Click="OnDownload_Click"
+                    Padding="14,8"
+                    Style="{StaticResource AccentButtonStyle}"
+                    IsDefault="True"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

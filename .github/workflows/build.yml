@@ -1,0 +1,13 @@
+name: Build & Test
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore Lueftungstool.slnx
+      - run: dotnet build Lueftungstool.slnx --configuration Release --no-restore
+      - run: dotnet test Lueftungstool.slnx --configuration Release --no-build --verbosity normal

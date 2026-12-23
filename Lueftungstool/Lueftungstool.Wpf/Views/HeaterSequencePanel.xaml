@@ -1,0 +1,161 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.HeaterSequencePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Lueftungstool.Wpf.Converters"
+             d:DesignWidth="800"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Header -->
+        <TextBlock FontSize="16" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,12">
+            <Run Text="&#xE753;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+            <Run Text=" Lufterhitzer-Sequenzeditor"/>
+        </TextBlock>
+
+        <!-- Regelungsparameter -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6" Margin="0,0,0,14">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="REGELUNGSPARAMETER" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <Grid Margin="12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Medium"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Row="0" Grid.Column="1"
+                              ItemsSource="{Binding AvailableHeaterMedien}"
+                              SelectedItem="{Binding HeaterSeqMedium, Mode=TwoWay}"
+                              FontSize="12" Padding="6,4"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Zuluft-Sollwert"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HeaterSeqSollwert, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Freigabe-Grenzwert"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HeaterSeqFreigabeGrenzwert, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" °C Aussentemperatur" FontSize="12"
+                                   Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Max. Vorlauftemperatur"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HeaterSeqVorlaufMax, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Froststrategie"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <ComboBox Grid.Row="8" Grid.Column="1"
+                              ItemsSource="{Binding AvailableFroststrategien}"
+                              SelectedItem="{Binding HeaterSeqFroststrategie, Mode=TwoWay}"
+                              FontSize="12" Padding="6,4"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Frostschutz -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6" Margin="0,0,0,14">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="FROSTSCHUTZ" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <Grid Margin="12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}">
+                        <Run Text="Frost-Grenzwert:"/>
+                    </TextBlock>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Grenzwert"
+                               FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Text="{Binding HeaterSeqFrostGrenzwert, UpdateSourceTrigger=LostFocus}"
+                                 Width="70" FontSize="12" Padding="6,4"/>
+                        <TextBlock Text=" °C" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Sequenzlogik -->
+        <Border Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Background="{DynamicResource SurfaceVariant}"
+                        CornerRadius="6,6,0,0" Padding="12,8">
+                    <TextBlock Text="SEQUENZLOGIK" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Border>
+                <StackPanel Margin="12,10">
+                    <CheckBox IsChecked="{Binding HeaterSeqKaskade, Mode=TwoWay}" Margin="0,0,0,6">
+                        <TextBlock Text="Kaskadenregelung (WRG → Heizregister)" FontSize="12"/>
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding HeaterSeqWrgVorrang, Mode=TwoWay}" Margin="0,0,0,6">
+                        <TextBlock Text="WRG-Vorrang (WRG vor Heizregister nutzen)" FontSize="12"/>
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding HeaterSeqFreigabeNachAussen, Mode=TwoWay}" Margin="0,0,0,6">
+                        <TextBlock Text="Freigabe nach Aussentemperatur" FontSize="12"/>
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding HeaterSeqFrostschutzEnabled, Mode=TwoWay}" Margin="0,0,0,0">
+                        <TextBlock Text="Frostschutzüberwachung aktiv" FontSize="12"/>
+                    </CheckBox>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

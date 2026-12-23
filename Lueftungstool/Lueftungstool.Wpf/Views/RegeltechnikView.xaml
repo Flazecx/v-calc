@@ -1,0 +1,853 @@
+﻿<UserControl x:Class="Lueftungstool.Wpf.Views.RegeltechnikView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:Lueftungstool.Wpf.Converters"
+             xmlns:views="clr-namespace:Lueftungstool.Wpf.Views"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="1400"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- ── Funktions-Detailkarten (ehem. Textgenerierungsparameter-Expander) ──
+             Die Detailfelder liegen auf FunctionAndControlViewModel.FunctionalDescription.Options;
+             RegeltechnikView hat aber Schema als DataContext. Die Karten binden ihren
+             inneren StackPanel-DataContext daher per RelativeSource auf die umgebende
+             FunctionAndControlView um (RegeltechnikView wird nur dort gehostet). -->
+        <Style x:Key="DetailCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Margin" Value="18,0,0,8"/>
+        </Style>
+        <Style x:Key="DetailLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="Margin" Value="0,4,0,2"/>
+        </Style>
+        <Style x:Key="DetailInput" TargetType="TextBox">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style x:Key="DetailCheck" TargetType="CheckBox">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,3,0,1"/>
+        </Style>
+
+        <!-- Status-Farbe für Regeltechnik-Zeilen -->
+        <Style x:Key="StatusVollstaendigStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource StatusSuccessBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="6,2"/>
+        </Style>
+        <Style x:Key="StatusFehltStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource StatusWarnBg}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource StatusWarnBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="6,2"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- Summary-Panel -->
+            <RowDefinition Height="Auto"/>  <!-- Empfehlungen -->
+            <RowDefinition Height="*"/>     <!-- Hauptinhalt nebeneinander -->
+        </Grid.RowDefinitions>
+
+        <!-- ── Summary-Panel ──────────────────────────────────────────────── -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource PanelSurfaceBrush}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1" CornerRadius="6"
+                Padding="14,10" Margin="0,0,0,10">
+            <Border.Effect>
+                <DropShadowEffect ShadowDepth="1" BlurRadius="4"
+                                  Opacity="0.06" Color="Black"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Titel + Status-Badge -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="MSRL-Konzept" FontSize="16" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Border CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource StatusWarnBg}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding MsrlIstVollstaendig}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource StatusSuccessBg}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontSize="11" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource WarnTextBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MsrlIstVollstaendig}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessColor}"/>
+                                            <Setter Property="Text" Value="Vollständig"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                            <Run Text="{Binding MsrlKomplettheitProzent, Mode=OneWay, StringFormat={}{0}%}"/>
+                            <Run Text=" konfiguriert"/>
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+
+                <!-- IO-Kennzahlen rechts -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource SurfaceVariant}" CornerRadius="4"
+                            Padding="8,4" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="IO:" FontSize="10" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Text="{Binding IoTotalCount}" FontSize="12" FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource SurfaceVariant}" CornerRadius="4"
+                            Padding="6,4" Margin="0,0,4,0">
+                        <TextBlock FontSize="10" VerticalAlignment="Center">
+                            <Run Text="DI " Foreground="{DynamicResource TextSecondary}"/><Run Text="{Binding IoDiCount, Mode=OneWay}"/>
+                        </TextBlock>
+                    </Border>
+                    <Border Background="{DynamicResource SurfaceVariant}" CornerRadius="4"
+                            Padding="6,4" Margin="0,0,4,0">
+                        <TextBlock FontSize="10" VerticalAlignment="Center">
+                            <Run Text="DO " Foreground="{DynamicResource TextSecondary}"/><Run Text="{Binding IoDoCount, Mode=OneWay}"/>
+                        </TextBlock>
+                    </Border>
+                    <Border Background="{DynamicResource SurfaceVariant}" CornerRadius="4"
+                            Padding="6,4" Margin="0,0,4,0">
+                        <TextBlock FontSize="10" VerticalAlignment="Center">
+                            <Run Text="AI " Foreground="{DynamicResource TextSecondary}"/><Run Text="{Binding IoAiCount, Mode=OneWay}"/>
+                        </TextBlock>
+                    </Border>
+                    <Border Background="{DynamicResource SurfaceVariant}" CornerRadius="4"
+                            Padding="6,4">
+                        <TextBlock FontSize="10" VerticalAlignment="Center">
+                            <Run Text="AO " Foreground="{DynamicResource TextSecondary}"/><Run Text="{Binding IoAoCount, Mode=OneWay}"/>
+                        </TextBlock>
+                    </Border>
+                    <Border Background="{DynamicResource SurfaceVariant}" CornerRadius="4"
+                            Padding="8,4" Margin="8,0,0,0">
+                        <TextBlock FontSize="10" VerticalAlignment="Center">
+                            <Run Text="Funktionen: " Foreground="{DynamicResource TextSecondary}"/><Run Text="{Binding MsrlAktiveFunktionenCount, Mode=OneWay}" FontWeight="Bold"/>
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── Kontextuelle Empfehlungen ──────────────────────────────────── -->
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding MsrlEmpfehlungen}"
+                      Margin="0,0,0,8"
+                      Visibility="{Binding HatMsrlEmpfehlungen, Converter={StaticResource BoolToVis}}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,0,0,4" Padding="10,6" CornerRadius="4" BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource InfoSurfaceBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource InfoBorderBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Typ}" Value="Warnung">
+                                        <Setter Property="Background" Value="{DynamicResource StatusWarnBg}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource StatusWarnBorder}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontSize="11" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="0,0,8,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="&#x2139;"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Typ}" Value="Warnung">
+                                                <Setter Property="Text" Value="&#x26A0;"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Titel}" FontSize="11" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding Beschreibung}" FontSize="10"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <Button Content="{Binding FixLabel}"
+                                    Command="{Binding DataContext.ApplyMsrlFixCommand,
+                                              RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"
+                                    Visibility="{Binding HasFix, Converter={StaticResource BoolToVis}}"
+                                    FontSize="10" Padding="8,2" Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    ToolTip="Empfehlung direkt umsetzen"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- ── Zwei-Spalten-Layout: Apparate | Allgemeine Funktionen ──────── -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+        <!-- ── Apparate – Regelungsart &amp; Status (linke Spalte) ──────── -->
+        <GroupBox Grid.Column="0" Header="Apparate – Regelungsart &amp; Status">
+            <Grid Margin="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header-Zeile -->
+                <Grid Grid.Row="0" Height="30" Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="100"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                            Background="{DynamicResource DataGridHeaderBg}" CornerRadius="4,0,0,0">
+                        <TextBlock Text="Apparat" VerticalAlignment="Center"
+                                   Margin="8,0" FontWeight="SemiBold" FontSize="11"
+                                   Foreground="{DynamicResource DataGridHeaderFg}"/>
+                    </Border>
+                    <Border Grid.Column="1" BorderBrush="{DynamicResource DividerColor}" BorderThickness="0,1,1,1"
+                            Background="{DynamicResource DataGridHeaderBg}">
+                        <TextBlock Text="Regelungsart" VerticalAlignment="Center"
+                                   Margin="8,0" FontWeight="SemiBold" FontSize="11"
+                                   Foreground="{DynamicResource DataGridHeaderFg}"/>
+                    </Border>
+                    <Border Grid.Column="2" BorderBrush="{DynamicResource DividerColor}" BorderThickness="0,1,1,1"
+                            Background="{DynamicResource DataGridHeaderBg}" CornerRadius="0,4,0,0">
+                        <TextBlock Text="Status" VerticalAlignment="Center"
+                                   Margin="8,0" FontWeight="SemiBold" FontSize="11"
+                                   Foreground="{DynamicResource DataGridHeaderFg}"/>
+                    </Border>
+                </Grid>
+
+                <!-- Geräteliste (mit Status) -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Leer-Zustand -->
+                        <Border Visibility="{Binding HatKeineRegelbarApparate, Converter={StaticResource BoolToVis}}"
+                                Background="{DynamicResource HintBackgroundBrush}" BorderBrush="{DynamicResource HintBorderBrush}"
+                                BorderThickness="1" CornerRadius="4"
+                                Padding="10,8" Margin="2,4">
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
+                                       Text="Keine regelbaren Apparate vorhanden. Bitte im Schema Ventilatoren, Lufterhitzer, Luftkühler oder Befeuchter hinzufügen."/>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding RegeltechnikRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,1,0,0">
+                                        <Grid Height="34">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="160"/>
+                                                <ColumnDefinition Width="100"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0"
+                                                    BorderBrush="{DynamicResource DividerColor}"
+                                                    BorderThickness="1,0,1,1"
+                                                    Background="{DynamicResource SurfaceVariant}">
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="6,0" FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding DisplayName}"/>
+                                            </Border>
+
+                                            <Border Grid.Column="1"
+                                                    BorderBrush="{DynamicResource DividerColor}"
+                                                    BorderThickness="0,0,1,1">
+                                                <ComboBox ItemsSource="{Binding AvailableRegelTypen}"
+                                                          SelectedItem="{Binding RegelTyp, Mode=TwoWay}"
+                                                          Margin="3,2"
+                                                          FontSize="11"
+                                                          VerticalContentAlignment="Center"/>
+                                            </Border>
+
+                                            <!-- Status-Badge -->
+                                            <Border Grid.Column="2"
+                                                    BorderBrush="{DynamicResource DividerColor}"
+                                                    BorderThickness="0,0,1,1"
+                                                    Background="Transparent">
+                                                <Border Margin="4,4"
+                                                        CornerRadius="3"
+                                                        Padding="4,2"
+                                                        HorizontalAlignment="Stretch">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource StatusWarnBg}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource StatusWarnBorder}"/>
+                                                            <Setter Property="BorderThickness" Value="1"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasRegelTyp}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource StatusSuccessBg}"/>
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorder}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding StatusLabel}"
+                                                               FontSize="10"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarnTextBrush}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasRegelTyp}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource SuccessColor}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- IO Preview panel — visible when RegelTyp is selected -->
+                                        <Border Margin="1,0,1,2" Padding="8,4"
+                                                Background="{DynamicResource PanelSurfaceBrush}"
+                                                BorderBrush="{DynamicResource DividerColor}"
+                                                BorderThickness="1,0,1,1"
+                                                CornerRadius="0,0,3,3">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasRegelTyp}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding IoPreview}"
+                                                       FontSize="10"
+                                                       FontFamily="Consolas"
+                                                       Foreground="{DynamicResource TextSecondary}"
+                                                       TextWrapping="Wrap"/>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </GroupBox>
+
+        <!-- ── Allgemeine Funktionen (rechte Spalte) ────────────────────── -->
+            <GroupBox Grid.Column="2" Header="Allgemeine Funktionen">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="8,6" Orientation="Vertical" MaxWidth="600">
+
+                            <!-- ── Gruppe: Volumenstrom ── -->
+                            <Border Background="{DynamicResource SurfaceVariant}"
+                                    CornerRadius="4" Padding="8,5" Margin="0,0,0,6">
+                                <TextBlock Text="VOLUMENSTROM"
+                                           FontSize="10" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource DataGridHeaderFg}"/>
+                            </Border>
+
+                            
+                            <!-- Betriebsart -->
+                            <Grid Margin="0,2,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Betriebsart:"
+                                           FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox Grid.Column="1"
+                                          ItemsSource="{Binding AvailableBetriebsarten}"
+                                          SelectedItem="{Binding ReglBetriebsart, Mode=TwoWay}"
+                                          FontSize="11"/>
+                            </Grid>
+                            <TextBlock Text="Steuermodus der Anlage (Zeitprogramm oder Volumenstromstufen)."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="0,1,0,5"/>
+                        <!-- Betriebsstufen-Hinweis -->
+                        <Border Visibility="{Binding HatOperatingStageRows, Converter={StaticResource BoolToVis}}"
+        Background="{DynamicResource InfoSurfaceBrush}"
+        BorderBrush="{DynamicResource InfoBorderBrush}"
+        BorderThickness="1"
+        CornerRadius="4"
+        Padding="8"
+        Margin="0,2,0,8">
+                            <StackPanel>
+                                <TextBlock Text="BETRIEBSSTUFEN"
+                   FontSize="10"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextSecondary}"
+                   Margin="0,0,0,4"/>
+                                <TextBlock FontSize="10"
+                   Foreground="{DynamicResource TextSecondary}"
+                   TextWrapping="Wrap">
+                                    <Run Text="{Binding OperatingStageRows.Count, Mode=OneWay}"/>
+                                    <Run Text=" Stufe(n) konfiguriert. Bearbeitung im Tab Sequenzen."/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Visibility="{Binding HatKeineOperatingStageRows, Converter={StaticResource BoolToVis}}"
+        Background="{DynamicResource PanelSurfaceBrush}"
+        BorderBrush="{DynamicResource DividerColor}"
+        BorderThickness="1"
+        CornerRadius="4"
+        Padding="8"
+        Margin="0,2,0,8">
+                            <TextBlock Text="Keine Betriebsstufen vorhanden. Aktiviere CO2-Steuerung oder bedarfsgefuehrte Lueftung, damit ein Stufenprogramm erzeugt wird."
+               FontSize="10"
+               Foreground="{DynamicResource TextSecondary}"
+               TextWrapping="Wrap"/>
+                        </Border>
+                        <!-- VAV -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="VAV (Variable Air Volume)"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglVav, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="via Frequenzumrichter"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="Variabel geregelter Volumenstrom. Setzt Frequenzumrichter voraus."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,4"/>
+
+                            <!-- VAV Detail-Karte -->
+                            <Border Style="{StaticResource DetailCard}"
+                                    Visibility="{Binding ReglVav, Converter={StaticResource BoolToVis}}">
+                                <StackPanel DataContext="{Binding DataContext.FunctionalDescription.Options, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}">
+                                    <CheckBox Content="Referenzraum" Style="{StaticResource DetailCheck}"
+                                              IsChecked="{Binding VavReferenzraum}"/>
+                                    <TextBlock Text="CO₂-Grenzwert [ppm]" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox Text="{Binding VavCo2Grenzwert, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource DetailInput}"/>
+                                    <TextBlock Text="Betriebsstufen" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox Text="{Binding VavBetriebsstufen, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource DetailInput}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- KVR -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="KVR (Konstantvolumenstrom)"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglKvr, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="kein zusätzl. I/O"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="Volumenstrom wird konstant gehalten."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,6"/>
+
+                            <!-- Inline-Vorschau: Volumenstrom -->
+                            <Border Visibility="{Binding HatVorschauVolumenstrom, Converter={StaticResource BoolToVis}}"
+                                    Background="{DynamicResource InfoSurfaceBrush}"
+                                    BorderBrush="{DynamicResource InfoBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4" Padding="8,5" Margin="0,6,0,2">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="10" Foreground="{DynamicResource SectionHeaderBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding VorschauVolumenstrom}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource SectionHeaderBrush}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Height="1" Background="{DynamicResource DividerColor}"
+                                    Margin="0,8,0,8"/>
+
+                            <!-- ── Gruppe: Komfort / Bedarf ── -->
+                            <Border Background="{DynamicResource SurfaceVariant}"
+                                    CornerRadius="4" Padding="8,5" Margin="0,0,0,6">
+                                <TextBlock Text="KOMFORT / BEDARF"
+                                           FontSize="10" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource DataGridHeaderFg}"/>
+                            </Border>
+
+                            <!-- Nacht-Auskühlung -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="Nacht-Auskühlung"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglNachtAuskuehlung, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="+1 AI (Raumtemperatur)"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="Ventilatoren laufen nachts zur Auskühlung des Gebäudes."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,4"/>
+
+                            <!-- CO₂-Steuerung -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="CO₂-Steuerung"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglCo2Steuerung, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="+1 AI (CO₂-Sensor)"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="Bedarfsgeführte Lüftung via CO₂-Grenzwert. Erzeugt einen AI-Eingangspunkt."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,4"/>
+
+                            <!-- Bedarfsgeführt -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="Bedarfsgeführte Lüftung"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglBedarfsgefuehrt, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="kein zusätzl. I/O"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="Lüftung reagiert auf tatsächlichen Bedarf."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,4"/>
+
+                            <!-- Anwesenheit -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="Anwesenheitserkennung"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglAnwesenheit, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="+1 DI (Präsenzmelder)"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="Lüftung über Präsenzmelder gesteuert. Erzeugt einen DI-Eingangspunkt."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,6"/>
+
+                            <!-- Inline-Vorschau: Komfort -->
+                            <Border Visibility="{Binding HatVorschauKomfort, Converter={StaticResource BoolToVis}}"
+                                    Background="{DynamicResource InfoSurfaceBrush}"
+                                    BorderBrush="{DynamicResource InfoBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4" Padding="8,5" Margin="0,6,0,2">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="10" Foreground="{DynamicResource SectionHeaderBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding VorschauKomfort}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource SectionHeaderBrush}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Height="1" Background="{DynamicResource DividerColor}"
+                                    Margin="0,8,0,8"/>
+
+                            <!-- ── Gruppe: Sicherheit &amp; Betrieb ── -->
+                            <Border Background="{DynamicResource SurfaceVariant}"
+                                    CornerRadius="4" Padding="8,5" Margin="0,0,0,6">
+                                <TextBlock Text="SICHERHEIT &amp; BETRIEB"
+                                           FontSize="10" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource DataGridHeaderFg}"/>
+                            </Border>
+
+                            <!-- WRG-Steuerung (kontextbezogen) -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="WRG-Steuerung"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglWrgSteuerung, Mode=TwoWay}"
+                                          IsEnabled="{Binding HatWrgKontext}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           FontSize="10"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="WRG nicht aktiv"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}"/>
+                                            <Setter Property="FontStyle" Value="Italic"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HatWrgKontext}" Value="True">
+                                                    <Setter Property="Text" Value="WRG aktiv"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessColor}"/>
+                                                    <Setter Property="FontStyle" Value="Normal"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <TextBlock FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,4">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Nur sinnvoll wenn WRG im Schema aktiv ist."/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HatWrgKontext}" Value="True">
+                                                <Setter Property="Text" Value="Automatische Steuerung der Wärmerückgewinnung."/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <!-- WRG Detail-Karte -->
+                            <Border Style="{StaticResource DetailCard}"
+                                    Visibility="{Binding HatWrgKontext, Converter={StaticResource BoolToVis}}">
+                                <StackPanel DataContext="{Binding DataContext.FunctionalDescription.Options, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}">
+                                    <TextBlock Text="WRG-Typ" Style="{StaticResource DetailLabel}"/>
+                                    <ComboBox ItemsSource="{Binding DataContext.FunctionalDescription.WrgTypItems, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}"
+                                              SelectedItem="{Binding WrgTyp}"
+                                              FontSize="11" Margin="0,0,0,2"/>
+                                    <CheckBox Content="Feuchterückgewinnung" Style="{StaticResource DetailCheck}"
+                                              IsChecked="{Binding WrgFeuchterueckgewinnung}"/>
+                                    <CheckBox Content="Spülzone" Style="{StaticResource DetailCheck}"
+                                              IsChecked="{Binding WrgSpuelzone}"/>
+                                    <CheckBox Content="Drehzahlregelung" Style="{StaticResource DetailCheck}"
+                                              IsChecked="{Binding WrgDrehzahlregelung}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Frostschutz -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="Frostschutzsteuerung"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglFrostschutzSteuerung, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="+4 I/O (Thermostat, Wächter, Alarm, Verr.)"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="Schutz vor Einfrieren von WRG und Heizregistern. Erzeugt 4 I/O-Punkte."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,4"/>
+
+                            <!-- Frostschutz Detail-Karte -->
+                            <Border Style="{StaticResource DetailCard}"
+                                    Visibility="{Binding ReglFrostschutzSteuerung, Converter={StaticResource BoolToVis}}">
+                                <StackPanel DataContext="{Binding DataContext.FunctionalDescription.Options, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}">
+                                    <TextBlock Text="Auslösetemperatur [°C]" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox Text="{Binding FrostschutzAusloesetemperatur, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource DetailInput}"/>
+                                    <CheckBox Content="Verriegelung" Style="{StaticResource DetailCheck}"
+                                              IsChecked="{Binding FrostschutzVerriegelung}"/>
+                                    <TextBlock Text="Wiederanlaufbedingung" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox Text="{Binding FrostschutzWiederanlaufbedingung, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource DetailInput}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Brandfall -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="Brandfallsteuerung"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglBrandfall, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="+4 I/O (EMA, Klappen, Stop, RM)"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="EMA-Signal stoppt alle Ventilatoren und schliesst BSK. Erzeugt 4 I/O-Punkte."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,4"/>
+
+                            <!-- Brandfall Detail-Karte -->
+                            <Border Style="{StaticResource DetailCard}"
+                                    Visibility="{Binding ReglBrandfall, Converter={StaticResource BoolToVis}}">
+                                <StackPanel DataContext="{Binding DataContext.FunctionalDescription.Options, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}">
+                                    <CheckBox Content="Klappen schliessen" Style="{StaticResource DetailCheck}"
+                                              IsChecked="{Binding BrandfallKlappenSchliessen}"/>
+                                    <CheckBox Content="Ventilatoren stoppen" Style="{StaticResource DetailCheck}"
+                                              IsChecked="{Binding BrandfallVentilatorenStoppen}"/>
+                                    <CheckBox Content="Rückmeldung überwachen" Style="{StaticResource DetailCheck}"
+                                              IsChecked="{Binding BrandfallRueckmeldungUeberwachen}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Freigabe / Nachlauf -->
+                            <Grid Margin="0,3,0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0"
+                                          Content="Freigabe / Nachlauf"
+                                          FontSize="11"
+                                          IsChecked="{Binding ReglFreigabeNachlauf, Mode=TwoWay}"
+                                          VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="+2 I/O (Freigabe, Nachlauf)"
+                                           FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Text="Zeitprogramm-Freigabe und Nachlaufzeit nach Abschaltung. Erzeugt 2 I/O-Punkte."
+                                       FontSize="10" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" Margin="18,0,0,4"/>
+
+                            <!-- Inline-Vorschau: Sicherheit -->
+                            <Border Visibility="{Binding HatVorschauSicherheit, Converter={StaticResource BoolToVis}}"
+                                    Background="{DynamicResource InfoSurfaceBrush}"
+                                    BorderBrush="{DynamicResource InfoBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4" Padding="8,5" Margin="0,8,0,2">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="10" Foreground="{DynamicResource SectionHeaderBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding VorschauSicherheit}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource SectionHeaderBrush}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ── Apparate-Details (Medien &amp; Sollwerte) ──
+                                 Erscheinen nur, wenn der jeweilige Apparat im Schema vorhanden ist
+                                 (registry-getriebenes Options.*Enabled). -->
+                            <Border Height="1" Background="{DynamicResource DividerColor}"
+                                    Margin="0,8,0,8"/>
+
+                            <!-- Lufterhitzer Detail-Karte -->
+                            <Border Style="{StaticResource DetailCard}" Margin="0,0,0,8"
+                                    Visibility="{Binding DataContext.FunctionalDescription.Options.LufterhitzerEnabled, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}, Converter={StaticResource BoolToVis}}">
+                                <StackPanel DataContext="{Binding DataContext.FunctionalDescription.Options, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}">
+                                    <TextBlock Text="Lufterhitzer" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource SectionHeaderBrush}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Heizmedium" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox Text="{Binding Heizmedium, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource DetailInput}"/>
+                                    <TextBlock Text="Soll-Zulufttemperatur Heizfall [°C]" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox Text="{Binding SollZulufttemperaturHeizfall, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource DetailInput}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Luftkühler Detail-Karte -->
+                            <Border Style="{StaticResource DetailCard}" Margin="0,0,0,8"
+                                    Visibility="{Binding DataContext.FunctionalDescription.Options.LuftkuehlerEnabled, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}, Converter={StaticResource BoolToVis}}">
+                                <StackPanel DataContext="{Binding DataContext.FunctionalDescription.Options, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}">
+                                    <TextBlock Text="Luftkühler" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource SectionHeaderBrush}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Kühlart" Style="{StaticResource DetailLabel}"/>
+                                    <ComboBox ItemsSource="{Binding DataContext.FunctionalDescription.KuehlartTypItems, RelativeSource={RelativeSource AncestorType={x:Type views:FunctionAndControlView}}}"
+                                              SelectedItem="{Binding KuehlartTyp}"
+                                              FontSize="11" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Kühlmedium" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox Text="{Binding Kuehlmedium, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource DetailInput}"/>
+                                    <TextBlock Text="Soll-Zulufttemperatur Kühlung [°C]" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox Text="{Binding SollZulufttemperaturKuehlung, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource DetailInput}"/>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </GroupBox>
+        </Grid>
+    </Grid>
+</UserControl>

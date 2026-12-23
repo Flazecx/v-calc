@@ -1,0 +1,323 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.SchaltschrankView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:prim="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework"
+             xmlns:ctrl="clr-namespace:Lueftungstool.Wpf.Views.Controls"
+             x:Name="Root">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Legenden-Schalter: Farbmarke + Kürzel. Filter und Legende in einem —
+             damit ist die Signalart nie allein über Farbe kodiert. -->
+        <Style x:Key="SignalToggleStyle" TargetType="ToggleButton"
+               BasedOn="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}">
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="Margin" Value="0,0,3,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="12,10,12,10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ── Linke Seite: Werkzeuge + Zeichnungsblatt ── -->
+        <DockPanel Grid.Column="0" Margin="0,0,10,0">
+
+            <!-- Werkzeugleiste -->
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="SCHRANK" VerticalAlignment="Center" Margin="0,0,5,0"
+                           FontFamily="{DynamicResource TechnicalMonoFont}" FontSize="10"
+                           Foreground="{DynamicResource ChromeTextSecondary}"/>
+                <TextBox Text="{Binding Bezeichnung, UpdateSourceTrigger=LostFocus}" Width="145"
+                         VerticalContentAlignment="Center"
+                         ToolTip="Anzeigename des Schaltschranks, erscheint im Schriftfeld."/>
+
+                <TextBlock Text="STANDORT" VerticalAlignment="Center" Margin="10,0,5,0"
+                           FontFamily="{DynamicResource TechnicalMonoFont}" FontSize="10"
+                           Foreground="{DynamicResource ChromeTextSecondary}"/>
+                <TextBox Text="{Binding Standort, UpdateSourceTrigger=LostFocus}" Width="115"
+                         VerticalContentAlignment="Center"
+                         ToolTip="Aufstellort des Schranks, erscheint im Schriftfeld."/>
+
+                <Separator Margin="12,0"/>
+
+                <!-- Legende = Filter -->
+                <ToggleButton IsChecked="{Binding ZeigeAi}" Style="{StaticResource SignalToggleStyle}"
+                              ToolTip="Analoge Eingänge — Messwerte vom Feld.">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="9" Height="9" RadiusX="1.5" RadiusY="1.5" Margin="0,0,4,0"
+                                   Fill="{Binding FarbeAi}" VerticalAlignment="Center"/>
+                        <TextBlock Text="AI" FontFamily="{DynamicResource TechnicalMonoFont}" FontSize="11"/>
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding ZeigeAo}" Style="{StaticResource SignalToggleStyle}"
+                              ToolTip="Analoge Ausgänge — stetige Stellsignale.">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="9" Height="9" RadiusX="1.5" RadiusY="1.5" Margin="0,0,4,0"
+                                   Fill="{Binding FarbeAo}" VerticalAlignment="Center"/>
+                        <TextBlock Text="AO" FontFamily="{DynamicResource TechnicalMonoFont}" FontSize="11"/>
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding ZeigeDi}" Style="{StaticResource SignalToggleStyle}"
+                              ToolTip="Digitale Eingänge — Rückmeldungen und Wächter.">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="9" Height="9" RadiusX="1.5" RadiusY="1.5" Margin="0,0,4,0"
+                                   Fill="{Binding FarbeDi}" VerticalAlignment="Center"/>
+                        <TextBlock Text="DI" FontFamily="{DynamicResource TechnicalMonoFont}" FontSize="11"/>
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton IsChecked="{Binding ZeigeDo}" Style="{StaticResource SignalToggleStyle}"
+                              Margin="0,0,10,0"
+                              ToolTip="Digitale Ausgänge — Freigaben und Schaltbefehle.">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="9" Height="9" RadiusX="1.5" RadiusY="1.5" Margin="0,0,4,0"
+                                   Fill="{Binding FarbeDo}" VerticalAlignment="Center"/>
+                        <TextBlock Text="DO" FontFamily="{DynamicResource TechnicalMonoFont}" FontSize="11"/>
+                    </StackPanel>
+                </ToggleButton>
+
+                <CheckBox Content="Schrankfunktionen" IsChecked="{Binding ZeigeSchrankFunktionen}"
+                          VerticalAlignment="Center" FontSize="11" Margin="0,0,10,0"
+                          ToolTip="Funktionen, die baulich im Schrank sitzen (Freigabe, Störmeldung, Frequenzumrichter, Schaltuhr)."/>
+                <CheckBox Content="Einzeladern" IsChecked="{Binding KantenAufgeklappt}"
+                          VerticalAlignment="Center" FontSize="11" Margin="0,0,10,0"
+                          ToolTip="Statt einer Bündellinie je Gerät jede Ader einzeln zeichnen."/>
+                <CheckBox Content="Tags" IsChecked="{Binding ZeigeBeschriftung}"
+                          VerticalAlignment="Center" FontSize="11" Margin="0,0,10,0"
+                          ToolTip="Anschlussbezeichnungen an den Leitungen anzeigen."/>
+                <CheckBox Content="Raster" IsChecked="{Binding ZeigeRaster}"
+                          VerticalAlignment="Center" FontSize="11"
+                          ToolTip="Konstruktionsraster auf dem Zeichnungsblatt."/>
+
+                <Separator Margin="12,0"/>
+
+                <Button Content="Layout zurücksetzen" Command="{Binding LayoutZuruecksetzenCommand}"
+                        Padding="10,4" Margin="0,0,4,0"
+                        ToolTip="Alle manuellen Verschiebungen verwerfen."/>
+                <Button Content="↻" Command="{Binding RebuildCommand}" Width="26" Padding="0,4"
+                        ToolTip="Board aus der aktuellen IO-Liste neu ableiten."/>
+
+                <Separator Margin="12,0"/>
+
+                <Button Content="&#x2212;" Click="ZoomOut_Click" Width="26" Height="26" Padding="0"/>
+                <TextBlock x:Name="ZoomLabel" Text="100%" MinWidth="44" Margin="4,0"
+                           VerticalAlignment="Center" TextAlignment="Center"
+                           FontFamily="{DynamicResource TechnicalMonoFont}" FontSize="10.5"
+                           Foreground="{DynamicResource ChromeTextSecondary}"/>
+                <Button Content="+" Click="ZoomIn_Click" Width="26" Height="26" Padding="0"/>
+                <Button Content="100%" Click="ZoomReset_Click" Height="26" Margin="4,0,0,0" Padding="8,0"/>
+            </StackPanel>
+
+            <!-- Hinweis auf verwaiste Anschlüsse -->
+            <Border DockPanel.Dock="Top" Margin="0,0,0,6" Padding="8,5" CornerRadius="3"
+                    Background="{DynamicResource HintBackgroundBrush}"
+                    BorderBrush="{DynamicResource HintBorderBrush}" BorderThickness="1">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Hinweis}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding Hinweis}" TextWrapping="Wrap" FontSize="11"/>
+            </Border>
+
+            <!-- Zeichnungsblatt -->
+            <Border BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="1" CornerRadius="3"
+                    Background="{DynamicResource ChromeBackground}">
+                <Grid>
+                    <!-- Empty-State -->
+                    <TextBlock Text="Noch keine Anschlüsse. Das Board leitet sich aus der I/O-Liste ab — zuerst im Tab „Funktion &amp; Regelung“ die MSRL-Daten erzeugen."
+                               Panel.ZIndex="4"
+                               Visibility="{Binding HatKeineAnschluesse, Converter={StaticResource BoolToVis}}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateHintStyle}">
+                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="MaxWidth" Value="380"/>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Zoom/Pan-Handler hängt ZoomPanController im Code-behind an (kein XAML-Handler!) -->
+                    <ScrollViewer x:Name="BoardScroller"
+                                  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                        <Grid x:Name="BoardCanvas"
+                              Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}"
+                              Background="Transparent"
+                              MouseLeftButtonDown="BoardCanvas_MouseLeftButtonDown">
+                            <Grid.LayoutTransform>
+                                <ScaleTransform x:Name="BoardZoom" ScaleX="1" ScaleY="1"/>
+                            </Grid.LayoutTransform>
+
+                            <!-- Blatt: Papier, Raster, Rahmen, Schriftfeld -->
+                            <ctrl:SchematicSheet Panel.ZIndex="0" IsHitTestVisible="False"
+                                                 ShowGrid="{Binding ZeigeRaster}"
+                                                 PaperBrush="{DynamicResource ChromeBackground}"
+                                                 GridBrush="{DynamicResource ChromeBorder}"
+                                                 FrameBrush="{DynamicResource ChromeTextSecondary}"
+                                                 InkBrush="{DynamicResource ChromeText}"
+                                                 InkSecondaryBrush="{DynamicResource ChromeTextSecondary}"
+                                                 MonoFontFamily="{DynamicResource TechnicalMonoFont}"
+                                                 BlattTitel="Anschlussübersicht"
+                                                 Anlage="{Binding SchriftfeldAnlage}"
+                                                 Schrank="{Binding SchriftfeldSchrank}"
+                                                 Standort="{Binding SchriftfeldStandort}"
+                                                 Datum="{Binding SchriftfeldDatum}"
+                                                 Kennzahl="{Binding SchriftfeldKennzahl}"/>
+
+                            <!-- Leitungen: Strichstärken, Richtungspfeile, Kreuzungssprünge -->
+                            <ctrl:SchematicEdgeLayer Panel.ZIndex="1" IsHitTestVisible="False"
+                                                     Edges="{Binding Kanten}"
+                                                     Version="{Binding RenderVersion}"
+                                                     ShowLabels="{Binding ZeigeBeschriftung}"
+                                                     HaloBrush="{DynamicResource ChromeBackground}"
+                                                     LabelBrush="{DynamicResource ChromeText}"
+                                                     MonoFontFamily="{DynamicResource TechnicalMonoFont}"/>
+
+                            <!-- Knoten -->
+                            <ItemsControl ItemsSource="{Binding Nodes}" Panel.ZIndex="2">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="Canvas.Left" Value="{Binding Left}"/>
+                                        <Setter Property="Canvas.Top" Value="{Binding Top}"/>
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <prim:Thumb Width="{Binding Width}" Height="{Binding Height}"
+                                                    Opacity="{Binding DimOpacity}"
+                                                    DragDelta="Node_DragDelta"
+                                                    PreviewMouseLeftButtonDown="Node_MouseDown"
+                                                    MouseEnter="Node_MouseEnter"
+                                                    MouseLeave="Node_MouseLeave"
+                                                    Cursor="SizeAll">
+                                            <prim:Thumb.Template>
+                                                <ControlTemplate TargetType="prim:Thumb">
+                                                    <Border x:Name="Box" CornerRadius="2" BorderThickness="1"
+                                                            Background="{DynamicResource ChromeBackground}"
+                                                            BorderBrush="{DynamicResource ChromeText}"
+                                                            Padding="7,4">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <!-- Apparatesymbol statt eines leeren Kästchens -->
+                                                            <ctrl:HvacSymbolControl Grid.Column="0"
+                                                                Width="26" Height="34" Margin="0,0,8,0"
+                                                                VerticalAlignment="Center"
+                                                                IsHitTestVisible="False"
+                                                                ApparatTyp="{Binding SymbolTyp}"
+                                                                Stroke="{DynamicResource ChromeText}"
+                                                                Visibility="{Binding HatSymbol, Converter={StaticResource BoolToVis}}"/>
+
+                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold"
+                                                                           FontSize="12" TextTrimming="CharacterEllipsis"
+                                                                           Foreground="{DynamicResource ChromeText}"/>
+                                                                <TextBlock Text="{Binding Badge}"
+                                                                           FontFamily="{DynamicResource TechnicalMonoFont}"
+                                                                           FontSize="10" Margin="0,2,0,0"
+                                                                           Foreground="{DynamicResource ChromeTextSecondary}"/>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <!-- Schrank: kräftigere Kontur, er ist der Bezugspunkt -->
+                                                        <DataTrigger Binding="{Binding IstSchrank}" Value="True">
+                                                            <Setter TargetName="Box" Property="BorderThickness" Value="1.8"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsHovered}" Value="True">
+                                                            <Setter TargetName="Box" Property="BorderThickness" Value="1.8"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter TargetName="Box" Property="BorderBrush"
+                                                                    Value="{DynamicResource AccentColor}"/>
+                                                            <Setter TargetName="Box" Property="BorderThickness" Value="1.8"/>
+                                                        </DataTrigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </prim:Thumb.Template>
+                                        </prim:Thumb>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </DockPanel>
+
+        <!-- ── Rechts: Anschlüsse des gewählten Knotens ── -->
+        <Border Grid.Column="1" BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="1"
+                Background="{DynamicResource PanelSurfaceBrush}" CornerRadius="3" Padding="10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="ANSCHLÜSSE"
+                           FontFamily="{DynamicResource TechnicalMonoFont}" FontSize="10.5"
+                           Foreground="{DynamicResource ChromeTextSecondary}" Margin="0,0,0,2"/>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding SelectedNode.Label}"
+                           FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <TextBlock DockPanel.Dock="Top" FontSize="11" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondary}"
+                           Text="Knoten anklicken zeigt seine Anschlüsse. Überfahren hebt den Signalweg hervor. Verschieben wird als Korrektur gespeichert, das Grundlayout bleibt automatisch.">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedNode}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <ListBox ItemsSource="{Binding AuswahlAnschluesse}" BorderThickness="0"
+                         Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Farbmarke als Kante, nicht als gefülltes Kästchen -->
+                                <Rectangle Grid.Column="0" Fill="{Binding Stroke}" Width="3"
+                                           VerticalAlignment="Stretch" Margin="0,1,7,1" RadiusX="1.5" RadiusY="1.5"/>
+
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Tag}" FontWeight="SemiBold" FontSize="11"
+                                                   FontFamily="{DynamicResource TechnicalMonoFont}"/>
+                                        <TextBlock Text="{Binding SignalLabel}" FontSize="10" Margin="6,0,0,0"
+                                                   FontFamily="{DynamicResource TechnicalMonoFont}"
+                                                   Foreground="{Binding Stroke}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding RichtungLabel}" FontSize="9" Margin="6,0,0,0"
+                                                   Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Bezeichnung}" FontSize="10"
+                                               Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding KategorieLabel}" FontSize="9" Opacity="0.8"
+                                               Foreground="{DynamicResource TextSecondary}"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

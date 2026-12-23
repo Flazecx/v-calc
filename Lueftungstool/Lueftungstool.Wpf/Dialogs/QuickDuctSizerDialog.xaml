@@ -1,0 +1,396 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Dialogs.QuickDuctSizerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        Title="Schnell-Kanaldimensionierung"
+        Width="540" Height="620"
+        MinWidth="480" MinHeight="540"
+        SizeToContent="Manual"
+        ResizeMode="CanResizeWithGrip"
+        IconGlyph="&#xE8EF;">
+
+    <dialogs:DialogBase.DataContext>
+        <vm:QuickDuctSizerViewModel/>
+    </dialogs:DialogBase.DataContext>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Modus + Form -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <RadioButton Content="Dimensionieren" GroupName="Mode"
+                         IsChecked="{Binding IsDimensionMode}"
+                         Margin="0,0,16,0" FontWeight="SemiBold"/>
+            <RadioButton Content="Prüfen" GroupName="Mode"
+                         IsChecked="{Binding IsCheckMode}"
+                         Margin="0,0,32,0" FontWeight="SemiBold"/>
+
+            <TextBlock Text="Form:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <RadioButton Content="Eckig" GroupName="Shape"
+                         IsChecked="{Binding IsRectangular}"
+                         Margin="0,0,12,0"/>
+            <RadioButton Content="Rund" GroupName="Shape"
+                         IsChecked="{Binding IsCircular}"/>
+        </StackPanel>
+
+        <!-- Eingaben -->
+        <GroupBox Grid.Row="1" Header="Eingaben" Margin="0,0,0,12" Padding="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="50"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="28"/>
+                    <RowDefinition Height="28"/>
+                    <RowDefinition Height="28"/>
+                    <RowDefinition Height="28"/>
+                    <RowDefinition Height="28"/>
+                </Grid.RowDefinitions>
+
+                <!-- V̇ -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Volumenstrom V̇" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="1"
+                         Text="{Binding VdotM3h, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text=" m³/h" VerticalAlignment="Center"/>
+
+                <!-- Ziel-Geschwindigkeit (nur Dimensionieren) -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Ziel-Geschwindigkeit"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding IsDimensionMode, Converter={StaticResource BoolToVis}}"/>
+                <TextBox Grid.Row="1" Grid.Column="1"
+                         Text="{Binding TargetVelocityMps, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                         Visibility="{Binding IsDimensionMode, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text=" m/s" VerticalAlignment="Center"
+                           Visibility="{Binding IsDimensionMode, Converter={StaticResource BoolToVis}}"/>
+
+                <!-- Breite (Prüfen + Eckig) -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Breite"
+                           VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBox Grid.Row="1" Grid.Column="1"
+                         Text="{Binding WidthMm, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text=" mm" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Höhe (Prüfen + Eckig) -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Höhe"
+                           VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBox Grid.Row="2" Grid.Column="1"
+                         Text="{Binding HeightMm, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+                <TextBlock Grid.Row="2" Grid.Column="2" Text=" mm" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Durchmesser (Prüfen + Rund) -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Durchmesser"
+                           VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsCircular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBox Grid.Row="1" Grid.Column="1"
+                         Text="{Binding DiameterMm, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsCircular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text=" mm" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsCheckMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsCircular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Seitenverhältnis (nur Dimensionieren + Eckig) -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Max. Seitenverhältnis"
+                           VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsDimensionMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBox Grid.Row="2" Grid.Column="1"
+                         Text="{Binding MaxAspectRatio, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsDimensionMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+                <TextBlock Grid.Row="2" Grid.Column="2" Text=" :1" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsDimensionMode}" Value="True"/>
+                                        <Condition Binding="{Binding IsRectangular}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Rauheit -->
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Rauheit (k)" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="3" Grid.Column="1"
+                         Text="{Binding RoughnessMm, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.##}}"
+                         VerticalContentAlignment="Center" HorizontalContentAlignment="Right"/>
+                <TextBlock Grid.Row="3" Grid.Column="2" Text=" mm" VerticalAlignment="Center"/>
+
+            </Grid>
+        </GroupBox>
+
+        <!-- Randbedingungen -->
+        <GroupBox Grid.Row="2" Header="Randbedingungen" Margin="0,0,0,12" Padding="8">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Lufttemperatur:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Text="{Binding AirTempC, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0.#}}"
+                         Width="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"/>
+                <TextBlock Text=" °C" VerticalAlignment="Center" Margin="0,0,20,0"/>
+
+                <TextBlock Text="Höhe ü.M.:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox Text="{Binding AltitudeM, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"
+                         Width="50" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"/>
+                <TextBlock Text=" m" VerticalAlignment="Center"/>
+            </StackPanel>
+        </GroupBox>
+
+        <!-- Ergebnisse -->
+        <GroupBox Grid.Row="3" Header="Ergebnis" Margin="0,0,0,12" Padding="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Kanalabmessung" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ResultDimension}" VerticalAlignment="Center" FontWeight="SemiBold"
+                           HorizontalAlignment="Right"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Geschwindigkeit" VerticalAlignment="Center"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ResultVelocityMps, StringFormat={}{0:0.00}}" VerticalAlignment="Center"
+                           HorizontalAlignment="Right"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text=" m/s" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Richtgeschwindigkeit" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"
+                           ToolTip="Aus den eigenen Vorgaben (Daten → Eigene Vorgaben…); 0 = kein Richtwert hinterlegt"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ResultVMaxRecommended, StringFormat={}{0:0.0}}" VerticalAlignment="Center"
+                           HorizontalAlignment="Right" Foreground="{DynamicResource TextSecondary}"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Text=" m/s" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Druckverlust R" VerticalAlignment="Center"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ResultDpPerM, StringFormat={}{0:0.00}}" VerticalAlignment="Center"
+                           HorizontalAlignment="Right"/>
+                <TextBlock Grid.Row="3" Grid.Column="2" Text=" Pa/m" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Reynolds-Zahl" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ResultReynolds, StringFormat={}{0:0}}" VerticalAlignment="Center"
+                           HorizontalAlignment="Right" Foreground="{DynamicResource TextSecondary}"/>
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="Bewertung" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <TextBlock Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding ResultAssessment}" VerticalAlignment="Center"
+                           FontWeight="SemiBold" Foreground="{DynamicResource InfoBannerText}"/>
+            </Grid>
+        </GroupBox>
+
+        <!-- Formel-Transparenz -->
+        <GroupBox Grid.Row="4" Header="Berechnungsweg" Padding="8" Margin="0,0,0,8">
+            <TextBlock TextWrapping="Wrap" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource TextPrimary}">
+                <Run Text="A = "/>
+                <Run Text="{Binding ResultAreaM2, StringFormat={}{0:0.0000}, Mode=OneWay}"/>
+                <Run Text=" m²"/>
+                <LineBreak/>
+                <Run Text="v = V̇ / (A × 3600) = "/>
+                <Run Text="{Binding ResultVelocityMps, StringFormat={}{0:0.00}, Mode=OneWay}"/>
+                <Run Text=" m/s"/>
+                <LineBreak/>
+                <Run Text="Dh = "/>
+                <Run Text="{Binding ResultDhM, StringFormat={}{0:0.000}, Mode=OneWay}"/>
+                <Run Text=" m"/>
+                <LineBreak/>
+                <Run Text="R = λ/Dh × ρ/2 × v² = "/>
+                <Run Text="{Binding ResultDpPerM, StringFormat={}{0:0.00}, Mode=OneWay}"/>
+                <Run Text=" Pa/m"/>
+            </TextBlock>
+        </GroupBox>
+
+    </Grid>
+
+    <dialogs:DialogBase.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </dialogs:DialogBase.Resources>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Schliessen" MinWidth="100" Padding="14,8" IsCancel="True"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

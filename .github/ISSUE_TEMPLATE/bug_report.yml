@@ -1,0 +1,77 @@
+name: 🐛 Bug Report
+description: Melde einen Fehler, damit wir ihn beheben können
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deine Meldung! Bitte fülle die Felder möglichst genau aus.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe den Fehler klar und knapp.
+      placeholder: Beim Klick auf ... passiert ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+      description: Was hättest du stattdessen erwartet?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Reproduzieren
+      description: Wie können wir den Fehler nachstellen?
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Welche Version / welcher Commit ist betroffen?
+      placeholder: "z. B. 1.4.2 oder main"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Betriebssystem / Umgebung
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Browser
+        - Sonstiges
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Screenshots
+      description: Relevante Fehlermeldungen oder Screenshots (optional).
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vorab-Check
+      options:
+        - label: Ich habe geprüft, dass es dazu noch kein offenes Issue gibt.
+          required: true

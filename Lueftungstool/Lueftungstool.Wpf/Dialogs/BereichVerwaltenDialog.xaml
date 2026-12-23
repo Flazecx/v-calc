@@ -1,0 +1,76 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Views.BereichVerwaltenDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        Title="Bereiche verwalten"
+        Width="460"
+        IconGlyph="&#xE8FD;">
+
+    <StackPanel>
+        <TextBlock Text="Bereiche/Zonen (z. B. Lüftungszone, Brandabschnitt) anlegen, umbenennen oder löschen. Die Zuordnung der Räume erfolgt anschließend im Raumbuch über das Dropdown."
+                   TextWrapping="Wrap" Margin="0,0,0,14"
+                   Foreground="{DynamicResource TextSecondary}"/>
+
+        <!-- Neuen Bereich anlegen -->
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"
+                     VerticalContentAlignment="Center" Padding="6,4"
+                     ToolTip="Name des neuen Bereichs">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Return" Command="{Binding AddCommand}"/>
+                </TextBox.InputBindings>
+            </TextBox>
+            <Button Grid.Column="1" Content="Hinzufügen" Command="{Binding AddCommand}"
+                    MinWidth="100" Margin="8,0,0,0" Padding="12,6"/>
+        </Grid>
+
+        <!-- Liste der Bereiche -->
+        <ListBox ItemsSource="{Binding Items}"
+                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                 DisplayMemberPath="Name"
+                 Height="200" Margin="0,0,0,10"/>
+
+        <!-- Umbenennen / Entfernen -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Name:" VerticalAlignment="Center" Margin="0,0,8,0"
+                       Foreground="{DynamicResource TextSecondary}"/>
+            <TextBox Grid.Column="1" Text="{Binding SelectedItem.Name, UpdateSourceTrigger=PropertyChanged}"
+                     VerticalContentAlignment="Center" Padding="6,4"
+                     ToolTip="Ausgewählten Bereich umbenennen">
+                <TextBox.Style>
+                    <Style TargetType="TextBox">
+                        <Setter Property="IsEnabled" Value="True"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedItem}" Value="{x:Null}">
+                                <Setter Property="IsEnabled" Value="False"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBox.Style>
+            </TextBox>
+            <Button Grid.Column="2" Content="Entfernen" Command="{Binding RemoveCommand}"
+                    MinWidth="100" Margin="8,0,0,0" Padding="12,6"/>
+        </Grid>
+
+        <TextBlock Text="Hinweis: Beim Entfernen eines Bereichs wird die Zuordnung bei betroffenen Räumen aufgehoben. Umbenennen wird auf alle zugeordneten Räume übernommen."
+                   TextWrapping="Wrap" Margin="0,12,0,0" FontSize="11"
+                   Foreground="{DynamicResource TextSecondary}"/>
+    </StackPanel>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Abbrechen" MinWidth="100" Margin="0,0,8,0" Padding="14,8" IsCancel="True"/>
+            <Button Content="Speichern" MinWidth="100" Padding="14,8" IsDefault="True"
+                    Style="{StaticResource AccentButtonStyle}" Click="Ok_Click"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

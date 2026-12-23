@@ -1,0 +1,341 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Lueftungstool.Wpf.Models;
+using Lueftungstool.Wpf.Services;
+using Lueftungstool.Wpf.Utilities;
+using Lueftungstool.Wpf.Views;
+using System;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Linq;
+using System.Windows;
+
+namespace Lueftungstool.Wpf.ViewModels;
+
+public partial class SchemaViewModel
+{
+    [ObservableProperty] private bool showDeviceLabelsOnBlocks = false; // Default: aus
+    partial void OnShowDeviceLabelsOnBlocksChanged(bool value)
+    {
+        DevicesCanvasView.Refresh();
+    }
+
+    [ObservableProperty] private DeviceViewModel? selectedDevice;
+
+    [ObservableProperty] private bool showAulDevices = true;
+    [ObservableProperty] private bool showAblDevices = true;
+    [ObservableProperty] private bool showZulDevices = true;
+    [ObservableProperty] private bool showFolDevices = true;
+    [RelayCommand] private void AddAul() => AddDeviceInternal(Medium.Aussenluft, ApparatTyp.Ventilator);
+    [RelayCommand] private void AddAbl() => AddDeviceInternal(Medium.Abluft, ApparatTyp.Ventilator);
+    [RelayCommand] private void AddZul() => AddDeviceInternal(Medium.Zuluft, ApparatTyp.Ventilator);
+    [RelayCommand] private void AddFol() => AddDeviceInternal(Medium.Fortluft, ApparatTyp.Ventilator);
+    private void AddDeviceInternal(Medium medium, ApparatTyp typ, string? regelTyp = null)
+    {
+        var id = _nextId++;
+
+        var baseName = ApparatUtilities.GetLabel(typ);
+        var typNr = Devices.Count(d => d.Typ == typ && d.Medium == medium) + 1;
+        var name = typNr == 1 ? baseName : $"{baseName} #{typNr}";
+
+        var width = GetDeviceWidth(typ);
+        var height = Config.SchemaLayout.GetDeviceHeight(typ);
+        var dev = new DeviceViewModel(id, medium, name, GetNextXFor(medium, width), 0)
+        {
+            Typ = typ,
+            TypNumber = typNr,
+            Width = width,
+            Height = height,
+            // Standard-Regelungsart vorbelegen (bewusst änderbar) — ohne sie
+            // erzeugt der Apparat keine I/O-Punkte. Eine explizit übergebene
+            // Regelungsart (z. B. aus dem Schnellstart-Assistenten) hat Vorrang.
+            RegelTyp = regelTyp ?? RegelTypDefaults.For(typ) ?? "",
+        };
+
+        dev.NotifyParamsChanged();
+        InitParamsFromDefaults(dev);
+
+        // Y sofort auf die richtige Spur setzen (spur- und WRG-abhängig via
+        // GetLimit). Sonst erscheint das Gerät kurz bei Y=0: RequestSnap ist im
+        // Assistenten-Batch (_suppressRecalc) unterdrückt und liefe erst am Ende.
+        SnapDeviceToTrack(dev);
+
+        Devices.Add(dev);
+
+        RequestSnap();
+        RequestRecalc();
+
+        LastAddedDevice = dev;
+    }
+    /// <summary>
+    /// Wendet eine Anlagen-Vorlage (Schnellstart-Assistent) an: optionales Leeren
+    /// der bestehenden Kette, WRG-/Frost-Einstellungen und die generierte
+    /// Apparatekette. Alles in einem Batch mit unterdrücktem Recalc; am Ende
+    /// genau ein Recalc + Regeltechnik-Rebuild. Wie bei <see cref="ApplySchemaTemplate"/>
+    /// öffnet die View während des Batches keinen «Apparat bearbeiten»-Dialog.
+    /// </summary>
+    public void ApplyAnlageTemplate(AnlageTemplateOptions options)
+    {
+        var plan = AnlageTemplateBuilder.Build(options);
+
+        _suppressRecalc = true;
+        SuppressNewDeviceAutoEdit = true;
+        try
+        {
+            if (options.ReplaceExisting)
+            {
+                Devices.Clear();
+                SelectedDevice = null;
+                _nextId = 1;
+            }
+
+            WrgEnabled = plan.WrgEnabled;
+            if (plan.WrgEnabled)
+                SelectedWrgTyp = plan.WrgTyp;
+            FrostschutzEnabled = plan.FrostschutzEnabled;
+
+            foreach (var spec in plan.Devices)
+                AddDeviceInternal(spec.Medium, spec.Typ, spec.RegelTyp);
+        }
+        finally
+        {
+            _suppressRecalc = false;
+            SuppressNewDeviceAutoEdit = false;
+            // Kein Auto-Edit-Dialog für den zuletzt vom Assistenten hinzugefügten Apparat.
+            LastAddedDevice = null;
+        }
+
+        RequestSnap();
+        RequestRecalc();
+        RebuildDerivedControlConcept();
+        DevicesView?.Refresh();
+        DevicesCanvasView?.Refresh();
+        RebuildUmluftLinks();
+    }
+
+    private double GetDeviceWidth(ApparatTyp typ)
+        => Config.SchemaLayout.GetDeviceWidth(typ);
+
+    public bool HasSelection => SelectedDevice != null;
+
+    public bool CanMoveUp => SelectedDevice != null && Devices.IndexOf(SelectedDevice) > 0;
+    public bool CanMoveDown => SelectedDevice != null && Devices.IndexOf(SelectedDevice) < Devices.Count - 1;
+
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveUp()
+    {
+        if (SelectedDevice == null) return;
+        var idx = Devices.IndexOf(SelectedDevice);
+        if (idx <= 0) return;
+
+        Devices.Move(idx, idx - 1);
+        DevicesView?.Refresh();
+        DevicesCanvasView?.Refresh();
+        NotifyMoveCanExecuteChanged();
+        RequestSnap();
+        RequestRecalc();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveDown()
+    {
+        if (SelectedDevice == null) return;
+        var idx = Devices.IndexOf(SelectedDevice);
+        if (idx < 0 || idx >= Devices.Count - 1) return;
+
+        Devices.Move(idx, idx + 1);
+        DevicesView?.Refresh();
+        DevicesCanvasView?.Refresh();
+        NotifyMoveCanExecuteChanged();
+        RequestSnap();
+        RequestRecalc();
+    }
+
+    private void NotifyMoveCanExecuteChanged()
+    {
+        OnPropertyChanged(nameof(CanMoveUp));
+        OnPropertyChanged(nameof(CanMoveDown));
+        MoveUpCommand.NotifyCanExecuteChanged();
+        MoveDownCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnSelectedDeviceChanged(DeviceViewModel? value)
+    {
+        foreach (var d in Devices)
+            d.IsSelected = false;
+
+        if (value != null)
+            value.IsSelected = true;
+
+        // falls irgendwo im UI an HasSelection gebunden wird:
+        OnPropertyChanged(nameof(HasSelection));
+
+        // Buttons/Menu Enable/Disable aktualisieren
+        RemoveSelectedCommand.NotifyCanExecuteChanged();
+        RenameSelectedCommand.NotifyCanExecuteChanged();
+        NotifyMoveCanExecuteChanged();
+
+        // WICHTIG:
+        // DevicesCanvasView.Refresh() NICHT hier aufrufen.
+        // Das Refresh kann beim ersten Klick den Thumb neu erzeugen -> DragStarted kommt nicht sauber durch.
+    }
+
+
+    partial void OnShowAulDevicesChanged(bool value)
+    {
+        DevicesView.Refresh();
+        DevicesCanvasView.Refresh();
+        RebuildUmluftLinks();
+    }
+
+    partial void OnShowAblDevicesChanged(bool value)
+    {
+        DevicesView.Refresh();
+        DevicesCanvasView.Refresh();
+        RebuildUmluftLinks();
+    }
+
+    partial void OnShowZulDevicesChanged(bool value)
+    {
+        DevicesView.Refresh();
+        DevicesCanvasView.Refresh();
+        RebuildUmluftLinks();
+    }
+
+    partial void OnShowFolDevicesChanged(bool value)
+    {
+        DevicesView.Refresh();
+        DevicesCanvasView.Refresh();
+        RebuildUmluftLinks();
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void RemoveSelected()
+    {
+        if (SelectedDevice == null) return;
+
+        // Remove() setzt SelectedDevice bereits auf null wenn nötig
+        Remove(SelectedDevice);
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void RenameSelected()
+    {
+        if (SelectedDevice == null) return;
+
+        var dlg = new RenameDialog(SelectedDevice.Name ?? "Apparat")
+        {
+            Owner = WindowHelper.FindMainWindow()
+        };
+
+        if (dlg.ShowDialog() == true)
+        {
+            var newName = dlg.NewName?.Trim();
+            if (!string.IsNullOrWhiteSpace(newName))
+                SelectedDevice.Name = newName;
+
+            DevicesView?.Refresh();
+            RequestRecalc(); // aktualisiert auch DuctLoss-Auto-Gerätezeilen
+        }
+    }
+
+    private void Devices_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.NewItems != null)
+            foreach (DeviceViewModel dev in e.NewItems)
+            {
+                // Jeder Apparat zeigt die Werte der gerechneten Jahreszeit – auch einer, der erst
+                // jetzt dazukommt (neu angelegt, geladen, aus einer Vorlage). Vor dem Anhängen
+                // des Hörers, damit das Setzen keine Neuberechnung auslöst.
+                dev.UseWinterContext = UseWinter;
+                dev.PropertyChanged += Device_PropertyChanged;
+            }
+
+        if (e.OldItems != null)
+            foreach (DeviceViewModel dev in e.OldItems)
+                dev.PropertyChanged -= Device_PropertyChanged;
+
+        // Entfernte Apparate aus den eigenen Schall-Reihenfolgen nehmen
+        if (e.Action != NotifyCollectionChangedAction.Add)
+            PruneSoundOrder();
+
+        // bei Geräte-Add/Remove Schall neu rechnen
+        RecalcSound();
+    }
+
+    private void Device_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_suppressRecalc) return;
+        if (_suppressUmlSync) return;
+
+        // Saison/Active-Flags -> UML Sync + Recalc
+        if (e.PropertyName == nameof(DeviceViewModel.ActiveSummer) ||
+            e.PropertyName == nameof(DeviceViewModel.ActiveWinter))
+        {
+            if (sender is DeviceViewModel dev && dev.Typ == ApparatTyp.Mischbox)
+                SyncUmluftFromMischbox(dev);
+
+            DevicesCanvasView.Refresh();
+            RebuildUmluftLinks();
+            RequestRecalc();
+            return;
+        }
+
+        // X (Dragging): nur dann Schall neu rechnen, wenn sich die Reihenfolge nach X wirklich ändert
+        if (e.PropertyName == nameof(DeviceViewModel.X))
+        {
+            var selectedMedium = SelectedSoundMedium switch
+            {
+                "AUL" => Medium.Aussenluft,
+                "ZUL" => Medium.Zuluft,
+                "ABL" => Medium.Abluft,
+                "FOL" => Medium.Fortluft,
+                _ => Medium.Aussenluft
+            };
+
+            if (sender is DeviceViewModel devX && devX.Medium == selectedMedium)
+            {
+                if (UpdateSoundChainKey(devX.Medium))
+                    RequestSoundRecalcDebounced();
+            }
+
+            // Update IO point positions when device moves horizontally
+            if (sender is DeviceViewModel devIoX)
+                RebuildIoPointPositionsForDevice(devIoX);
+            return;
+        }
+
+        // Y (Snapping): update IO point positions when device moves vertically
+        if (e.PropertyName == nameof(DeviceViewModel.Y))
+        {
+            if (sender is DeviceViewModel devIoY)
+                RebuildIoPointPositionsForDevice(devIoY);
+            return;
+        }
+
+        // Schall: Trigger bei relevanten Änderungen
+        if (e.PropertyName == nameof(DeviceViewModel.IncludeSound)
+         || e.PropertyName == nameof(DeviceViewModel.SoundIsSource)
+         || e.PropertyName == nameof(DeviceViewModel.SoundIsDamper)
+         || e.PropertyName == nameof(DeviceViewModel.SoundCount)
+         || e.PropertyName == nameof(DeviceViewModel.SoundMode)
+         || e.PropertyName == nameof(DeviceViewModel.ParamsSummary) // Oktavwerte
+         || e.PropertyName == nameof(DeviceViewModel.Typ)
+         || e.PropertyName == nameof(DeviceViewModel.LinkId)
+         )
+        {
+            // Reine Wertänderungen (Oktavbänder, Anzahl): sofort in-place aktualisieren –
+            // kein Debounce-Timer, kein Collection-Rebuild → keine sichtbare Berechnungspause.
+            if (e.PropertyName == nameof(DeviceViewModel.ParamsSummary)
+             || e.PropertyName == nameof(DeviceViewModel.SoundCount))
+            {
+                RecalcSound();
+                return;
+            }
+
+            // Strukturelle Änderungen (Zeilen werden hinzugefügt/entfernt): Debounce beibehalten.
+            RequestSoundRecalcDebounced();
+        }
+
+    }
+}

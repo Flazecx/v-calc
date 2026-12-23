@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Lueftungstool.Wpf (Dev)": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "VCALC_DEV": "1"
+      }
+    }
+  }
+}

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydraulische Schaltungsdiagramme - Lufterhitzer & Luftkühler</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            border-bottom: 3px solid #0066cc;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #0066cc;
+            margin-top: 30px;
+            border-left: 5px solid #0066cc;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #333;
+            font-size: 18px;
+        }
+        .circuit-section {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            border-left: 4px solid #0066cc;
+        }
+        .circuit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .circuit-type {
+            font-weight: bold;
+            color: #0066cc;
+            font-size: 16px;
+        }
+        .complexity {
+            display: inline-block;
+            background-color: #e8f0ff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #0066cc;
+        }
+        svg {
+            border: 1px solid #ddd;
+            background-color: white;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .features {
+            background-color: white;
+            padding: 15px;
+            border-left: 3px solid #4CAF50;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+        .features h4 {
+            margin: 0 0 10px 0;
+            color: #4CAF50;
+        }
+        .features ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .features li {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        .legend {
+            background-color: #fffbf0;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            border-left: 3px solid #ff9800;
+        }
+        .legend h4 {
+            margin-top: 0;
+            color: #ff9800;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        table th {
+            background-color: #0066cc;
+            color: white;
+        }
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Hydraulische Schaltungsdiagramme</h1>
+        <p style="text-align: center; color: #666;">Visuelle Darstellung aller Schaltungstypen für Lufterhitzer und Luftkühler</p>
+
+        <!-- LUFTERHITZER SECTION -->
+        <h2>🔥 Lufterhitzer (Heater)</h2>
+        <p>Schaltungen zur Regulierung der Heizwassertemperatur für Lufterhitzer.</p>
+
+        <!-- Circuit 1: Drosselschaltung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">1. Drosselschaltung</div>
+                <div class="complexity">⭐ Einfach</div>
+            </div>
+            <svg viewBox="0 0 600 400" width="100%" height="auto" style="max-height: 400px;">
+                <!-- Title -->
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Lufterhitzer - Drosselschaltung</text>
+
+                <!-- VL (Vorlauf) -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="red" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+                <text x="65" y="125" font-size="11">Absperr</text>
+
+                <!-- Main flow -->
+                <line x1="50" y1="140" x2="50" y2="200" stroke="red" stroke-width="3"/>
+
+                <!-- Heater -->
+                <rect x="30" y="200" width="40" height="80" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="35" y="245" font-size="11" text-anchor="start">Radiator</text>
+                <text x="35" y="260" font-size="11" text-anchor="start">(Heater)</text>
+
+                <!-- Outlet from heater -->
+                <line x1="50" y1="280" x2="50" y2="320" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="50" cy="350" r="15" fill="none" stroke="green" stroke-width="2"/>
+                <text x="50" y="355" font-size="10" text-anchor="middle" font-weight="bold">P</text>
+
+                <!-- Return line -->
+                <line x1="50" y1="335" x2="50" y2="320" stroke="blue" stroke-width="3"/>
+
+                <!-- Bypass -->
+                <line x1="75" y1="240" x2="150" y2="240" stroke="orange" stroke-width="2"/>
+                <line x1="150" y1="240" x2="150" y2="320" stroke="orange" stroke-width="2"/>
+                <line x1="150" y1="320" x2="75" y2="320" stroke="orange" stroke-width="2"/>
+
+                <!-- Throttle valve on bypass -->
+                <rect x="145" y="290" width="10" height="30" fill="black"/>
+                <text x="160" y="310" font-size="10">Drossel</text>
+
+                <!-- RL label -->
+                <text x="30" y="380" font-size="14" font-weight="bold">RL</text>
+
+                <!-- Legend arrows -->
+                <defs>
+                    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L9,3 z" fill="red"/>
+                    </marker>
+                    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L9,3 z" fill="blue"/>
+                    </marker>
+                </defs>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>Einfache, kostengünstige Schaltung</strong></li>
+                    <li>Drosselventil begrenzt Durchfluss</li>
+                    <li>Bypass hält Minimaldruck aufrecht</li>
+                    <li>Keine genaue Temperaturregelung möglich</li>
+                    <li><strong>Geeignet für:</strong> Kleinere Anlagen ohne Temperaturregelung</li>
+                    <li><strong>Vorteile:</strong> Niedrige Kosten, zuverlässig</li>
+                    <li><strong>Nachteile:</strong> Begrenzte Regelbarkeit, Energieverschwendung</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Circuit 2: 2-Weg-Einspritzschaltung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">2. Einspritzschaltung mit 2-Weg-Ventil</div>
+                <div class="complexity">⭐⭐ Mittel</div>
+            </div>
+            <svg viewBox="0 0 600 400" width="100%" height="auto" style="max-height: 400px;">
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Lufterhitzer - 2-Weg-Einspritzschaltung</text>
+
+                <!-- VL -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="red" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+
+                <!-- Split -->
+                <line x1="50" y1="140" x2="50" y2="160" stroke="red" stroke-width="3"/>
+                <line x1="50" y1="160" x2="100" y2="160" stroke="red" stroke-width="2"/>
+                <line x1="50" y1="160" x2="100" y2="160" stroke="red" stroke-width="2"/>
+                <circle cx="50" cy="160" r="4" fill="red"/>
+
+                <!-- Bypass path -->
+                <line x1="100" y1="160" x2="150" y2="160" stroke="orange" stroke-width="2"/>
+                <line x1="150" y1="160" x2="150" y2="320" stroke="orange" stroke-width="2"/>
+
+                <!-- 2-Way Valve -->
+                <polygon points="80,180 120,200 80,220" fill="none" stroke="purple" stroke-width="2"/>
+                <text x="70" y="205" font-size="11">2-Weg</text>
+                <text x="60" y="220" font-size="11">Ventil</text>
+
+                <!-- To Heater -->
+                <line x1="120" y1="200" x2="150" y2="200" stroke="red" stroke-width="2"/>
+                <line x1="150" y1="200" x2="150" y2="240" stroke="red" stroke-width="2"/>
+
+                <!-- Heater -->
+                <rect x="130" y="240" width="40" height="80" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="135" y="285" font-size="11">Radiator</text>
+
+                <!-- Return -->
+                <line x1="150" y1="320" x2="150" y2="340" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="150" cy="360" r="15" fill="none" stroke="green" stroke-width="2"/>
+                <text x="150" y="365" font-size="10" text-anchor="middle" font-weight="bold">P</text>
+
+                <!-- RL -->
+                <text x="130" y="380" font-size="14" font-weight="bold">RL</text>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>2-Weg-Ventil mischt Vorlauf + Rücklauf</strong></li>
+                    <li>Präzise Temperaturregelung</li>
+                    <li>Proportional arbeitendes Ventil</li>
+                    <li>Bypass reguliert die Mischung</li>
+                    <li><strong>Geeignet für:</strong> Mittlere Anlagen mit Temperaturregelung</li>
+                    <li><strong>Vorteile:</strong> Gute Regelung, energieeffizient</li>
+                    <li><strong>Nachteile:</strong> Mittlere Komplexität, wartungsaufwand</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Circuit 3: Beimischschaltung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">3. Beimischschaltung</div>
+                <div class="complexity">⭐⭐⭐ Komplex</div>
+            </div>
+            <svg viewBox="0 0 600 420" width="100%" height="auto" style="max-height: 400px;">
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Lufterhitzer - Beimischschaltung</text>
+
+                <!-- VL Main -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="red" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+
+                <!-- Split -->
+                <line x1="50" y1="140" x2="50" y2="170" stroke="red" stroke-width="3"/>
+                <circle cx="50" cy="170" r="4" fill="red"/>
+
+                <!-- Branch 1: Small pump and bypass -->
+                <line x1="50" y1="170" x2="150" y2="170" stroke="red" stroke-width="2"/>
+
+                <!-- Small pump -->
+                <circle cx="170" cy="170" r="12" fill="none" stroke="green" stroke-width="2"/>
+                <text x="170" y="175" font-size="9" text-anchor="middle">p</text>
+
+                <!-- Mixing point -->
+                <line x1="180" y1="170" x2="220" y2="170" stroke="red" stroke-width="2"/>
+                <circle cx="220" cy="170" r="6" fill="red"/>
+
+                <!-- Branch 2: Return -->
+                <line x1="50" y1="170" x2="50" y2="250" stroke="red" stroke-width="2"/>
+                <line x1="50" y1="250" x2="220" y2="250" stroke="blue" stroke-width="2"/>
+
+                <!-- Bypass -->
+                <line x1="100" y1="200" x2="200" y2="200" stroke="orange" stroke-width="2"/>
+                <line x1="200" y1="200" x2="200" y2="210" stroke="orange" stroke-width="2"/>
+
+                <!-- Mixed water to heater -->
+                <line x1="220" y1="176" x2="220" y2="210" stroke="red" stroke-width="3"/>
+
+                <!-- Heater -->
+                <rect x="200" y="210" width="40" height="80" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="205" y="255" font-size="11">Radiator</text>
+
+                <!-- Return from heater -->
+                <line x1="220" y1="290" x2="220" y2="320" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="220" cy="345" r="15" fill="none" stroke="green" stroke-width="2"/>
+                <text x="220" y="350" font-size="10" text-anchor="middle" font-weight="bold">P</text>
+
+                <!-- RL -->
+                <text x="200" y="385" font-size="14" font-weight="bold">RL</text>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>3-Weg-Ventil mischt Vorlauf mit Rücklauf</strong></li>
+                    <li>Thermische Regelung der Mischtemperatur</li>
+                    <li>Guter Komfort und stabile Temperatur</li>
+                    <li>Variante mit Durchflussregelung</li>
+                    <li><strong>Geeignet für:</strong> Größere, komfortable Anlagen</li>
+                    <li><strong>Vorteile:</strong> Präzise Regelung, hoher Komfort</li>
+                    <li><strong>Nachteile:</strong> Höhere Kosten, komplexere Installation</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Circuit 4: Feste Vormischung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">4. Beimischschaltung mit fester Vormischung</div>
+                <div class="complexity">⭐⭐ Mittel</div>
+            </div>
+            <svg viewBox="0 0 600 400" width="100%" height="auto" style="max-height: 400px;">
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Lufterhitzer - Feste Vormischung</text>
+
+                <!-- VL -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="red" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+
+                <!-- Split -->
+                <line x1="50" y1="140" x2="50" y2="160" stroke="red" stroke-width="3"/>
+                <circle cx="50" cy="160" r="4" fill="red"/>
+
+                <!-- Main branch -->
+                <line x1="50" y1="160" x2="150" y2="160" stroke="red" stroke-width="2"/>
+
+                <!-- Bypass with fixed mixing -->
+                <line x1="150" y1="160" x2="150" y2="200" stroke="orange" stroke-width="2"/>
+
+                <!-- Return join -->
+                <line x1="50" y1="160" x2="50" y2="220" stroke="blue" stroke-width="2"/>
+                <line x1="50" y1="220" x2="150" y2="220" stroke="blue" stroke-width="2"/>
+                <circle cx="150" cy="220" r="4" fill="blue"/>
+
+                <!-- 3-Way valve for fine control -->
+                <polygon points="140,240 180,260 140,280" fill="none" stroke="purple" stroke-width="2"/>
+                <text x="130" y="265" font-size="11">3-Weg</text>
+
+                <!-- To heater -->
+                <line x1="180" y1="260" x2="220" y2="260" stroke="red" stroke-width="2"/>
+
+                <!-- Heater -->
+                <rect x="200" y="240" width="40" height="80" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="205" y="285" font-size="11">Radiator</text>
+
+                <!-- Return -->
+                <line x1="220" y1="320" x2="220" y2="350" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="220" cy="370" r="12" fill="none" stroke="green" stroke-width="2"/>
+                <text x="220" y="375" font-size="9" text-anchor="middle">P</text>
+
+                <!-- RL -->
+                <text x="200" y="390" font-size="14" font-weight="bold">RL</text>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>Feste Voreinstellung des Mischverhältnisses</strong></li>
+                    <li>3-Weg-Ventil mit thermischer Regelung</li>
+                    <li>Einfacher als freie Beimischung</li>
+                    <li>Gute Kosteneffizienz</li>
+                    <li><strong>Geeignet für:</strong> Standardanlagen mit konstanter Charakteristik</li>
+                    <li><strong>Vorteile:</strong> Gute Balance zwischen Kosten und Regelung</li>
+                    <li><strong>Nachteile:</strong> Nicht optimal für variable Lasten</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Circuit 5: Umlenkschaltung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">5. Umlenkschaltung</div>
+                <div class="complexity">⭐ Einfach</div>
+            </div>
+            <svg viewBox="0 0 600 400" width="100%" height="auto" style="max-height: 400px;">
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Lufterhitzer - Umlenkschaltung</text>
+
+                <!-- VL -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="red" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+
+                <!-- Diverting valve -->
+                <polygon points="50,160 100,180 50,200" fill="none" stroke="purple" stroke-width="2"/>
+                <text x="35" y="185" font-size="11">Umlenk</text>
+                <text x="35" y="200" font-size="11">Ventil</text>
+
+                <!-- Upper path (2/3) -->
+                <line x1="100" y1="180" x2="150" y2="180" stroke="red" stroke-width="2"/>
+                <line x1="150" y1="180" x2="150" y2="220" stroke="red" stroke-width="2"/>
+
+                <!-- Lower return path (1/3) -->
+                <line x1="50" y1="200" x2="50" y2="280" stroke="blue" stroke-width="2"/>
+                <line x1="50" y1="280" x2="150" y2="280" stroke="blue" stroke-width="2"/>
+
+                <!-- Heater -->
+                <rect x="130" y="220" width="40" height="60" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="135" y="255" font-size="11">Radiator</text>
+
+                <!-- Return from heater -->
+                <line x1="150" y1="280" x2="150" y2="300" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="150" cy="320" r="12" fill="none" stroke="green" stroke-width="2"/>
+                <text x="150" y="325" font-size="9" text-anchor="middle">P</text>
+
+                <!-- RL -->
+                <text x="130" y="350" font-size="14" font-weight="bold">RL</text>
+
+                <!-- Bypass -->
+                <line x1="100" y1="140" x2="200" y2="140" stroke="orange" stroke-width="2"/>
+                <line x1="200" y1="140" x2="200" y2="300" stroke="orange" stroke-width="2"/>
+                <line x1="200" y1="300" x2="150" y2="300" stroke="orange" stroke-width="2"/>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>Umlenkventil teilt Durchfluss</strong></li>
+                    <li>Konstante Mischquoten (z.B. 2/3 VL, 1/3 RL)</li>
+                    <li>Keine aktive Regelung nötig</li>
+                    <li>Einfach aber statisch</li>
+                    <li><strong>Geeignet für:</strong> Konstante Lastsituationen, Altanlagen</li>
+                    <li><strong>Vorteile:</strong> Einfach, zuverlässig, kostengünstig</li>
+                    <li><strong>Nachteile:</strong> Keine Anpassung an Laständerungen</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Circuit 6: 3-Weg-Einspritzschaltung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">6. Einspritzschaltung mit 3-Weg-Ventil</div>
+                <div class="complexity">⭐⭐⭐ Komplex</div>
+            </div>
+            <svg viewBox="0 0 600 400" width="100%" height="auto" style="max-height: 400px;">
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Lufterhitzer - 3-Weg-Einspritzschaltung</text>
+
+                <!-- VL -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="red" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+
+                <!-- 3-Way Valve -->
+                <polygon points="50,160 100,180 100,200 50,220" fill="none" stroke="purple" stroke-width="2"/>
+                <text x="35" y="195" font-size="11">3-Weg</text>
+                <text x="35" y="210" font-size="11">Ventil</text>
+
+                <!-- Output to heater -->
+                <line x1="100" y1="190" x2="150" y2="190" stroke="red" stroke-width="2"/>
+                <line x1="150" y1="190" x2="150" y2="220" stroke="red" stroke-width="2"/>
+
+                <!-- Bypass input -->
+                <line x1="50" y1="240" x2="50" y2="280" stroke="blue" stroke-width="2"/>
+                <line x1="50" y1="280" x2="100" y2="280" stroke="blue" stroke-width="2"/>
+                <line x1="100" y1="280" x2="100" y2="200" stroke="blue" stroke-width="2"/>
+
+                <!-- Heater -->
+                <rect x="130" y="220" width="40" height="80" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="135" y="265" font-size="11">Radiator</text>
+
+                <!-- Return -->
+                <line x1="150" y1="300" x2="150" y2="330" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="150" cy="350" r="12" fill="none" stroke="green" stroke-width="2"/>
+                <text x="150" y="355" font-size="9" text-anchor="middle">P</text>
+
+                <!-- RL -->
+                <text x="130" y="370" font-size="14" font-weight="bold">RL</text>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>3-Weg-Ventil mit zwei Ausgängen</strong></li>
+                    <li>Stellt exakt die Temperatur ein</li>
+                    <li>Hohe Regelgenauigkeit</li>
+                    <li>Proportional oder digital steuerbar</li>
+                    <li><strong>Geeignet für:</strong> Anlagen mit hohen Anforderungen</li>
+                    <li><strong>Vorteile:</strong> Maximale Regelgenauigkeit, flexibel</li>
+                    <li><strong>Nachteile:</strong> Höchste Kosten, komplexe Steuerung</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- LUFTKÜHLER SECTION -->
+        <h2>❄️ Luftkühler (Cooler)</h2>
+        <p>Schaltungen zur Regulierung der Kühlwassertemperatur für Luftkühler.</p>
+
+        <!-- Circuit 1: Drosselschaltung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">1. Drosselschaltung</div>
+                <div class="complexity">⭐ Einfach</div>
+            </div>
+            <svg viewBox="0 0 600 400" width="100%" height="auto" style="max-height: 400px;">
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Luftkühler - Drosselschaltung</text>
+
+                <!-- VL (Vorlauf) -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="cyan" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+
+                <!-- Main flow -->
+                <line x1="50" y1="140" x2="50" y2="200" stroke="cyan" stroke-width="3"/>
+
+                <!-- Cooler -->
+                <rect x="30" y="200" width="40" height="80" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="35" y="245" font-size="11">Cooler</text>
+
+                <!-- Outlet -->
+                <line x1="50" y1="280" x2="50" y2="320" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="50" cy="350" r="15" fill="none" stroke="green" stroke-width="2"/>
+                <text x="50" y="355" font-size="10" text-anchor="middle" font-weight="bold">P</text>
+
+                <!-- Return line -->
+                <line x1="50" y1="335" x2="50" y2="320" stroke="blue" stroke-width="3"/>
+
+                <!-- Bypass -->
+                <line x1="75" y1="240" x2="150" y2="240" stroke="orange" stroke-width="2"/>
+                <line x1="150" y1="240" x2="150" y2="320" stroke="orange" stroke-width="2"/>
+                <line x1="150" y1="320" x2="75" y2="320" stroke="orange" stroke-width="2"/>
+
+                <!-- Throttle valve -->
+                <rect x="145" y="290" width="10" height="30" fill="black"/>
+                <text x="160" y="310" font-size="10">Drossel</text>
+
+                <!-- RL label -->
+                <text x="30" y="380" font-size="14" font-weight="bold">RL</text>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>Einfache, kostengünstige Schaltung</strong></li>
+                    <li>Drosselventil reguliert Durchfluss</li>
+                    <li>Bypass hält Minimaldruck</li>
+                    <li>Für kontinuierliche Kühlung</li>
+                    <li><strong>Geeignet für:</strong> Einfache Kühlungsanforderungen</li>
+                    <li><strong>Vorteile:</strong> Niedrige Kosten, zuverlässig</li>
+                    <li><strong>Nachteile:</strong> Begrenzte Regelung, höherer Energieverbrauch</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Circuit 2: 2-Weg-Einspritzschaltung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">2. Einspritzschaltung mit 2-Weg-Ventil</div>
+                <div class="complexity">⭐⭐ Mittel</div>
+            </div>
+            <svg viewBox="0 0 600 400" width="100%" height="auto" style="max-height: 400px;">
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Luftkühler - 2-Weg-Einspritzschaltung</text>
+
+                <!-- VL -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="cyan" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+
+                <!-- Split -->
+                <line x1="50" y1="140" x2="50" y2="160" stroke="cyan" stroke-width="3"/>
+                <line x1="50" y1="160" x2="100" y2="160" stroke="cyan" stroke-width="2"/>
+                <circle cx="50" cy="160" r="4" fill="cyan"/>
+
+                <!-- Bypass path -->
+                <line x1="100" y1="160" x2="150" y2="160" stroke="orange" stroke-width="2"/>
+                <line x1="150" y1="160" x2="150" y2="320" stroke="orange" stroke-width="2"/>
+
+                <!-- 2-Way Valve -->
+                <polygon points="80,180 120,200 80,220" fill="none" stroke="purple" stroke-width="2"/>
+                <text x="70" y="205" font-size="11">2-Weg</text>
+
+                <!-- To Cooler -->
+                <line x1="120" y1="200" x2="150" y2="200" stroke="cyan" stroke-width="2"/>
+                <line x1="150" y1="200" x2="150" y2="240" stroke="cyan" stroke-width="2"/>
+
+                <!-- Cooler -->
+                <rect x="130" y="240" width="40" height="80" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="135" y="285" font-size="11">Cooler</text>
+
+                <!-- Return -->
+                <line x1="150" y1="320" x2="150" y2="340" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="150" cy="360" r="15" fill="none" stroke="green" stroke-width="2"/>
+                <text x="150" y="365" font-size="10" text-anchor="middle" font-weight="bold">P</text>
+
+                <!-- RL -->
+                <text x="130" y="385" font-size="14" font-weight="bold">RL</text>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>2-Weg-Ventil mischt Vor- und Rücklauf</strong></li>
+                    <li>Regelt Kühlleistung durch Mischung</li>
+                    <li>Präzise Temperaturregelung</li>
+                    <li>Proportionales Stellventil</li>
+                    <li><strong>Geeignet für:</strong> Anlagen mit variabler Kühlast</li>
+                    <li><strong>Vorteile:</strong> Gute Regelung, energieeffizient</li>
+                    <li><strong>Nachteile:</strong> Mittlere Komplexität, Wartungsaufwand</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Circuit 3: Beimischschaltung -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">3. Beimischschaltung</div>
+                <div class="complexity">⭐⭐⭐ Komplex</div>
+            </div>
+            <svg viewBox="0 0 600 420" width="100%" height="auto" style="max-height: 400px;">
+                <text x="300" y="20" font-size="16" font-weight="bold" text-anchor="middle">Luftkühler - Beimischschaltung</text>
+
+                <!-- VL Main -->
+                <text x="30" y="50" font-size="14" font-weight="bold">VL</text>
+                <line x1="50" y1="60" x2="50" y2="100" stroke="cyan" stroke-width="3"/>
+
+                <!-- Absperrventil -->
+                <rect x="40" y="100" width="20" height="40" fill="none" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="120" r="5" fill="black"/>
+
+                <!-- Split -->
+                <line x1="50" y1="140" x2="50" y2="170" stroke="cyan" stroke-width="3"/>
+                <circle cx="50" cy="170" r="4" fill="cyan"/>
+
+                <!-- Branch 1: Small pump -->
+                <line x1="50" y1="170" x2="150" y2="170" stroke="cyan" stroke-width="2"/>
+
+                <!-- Small pump -->
+                <circle cx="170" cy="170" r="12" fill="none" stroke="green" stroke-width="2"/>
+                <text x="170" y="175" font-size="9" text-anchor="middle">p</text>
+
+                <!-- Mixing point -->
+                <line x1="180" y1="170" x2="220" y2="170" stroke="cyan" stroke-width="2"/>
+                <circle cx="220" cy="170" r="6" fill="cyan"/>
+
+                <!-- Branch 2: Return -->
+                <line x1="50" y1="170" x2="50" y2="250" stroke="blue" stroke-width="2"/>
+                <line x1="50" y1="250" x2="220" y2="250" stroke="blue" stroke-width="2"/>
+
+                <!-- Bypass -->
+                <line x1="100" y1="200" x2="200" y2="200" stroke="orange" stroke-width="2"/>
+                <line x1="200" y1="200" x2="200" y2="210" stroke="orange" stroke-width="2"/>
+
+                <!-- Mixed water to cooler -->
+                <line x1="220" y1="176" x2="220" y2="210" stroke="cyan" stroke-width="3"/>
+
+                <!-- Cooler -->
+                <rect x="200" y="210" width="40" height="80" fill="none" stroke="blue" stroke-width="2"/>
+                <text x="205" y="255" font-size="11">Cooler</text>
+
+                <!-- Return -->
+                <line x1="220" y1="290" x2="220" y2="320" stroke="blue" stroke-width="3"/>
+
+                <!-- Pump -->
+                <circle cx="220" cy="345" r="15" fill="none" stroke="green" stroke-width="2"/>
+                <text x="220" y="350" font-size="10" text-anchor="middle" font-weight="bold">P</text>
+
+                <!-- RL -->
+                <text x="200" y="385" font-size="14" font-weight="bold">RL</text>
+            </svg>
+            <div class="features">
+                <h4>✓ Merkmale:</h4>
+                <ul>
+                    <li><strong>3-Weg-Ventil mischt Vorlauf + Rücklauf</strong></li>
+                    <li>Kühlung durch Mischtemperatur reguliert</li>
+                    <li>Bessere Regelung als einfache Drosselung</li>
+                    <li>Stabile Ausgangstemp. möglich</li>
+                    <li><strong>Geeignet für:</strong> Anlagen mit variablem Kühlbedarf</li>
+                    <li><strong>Vorteile:</strong> Gute Regelung, komfortabel</li>
+                    <li><strong>Nachteile:</strong> Höhere Kosten und Komplexität</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Circuit 4-6 für Kühler (analog zu Heizer) -->
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">4. Beimischschaltung mit fester Vormischung</div>
+                <div class="complexity">⭐⭐ Mittel</div>
+            </div>
+            <p><strong>Merkmale:</strong> Feste Vormischung + thermische Feinregelung. Ähnlich wie beim Heizer, mit Kühlwasser statt Heizwasser.</p>
+            <div class="features">
+                <h4>✓ Besonderheiten für Kühler:</h4>
+                <ul>
+                    <li>Vor allem für Anlagen mit konstanten Kühllasten</li>
+                    <li>Rücklauftemperatur typisch 12-15°C</li>
+                    <li>Vorlauftemperatur 5-10°C</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">5. Umlenkschaltung</div>
+                <div class="complexity">⭐ Einfach</div>
+            </div>
+            <p><strong>Merkmale:</strong> Umlenk- oder Dreiwege-Ventil mit festen Mischquoten. Keine aktive Regelung nötig.</p>
+            <div class="features">
+                <h4>✓ Geeignet für:</h4>
+                <ul>
+                    <li>Konstante Kühllasten</li>
+                    <li>Altanlagen</li>
+                    <li>Einfache Konstruktion, niedrige Kosten</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="circuit-section">
+            <div class="circuit-header">
+                <div class="circuit-type">6. Einspritzschaltung mit 3-Weg-Ventil</div>
+                <div class="complexity">⭐⭐⭐ Komplex</div>
+            </div>
+            <p><strong>Merkmale:</strong> 3-Weg-Ventil mit präziser Temperaturregelung. Höchste Regelgenauigkeit und Flexibilität.</p>
+            <div class="features">
+                <h4>✓ Ideal für:</h4>
+                <ul>
+                    <li>Anlagen mit hohen Anforderungen</li>
+                    <li>Variable Kühllasten</li>
+                    <li>Elektronische Steuerung möglich</li>
+                    <li>Maximale Komfortanforderungen</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- COMPARISON TABLE -->
+        <h2>📊 Vergleichstabelle aller Schaltungen</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Schaltungstyp</th>
+                    <th>Lufterhitzer</th>
+                    <th>Luftkühler</th>
+                    <th>Komplexität</th>
+                    <th>Kosten</th>
+                    <th>Regelung</th>
+                    <th>Empfehlung</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Drosselschaltung</strong></td>
+                    <td>✓</td>
+                    <td>✓</td>
+                    <td>⭐</td>
+                    <td>⭐</td>
+                    <td>Keine</td>
+                    <td>Kleine Anlagen</td>
+                </tr>
+                <tr>
+                    <td><strong>2-Weg-Einspritzschaltung</strong></td>
+                    <td>✓</td>
+                    <td>✓</td>
+                    <td>⭐⭐</td>
+                    <td>⭐⭐</td>
+                    <td>Thermisch</td>
+                    <td>Mittlere Anlagen</td>
+                </tr>
+                <tr>
+                    <td><strong>Beimischschaltung</strong></td>
+                    <td>✓</td>
+                    <td>✓</td>
+                    <td>⭐⭐⭐</td>
+                    <td>⭐⭐</td>
+                    <td>Thermisch</td>
+                    <td>Großanlagen mit Komfort</td>
+                </tr>
+                <tr>
+                    <td><strong>Feste Vormischung</strong></td>
+                    <td>✓</td>
+                    <td>✓</td>
+                    <td>⭐⭐</td>
+                    <td>⭐⭐</td>
+                    <td>Begrenzt</td>
+                    <td>Standard-Anlagen</td>
+                </tr>
+                <tr>
+                    <td><strong>Umlenkschaltung</strong></td>
+                    <td>✓</td>
+                    <td>✓</td>
+                    <td>⭐</td>
+                    <td>⭐</td>
+                    <td>Keine</td>
+                    <td>Konstante Lasten</td>
+                </tr>
+                <tr>
+                    <td><strong>3-Weg-Einspritzschaltung</strong></td>
+                    <td>✓</td>
+                    <td>✓</td>
+                    <td>⭐⭐⭐</td>
+                    <td>⭐⭐⭐</td>
+                    <td>Präzise</td>
+                    <td>Hohe Anforderungen</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- LEGEND -->
+        <div class="legend">
+            <h4>🔍 Legende</h4>
+            <p><strong>VL (Vorlauf):</strong> Temperaturgeführtes Wasser zum Apparat (rot für Heizen, cyan für Kühlen)</p>
+            <p><strong>RL (Rücklauf):</strong> Rückführung zum Kreislauf (blau)</p>
+            <p><strong>Bypass:</strong> Rückleitung mit Druckkompensation (orange)</p>
+            <p><strong>Pumpe (P):</strong> Umwälzpumpe für konstanten Durchfluss</p>
+            <p><strong>Ventile:</strong> 2-Weg oder 3-Weg zur Temperaturregelung (lila)</p>
+        </div>
+
+        <!-- IMPLEMENTATION HINTS -->
+        <h2>⚙️ Hinweise zur Implementierung</h2>
+
+        <div class="features" style="background-color: #e8f5e9; border-left-color: #4CAF50;">
+            <h4 style="color: #4CAF50;">Lufterhitzer (Heater)</h4>
+            <ul>
+                <li><strong>VL-Temperatur:</strong> 70-90°C (abhängig von Schaltung)</li>
+                <li><strong>RL-Temperatur:</strong> 40-60°C</li>
+                <li><strong>Pumpengröße:</strong> Abhängig von Wärmeleistung</li>
+                <li><strong>Ventile:</strong> Thermisch oder elektronisch steuerbar</li>
+                <li><strong>Typische Anwendung:</strong> Räume im Winter aufheizen</li>
+            </ul>
+        </div>
+
+        <div class="features" style="background-color: #e0f2f1; border-left-color: #00bcd4;">
+            <h4 style="color: #00bcd4;">Luftkühler (Cooler)</h4>
+            <ul>
+                <li><strong>VL-Temperatur:</strong> 5-10°C</li>
+                <li><strong>RL-Temperatur:</strong> 10-15°C</li>
+                <li><strong>Pumpengröße:</strong> Abhängig von Kühlleistung</li>
+                <li><strong>Ventile:</strong> 2- oder 3-Weg-Ausführung</li>
+                <li><strong>Typische Anwendung:</strong> Räume im Sommer kühlen</li>
+                <li><strong>⚠️ Wichtig:</strong> Kondensatschutz bei RL-Temp. &lt; Taupunkt!</li>
+            </ul>
+        </div>
+
+        <div class="features" style="background-color: #fff3e0; border-left-color: #ff9800;">
+            <h4 style="color: #ff9800;">Allgemeine Anforderungen</h4>
+            <ul>
+                <li><strong>Absperrventile:</strong> An jedem Apparat für Wartung erforderlich</li>
+                <li><strong>Druckausgleichsbehälter:</strong> Zur Volumenausgleichung notwendig</li>
+                <li><strong>Druckregelventil:</strong> Schutz des Systems (typisch 3 bar)</li>
+                <li><strong>Entlüftung:</strong> An den höchsten Stellen anbringen</li>
+                <li><strong>Entwässerung:</strong> An den tiefsten Stellen anbringen</li>
+                <li><strong>Wärmeisolation:</strong> Rohre müssen isoliert sein (z.B. Polyurethan 10mm)</li>
+            </ul>
+        </div>
+
+        <div style="margin-top: 30px; padding: 20px; background-color: #fce4ec; border-left: 4px solid #e91e63; border-radius: 4px;">
+            <h4 style="margin-top: 0; color: #e91e63;">⚡ Regelungsempfehlungen</h4>
+            <ul>
+                <li><strong>Pneumatische Steuerung:</strong> Kostengünstig, wartungsarm, analog</li>
+                <li><strong>Elektronische Steuerung:</strong> Präzise, flexibel, digital steuerbar</li>
+                <li><strong>Rückmeldung:</strong> Temperatur-Sensoren (PT100, Pt1000) für Feedback</li>
+                <li><strong>Sicherheit:</strong> Thermostat zur Übertemperaturschutz</li>
+            </ul>
+        </div>
+
+    </div>
+</body>
+</html>

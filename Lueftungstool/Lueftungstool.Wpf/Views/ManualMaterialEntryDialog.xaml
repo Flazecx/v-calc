@@ -1,0 +1,330 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Views.ManualMaterialEntryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        xmlns:val="clr-namespace:Lueftungstool.Wpf.Validation"
+        mc:Ignorable="d"
+        Title="Manuelle Materialposition hinzufügen"
+        Height="640" Width="800"
+        SizeToContent="Manual"
+        ResizeMode="CanResizeWithGrip"
+        IconGlyph="&#xE710;"
+        d:DataContext="{d:DesignInstance Type=vm:ManualMaterialEntryViewModel}">
+
+    <dialogs:DialogBase.Resources>
+        <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,15,0,8"/>
+        </Style>
+
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="MinWidth" Value="140"/>
+        </Style>
+
+        <Style x:Key="FieldTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="FieldRowStyle" TargetType="Grid">
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+    </dialogs:DialogBase.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Template Selection -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Komponententyp:" Style="{StaticResource FieldLabelStyle}"/>
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding AvailableTemplates}"
+                      SelectedItem="{Binding SelectedTemplate}"
+                      Padding="6,4">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </Grid>
+
+        <!-- Entry Fields -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <!-- Basic Information -->
+                <TextBlock Text="Grundinformationen" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <Grid Style="{StaticResource FieldRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Bezeichnung:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Text="{Binding EntryData.Designation, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource FieldTextBoxStyle}"/>
+                </Grid>
+
+                <Grid Style="{StaticResource FieldRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Hersteller:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Text="{Binding EntryData.Manufacturer, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource FieldTextBoxStyle}"/>
+                </Grid>
+
+                <Grid Style="{StaticResource FieldRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Typ:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Text="{Binding EntryData.TypeCode, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource FieldTextBoxStyle}"/>
+                </Grid>
+
+                <Grid Style="{StaticResource FieldRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Artikelnummer:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Text="{Binding EntryData.ArticleNumber, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource FieldTextBoxStyle}"/>
+                </Grid>
+
+                <Grid Style="{StaticResource FieldRowStyle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="120"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Menge:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Style="{StaticResource FieldTextBoxStyle}">
+                        <TextBox.Text>
+                            <Binding Path="EntryData.Quantity" UpdateSourceTrigger="PropertyChanged">
+                                <Binding.ValidationRules>
+                                    <val:NumberValidationRule Min="0" AllowEmpty="True" FieldName="Menge"/>
+                                </Binding.ValidationRules>
+                            </Binding>
+                        </TextBox.Text>
+                    </TextBox>
+                    <TextBlock Grid.Column="3" Text="{Binding EntryData.Unit}"
+                               VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </Grid>
+
+                <!-- Component-Specific Fields -->
+                <TextBlock Text="Komponentenspezifische Angaben" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <!-- Dimension Fields -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowDimensionFields, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Abmessung:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Text="{Binding EntryData.DimensionText, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource FieldTextBoxStyle}"
+                             ToolTip="z.B. 'Ø 250 mm' oder '400×300 mm'"/>
+                </Grid>
+
+                <!-- Medium Field -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowMediumField, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Medium:" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox Grid.Column="1"
+                              Text="{Binding EntryData.Medium, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="True"
+                              Padding="6,4">
+                        <ComboBoxItem Content="Zuluft"/>
+                        <ComboBoxItem Content="Abluft"/>
+                        <ComboBoxItem Content="Aussenluft"/>
+                        <ComboBoxItem Content="Fortluft"/>
+                        <ComboBoxItem Content="Umluft"/>
+                    </ComboBox>
+                </Grid>
+
+                <!-- Location Field -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowLocationField, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Einbauort:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Text="{Binding EntryData.Location, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource FieldTextBoxStyle}"
+                             ToolTip="z.B. Raumnummer oder Beschreibung"/>
+                </Grid>
+
+                <!-- Volume Flow Field -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowVolumeFlowField, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Volumenstrom:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Style="{StaticResource FieldTextBoxStyle}">
+                        <TextBox.Text>
+                            <Binding Path="EntryData.VolumeFlow" UpdateSourceTrigger="PropertyChanged">
+                                <Binding.ValidationRules>
+                                    <val:NumberValidationRule Min="0" AllowEmpty="True" FieldName="Volumenstrom"/>
+                                </Binding.ValidationRules>
+                            </Binding>
+                        </TextBox.Text>
+                    </TextBox>
+                    <TextBlock Grid.Column="3" Text="m³/h" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </Grid>
+
+                <!-- Pressure Drop Field -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowPressureDropField, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Druckverlust:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Style="{StaticResource FieldTextBoxStyle}">
+                        <TextBox.Text>
+                            <Binding Path="EntryData.PressureDrop" UpdateSourceTrigger="PropertyChanged">
+                                <Binding.ValidationRules>
+                                    <val:NumberValidationRule Min="0" AllowEmpty="True" FieldName="Druckverlust"/>
+                                </Binding.ValidationRules>
+                            </Binding>
+                        </TextBox.Text>
+                    </TextBox>
+                    <TextBlock Grid.Column="3" Text="Pa" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </Grid>
+
+                <!-- Sound Field -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowSoundField, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Schall:" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Grid.Column="1" Style="{StaticResource FieldTextBoxStyle}">
+                        <TextBox.Text>
+                            <Binding Path="EntryData.SoundLevel" UpdateSourceTrigger="PropertyChanged">
+                                <Binding.ValidationRules>
+                                    <val:NumberValidationRule Min="0" Max="130" AllowEmpty="True" FieldName="Schall"/>
+                                </Binding.ValidationRules>
+                            </Binding>
+                        </TextBox.Text>
+                    </TextBox>
+                    <TextBlock Grid.Column="3" Text="dB(A)" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </Grid>
+
+                <!-- Fire Rating Field -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowFireRatingField, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Feuerwiderstand:" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox Grid.Column="1"
+                              Text="{Binding EntryData.FireRating, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="True"
+                              Padding="6,4">
+                        <ComboBoxItem Content="EI30"/>
+                        <ComboBoxItem Content="EI60"/>
+                        <ComboBoxItem Content="EI90"/>
+                        <ComboBoxItem Content="EI120"/>
+                    </ComboBox>
+                </Grid>
+
+                <!-- Actuation Type Field -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowActuationTypeField, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Antrieb:" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox Grid.Column="1"
+                              Text="{Binding EntryData.ActuationType, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="True"
+                              Padding="6,4">
+                        <ComboBoxItem Content="Elektrisch"/>
+                        <ComboBoxItem Content="Pneumatisch"/>
+                        <ComboBoxItem Content="Federrücklauf"/>
+                        <ComboBoxItem Content="Thermisch"/>
+                    </ComboBox>
+                </Grid>
+
+                <!-- Installation Context Field -->
+                <Grid Style="{StaticResource FieldRowStyle}" Visibility="{Binding ShowInstallationContextField, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Einbau:" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox Grid.Column="1"
+                              Text="{Binding EntryData.InstallationContext, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="True"
+                              Padding="6,4">
+                        <ComboBoxItem Content="Wand"/>
+                        <ComboBoxItem Content="Decke"/>
+                        <ComboBoxItem Content="Kanal"/>
+                    </ComboBox>
+                </Grid>
+
+                <!-- Remarks -->
+                <TextBlock Text="Zusätzliche Bemerkungen" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <TextBox Text="{Binding EntryData.Remarks, UpdateSourceTrigger=PropertyChanged}"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         MinHeight="60"
+                         MaxHeight="120"
+                         Padding="6,4"
+                         VerticalScrollBarVisibility="Auto"/>
+
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Abbrechen"
+                    Command="{Binding CancelCommand}"
+                    Click="OnCancelClick"
+                    IsCancel="True"
+                    MinWidth="90"
+                    Padding="14,8"
+                    Margin="0,0,8,0"/>
+            <Button Content="OK"
+                    Command="{Binding ConfirmCommand}"
+                    Click="OnOkClick"
+                    IsDefault="True"
+                    MinWidth="90"
+                    Padding="14,8"
+                    Style="{StaticResource AccentButtonStyle}"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

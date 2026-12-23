@@ -1,0 +1,281 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.InbetriebnahmeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+             xmlns:models="clr-namespace:Lueftungstool.Wpf.Models"
+             mc:Ignorable="d"
+             d:DesignHeight="860" d:DesignWidth="1400">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:StringToVisibilityConverter x:Key="StringToVis"/>
+
+        <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource SubSectionHeaderStyle}"/>
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource FieldLabelPrimaryStyle}"/>
+        <Style x:Key="InputBox" TargetType="TextBox" BasedOn="{StaticResource FormInputStyle}"/>
+        <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource FormActionButtonStyle}"/>
+        <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+
+        <!-- Status colour converter via DataTrigger DataTemplate -->
+        <DataTemplate x:Key="StatusCellTemplate">
+            <Border CornerRadius="3" Padding="4,2" HorizontalAlignment="Left">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Status}" Value="{x:Static models:MesspunktStatus.InOrdnung}">
+                                <Setter Property="Background" Value="{DynamicResource BadgeSuccessBg}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Status}" Value="{x:Static models:MesspunktStatus.Abweichung}">
+                                <Setter Property="Background" Value="{DynamicResource BadgeWarnBg}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Status}" Value="{x:Static models:MesspunktStatus.Mangel}">
+                                <Setter Property="Background" Value="{DynamicResource BadgeDangerBg}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding AbweichungText}" FontSize="11"/>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- Two-column layout: Left = inputs, Right = protocol preview -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" MinWidth="260"/>
+            <ColumnDefinition Width="5"/>
+            <ColumnDefinition Width="*" MinWidth="320"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ════════════ Col 0: Projektangaben + Messpunkte ════════════ -->
+        <DockPanel Grid.Column="0">
+
+            <!-- Actions pinned to bottom -->
+            <Border DockPanel.Dock="Bottom"
+                    Padding="0,8,0,0"
+                    BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource DividerColor}">
+                <StackPanel>
+                    <TextBlock Text="{Binding ValidationMessage}"
+                               Foreground="{DynamicResource DangerColor}"
+                               FontSize="11"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,6"
+                               Visibility="{Binding ValidationMessage, Converter={StaticResource StringToVis}}"/>
+                    <WrapPanel>
+                        <Button Content="▶ Protokoll generieren"
+                                Command="{Binding GenerateProtokollCommand}"
+                                Style="{StaticResource ActionButton}"
+                                FontWeight="SemiBold"/>
+                        <Button Content="↺ Zurücksetzen"
+                                Command="{Binding ResetFormCommand}"
+                                Style="{StaticResource ActionButton}"/>
+                    </WrapPanel>
+                    <WrapPanel Margin="0,4,0,0">
+                        <Button Content="⧉ Protokoll kopieren"
+                                Command="{Binding CopyProtokollCommand}"
+                                Style="{StaticResource ActionButton}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                <StackPanel Margin="2">
+
+                    <!-- A. Projektangaben -->
+                    <TextBlock Text="A  Projektangaben" Style="{StaticResource SectionLabel}"/>
+
+                    <!-- Read-only Projektfelder: eingeklappt da nicht editierbar -->
+                    <Expander Header="Projektdaten (aus Info-Tab)"
+                              IsExpanded="False"
+                              Margin="0,0,0,8">
+                        <StackPanel Margin="0,6,0,0">
+                            <TextBlock Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                                       TextWrapping="Wrap" Margin="0,0,0,8"
+                                       Text="Werte werden im Projekt-Tab bzw. Anlage-Info-Tab verwaltet."/>
+
+                            <TextBlock Text="Projektname" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding ProjectInfo.ProjektName, Mode=OneWay}"
+                                     IsReadOnly="True" Style="{StaticResource InputBox}"
+                                     Foreground="{DynamicResource TextSecondary}"/>
+
+                            <TextBlock Text="Anlagennummer" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding AnlageInfo.AnlagenNummer, Mode=OneWay}"
+                                     IsReadOnly="True" Style="{StaticResource InputBox}"
+                                     Foreground="{DynamicResource TextSecondary}"/>
+
+                            <TextBlock Text="Anlagenbezeichnung" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding AnlageInfo.AnlagenBezeichnung, Mode=OneWay}"
+                                     IsReadOnly="True" Style="{StaticResource InputBox}"
+                                     Foreground="{DynamicResource TextSecondary}"/>
+
+                            <TextBlock Text="Standort" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding ProjectInfo.AnlagenStandort, Mode=OneWay}"
+                                     IsReadOnly="True" Style="{StaticResource InputBox}"
+                                     Foreground="{DynamicResource TextSecondary}"/>
+                        </StackPanel>
+                    </Expander>
+
+                    <TextBlock Text="Auftrag-Nr." Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding AuftragNummer, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource InputBox}"/>
+
+                    <TextBlock Text="Prüfer / Monteur" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Pruefer, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource InputBox}"/>
+
+                    <TextBlock Text="Datum der Messung" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding DatumMessung, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource InputBox}"/>
+
+                    <Border Height="1" Background="{DynamicResource DividerColor}" Margin="0,12,0,8"/>
+
+                    <!-- Summary badges -->
+                    <TextBlock Text="Zusammenfassung" Style="{StaticResource SectionLabel}"/>
+                    <WrapPanel Margin="0,0,0,8">
+                        <Border Background="{DynamicResource BadgeSuccessBg}" CornerRadius="3" Padding="6,3" Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE73E; " FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource SuccessColor}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding AnzahlInOrdnung}" FontWeight="SemiBold" Foreground="{DynamicResource SuccessColor}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource BadgeWarnBg}" CornerRadius="3" Padding="6,3" Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7BA; " FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource WarnAccentColor}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding AnzahlAbweichungen}" FontWeight="SemiBold" Foreground="{DynamicResource WarnAccentColor}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource BadgeDangerBg}" CornerRadius="3" Padding="6,3" Margin="0,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE711; " FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource DangerColor}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding AnzahlMaengel}" FontWeight="SemiBold" Foreground="{DynamicResource DangerColor}"/>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <Border Height="1" Background="{DynamicResource DividerColor}" Margin="0,4,0,8"/>
+
+                    <!-- E. Mängelliste -->
+                    <TextBlock Text="E  Restpunkte / Mängelliste (optional)" Style="{StaticResource SectionLabel}"/>
+                    <TextBox Text="{Binding MaengelListe, UpdateSourceTrigger=PropertyChanged}"
+                             MinHeight="80"
+                             MaxHeight="160"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             Tag="Offene Punkte, Mängel, Nacharbeiten …"
+                             Style="{StaticResource InputBox}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                      Background="{DynamicResource DividerColor}"/>
+
+        <!-- ════════════ Col 2: Messpunkte DataGrid + Protokoll-Vorschau ════════════ -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MinHeight="180"/>
+                <RowDefinition Height="5"/>
+                <RowDefinition Height="*" MinHeight="180"/>
+            </Grid.RowDefinitions>
+
+            <!-- B. Messpunkte -->
+            <DockPanel Grid.Row="0">
+                <StackPanel DockPanel.Dock="Top" Margin="2,0,2,4">
+                    <TextBlock Text="B  Messpunkte – Soll / Ist / Einreguliert"
+                               Style="{StaticResource SectionLabel}"/>
+                    <WrapPanel>
+                        <Button Content="+ Messpunkt"
+                                Command="{Binding AddMesspunktCommand}"
+                                Style="{StaticResource SmallButton}"/>
+                        <Button Content="− Entfernen"
+                                Command="{Binding RemoveMesspunktCommand}"
+                                Style="{StaticResource SmallButton}"/>
+                    </WrapPanel>
+                </StackPanel>
+
+                <DataGrid ItemsSource="{Binding Messpunkte}"
+                          SelectedItem="{Binding SelectedMesspunkt}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          CanUserSortColumns="True"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          BorderThickness="1"
+                          BorderBrush="{DynamicResource DividerColor}"
+                          RowHeaderWidth="0"
+                          FontSize="12">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nr" Binding="{Binding Nr}" Width="40" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Bezeichnung / Messpunkt"
+                                            Binding="{Binding Bezeichnung, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="200"/>
+                        <DataGridTextColumn Header="Ort"
+                                            Binding="{Binding MesspunktOrt, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="120"/>
+                        <DataGridComboBoxColumn Header="Einheit"
+                                                SelectedItemBinding="{Binding Einheit}"
+                                                ItemsSource="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.EinheitItems}"
+                                                Width="75"/>
+                        <DataGridTextColumn Header="Soll"
+                                            Binding="{Binding SollWert, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="80"/>
+                        <DataGridTextColumn Header="Ist"
+                                            Binding="{Binding IstWert, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="80"/>
+                        <DataGridTextColumn Header="Einreg."
+                                            Binding="{Binding EinreguliertWert, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="80"/>
+                        <DataGridComboBoxColumn Header="Status"
+                                                SelectedItemBinding="{Binding Status}"
+                                                ItemsSource="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.StatusItems}"
+                                                Width="110"/>
+                        <DataGridTemplateColumn Header="Ergebnis" Width="100" IsReadOnly="True"
+                                                CellTemplate="{StaticResource StatusCellTemplate}"/>
+                        <DataGridTextColumn Header="Bemerkung"
+                                            Binding="{Binding Bemerkung, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+
+            <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch"
+                          Background="{DynamicResource DividerColor}"/>
+
+            <!-- D. Protokoll-Vorschau -->
+            <DockPanel Grid.Row="2">
+                <TextBlock DockPanel.Dock="Top"
+                           Text="D  Vorschau Messprotokoll"
+                           Style="{StaticResource SectionLabel}"
+                           Margin="2,0,0,6"/>
+                <Border BorderThickness="1"
+                        BorderBrush="{DynamicResource DividerColor}"
+                        Background="{DynamicResource BackgroundColor}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Auto">
+                        <TextBox Text="{Binding GeneratedProtokoll, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 TextWrapping="NoWrap"
+                                 FontFamily="Consolas, Courier New"
+                                 FontSize="11"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="8"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Disabled"
+                                 HorizontalScrollBarVisibility="Disabled"/>
+                    </ScrollViewer>
+                </Border>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</UserControl>

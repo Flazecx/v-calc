@@ -1,0 +1,191 @@
+﻿<UserControl x:Class="Lueftungstool.Wpf.Views.HxView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="h-x Diagramm (T-x)"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                <CheckBox Content="Beschriftungen anzeigen"
+                          IsChecked="{Binding HxShowLabels, Mode=TwoWay}"
+                          VerticalAlignment="Center"
+                          Margin="0,0,12,0"/>
+                <CheckBox Content="Personenlast"
+                          IsChecked="{Binding HxShowOccupantLoad, Mode=TwoWay}"
+                          VerticalAlignment="Center"
+                          ToolTip="Raumzustand nach Personenlasten im h-x Diagramm einblenden"/>
+            </StackPanel>
+
+            <CheckBox Grid.Column="2"
+                      Content="Personenlasten anzeigen"
+                      IsChecked="{Binding HxShowOccupantLoad, Mode=TwoWay}"
+                      VerticalAlignment="Center"
+                      Margin="0,0,16,0"
+                      ToolTip="Zeigt den Raumzustand mit Personenlasten im h-x-Diagramm"/>
+
+            <Button Grid.Column="3"
+                    Content="📤 SVG exportieren"
+                    x:Name="BtnExportSvg"
+                    Click="BtnExportSvg_Click"
+                    Padding="10,5"
+                    Margin="0,0,16,0"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource ToolbarButtonStyle}"
+                    ToolTip="D3-Diagramm als SVG-Datei speichern"/>
+
+            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Saison" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ToggleButton Style="{StaticResource SeasonSwitchStyle}"
+                              IsChecked="{Binding UseWinter, Mode=TwoWay}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Plot + Details -->
+        <TabControl Grid.Row="1" x:Name="DiagramTabControl">
+
+            <!-- Tab 1: existing Canvas-based diagram -->
+            <TabItem Header="Klassisch">
+                <Grid Background="Transparent"
+                      PreviewMouseWheel="Root_PreviewMouseWheel"
+                      MouseRightButtonDown="PlotCanvas_MouseRightButtonDown">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="280"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Plot -->
+                    <Border Grid.Column="0"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource DividerColor}"
+                            Padding="8">
+
+                        <Grid>
+                            <Canvas x:Name="PlotCanvas"
+                                    Focusable="True"
+                                    Background="Transparent"
+                                    SizeChanged="PlotCanvas_SizeChanged"
+                                    MouseMove="PlotCanvas_MouseMove"
+                                    MouseLeftButtonDown="PlotCanvas_MouseLeftButtonDown"
+                                    MouseLeftButtonUp="PlotCanvas_MouseLeftButtonUp"
+                                    MouseWheel="PlotCanvas_MouseWheel"/>
+
+                            <!-- Saison-Badge im Plot -->
+                            <Border HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Margin="8"
+                                    Padding="8,4"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource SurfaceVariant}"
+                                    BorderBrush="{DynamicResource DividerColor}"
+                                    BorderThickness="1"
+                                    IsHitTestVisible="False">
+                                <TextBlock FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Sommer"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding UseWinter}" Value="True">
+                                                    <Setter Property="Text" Value="Winter"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Punktdetails rechts -->
+                    <Border Grid.Column="1"
+                            Margin="10,0,0,0"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource DividerColor}"
+                            Background="{DynamicResource PanelSurfaceBrush}"
+                            Padding="10">
+
+                        <StackPanel>
+                            <TextBlock Text="Luftzustand"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary}"
+                                       Margin="0,0,0,6"/>
+                            <Border Height="1" Background="{DynamicResource DividerColor}" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding HxHoverText}"
+                                       TextWrapping="Wrap"
+                                       FontSize="12"
+                                       LineHeight="20"
+                                       Foreground="{DynamicResource TextPrimary}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 2: modern WebView2 / D3.js diagram -->
+            <TabItem Header="Modern (D3)" x:Name="WebViewTab">
+                <!--
+                    The WebView2 control is added programmatically in HxView.xaml.cs
+                    (InitializeWebViewAsync) so that the async initialisation and
+                    environment setup can be handled properly without blocking the UI.
+                    A named placeholder Grid is used as the parent.
+                -->
+                <Grid x:Name="WebViewHost"/>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource SurfaceVariant}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="8,4"
+                Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="💡 Tipp:" FontWeight="SemiBold" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Mausrad = Zoom | Shift = nur x-Achse | Strg = nur T-Achse | Rechtsklick = Zurücksetzen | Ziehen = Verschieben"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Empty-State: kein Schema vorhanden -->
+        <StackPanel Grid.Row="1">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel" BasedOn="{StaticResource EmptyStatePanelStyle}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Devices.Count}" Value="0">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="&#xE9D9;" Style="{StaticResource EmptyStateGlyphStyle}"/>
+            <TextBlock Text="Noch keine Luftzustände" Style="{StaticResource EmptyStateTitleStyle}"/>
+            <TextBlock Style="{StaticResource EmptyStateHintStyle}"
+                       Text="Das h-x-Diagramm zeigt die Zustände der Apparatekette. Lege zuerst im Schema-Tab Apparate an."/>
+        </StackPanel>
+    </Grid>
+</UserControl>

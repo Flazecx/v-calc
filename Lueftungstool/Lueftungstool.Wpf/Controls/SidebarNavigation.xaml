@@ -1,0 +1,95 @@
+<UserControl x:Class="Lueftungstool.Wpf.Controls.SidebarNavigation"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nav="clr-namespace:Lueftungstool.Wpf.ViewModels.Navigation"
+             x:Name="SidebarRoot"
+             MinWidth="48">
+
+    <Border Background="{DynamicResource SidebarBackground}"
+            BorderBrush="{DynamicResource SidebarDivider}"
+            BorderThickness="0,0,1,0">
+        <DockPanel>
+            <!-- Collapse toggle button -->
+            <Button DockPanel.Dock="Top"
+                    Click="OnToggleCollapse"
+                    Background="Transparent" BorderThickness="0"
+                    Cursor="Hand" Height="40"
+                    HorizontalContentAlignment="Left"
+                    Padding="14,0,0,0">
+                <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                           Foreground="{DynamicResource SidebarCollapseButtonFg}"
+                           VerticalAlignment="Center"/>
+            </Button>
+
+            <Border DockPanel.Dock="Top" Height="1"
+                    Background="{DynamicResource SidebarDivider}" Margin="8,0"/>
+
+            <!-- Sidebar items -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Groups, ElementName=SidebarRoot}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type nav:SidebarGroupVm}">
+                            <StackPanel Visibility="{Binding GroupVisibility}" Margin="0,4,0,0">
+                                <!-- Group header -->
+                                <TextBlock Text="{Binding GroupLabel}"
+                                           Foreground="{DynamicResource SidebarGroupHeaderText}"
+                                           FontSize="10" FontWeight="SemiBold"
+                                           Padding="14,8,14,4"
+                                           Typography.Capitals="AllSmallCaps"
+                                           Visibility="{Binding IsExpanded, ElementName=SidebarRoot, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                                <!-- Items in group -->
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type nav:SidebarItemVm}">
+                                            <Border x:Name="ItemBorder"
+                                                    Visibility="{Binding ItemVisibility}"
+                                                    Background="Transparent"
+                                                    BorderThickness="3,0,0,0"
+                                                    BorderBrush="Transparent"
+                                                    Padding="11,7,14,7"
+                                                    Cursor="Hand"
+                                                    MouseLeftButtonDown="OnItemClick"
+                                                    Tag="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding IconGlyph}"
+                                                               FontFamily="Segoe MDL2 Assets"
+                                                               FontSize="14"
+                                                               Foreground="{DynamicResource SidebarItemText}"
+                                                               VerticalAlignment="Center"
+                                                               Width="20"
+                                                               x:Name="ItemIcon"
+                                                               ToolTip="{Binding Label}"/>
+                                                    <TextBlock Text="{Binding Label}"
+                                                               Foreground="{DynamicResource SidebarItemText}"
+                                                               FontSize="12.5"
+                                                               VerticalAlignment="Center"
+                                                               Margin="8,0,0,0"
+                                                               Visibility="{Binding IsExpanded, ElementName=SidebarRoot, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                               x:Name="ItemLabel"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SidebarItemSelectedBg}"/>
+                                                    <Setter TargetName="ItemIcon" Property="Foreground" Value="{DynamicResource SidebarItemTextSelected}"/>
+                                                    <Setter TargetName="ItemLabel" Property="Foreground" Value="{DynamicResource SidebarItemTextSelected}"/>
+                                                    <Setter TargetName="ItemLabel" Property="FontWeight" Value="SemiBold"/>
+                                                </DataTrigger>
+                                                <Trigger SourceName="ItemBorder" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SidebarItemHover}"/>
+                                                </Trigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

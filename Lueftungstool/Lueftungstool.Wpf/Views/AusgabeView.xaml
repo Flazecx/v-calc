@@ -1,0 +1,1026 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.AusgabeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+             xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels"
+             xmlns:svc="clr-namespace:Lueftungstool.Wpf.Services"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="1100"
+             d:DataContext="{d:DesignInstance vm:FunctionAndControlViewModel}">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Kleine, dezente Kapitel-Aktions-Buttons -->
+        <Style x:Key="ChapterActionButton" TargetType="Button">
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+
+        <!-- ── Titel ─────────────────────────────────────────────────── -->
+        <StackPanel DockPanel.Dock="Top" Margin="12,12,12,0">
+            <TextBlock Text="Ausgabe – Dokumentation &amp; Ergebnisse"
+                       FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+        </StackPanel>
+
+        <!-- ── Sekundärnavigation: Funktionsbeschrieb + I/O-Liste ────── -->
+        <TabControl Margin="12,0,12,12"
+                    SelectedIndex="{Binding SelectedAusgabeSection, Mode=TwoWay}">
+
+            <!-- ══════════════════════════════════════════════════════════ -->
+            <!-- TAB 1 – FUNKTIONSBESCHRIEB (einheitliches Dokument)        -->
+            <!-- ══════════════════════════════════════════════════════════ -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Funktionsbeschrieb" FontWeight="SemiBold"/>
+                </TabItem.Header>
+                <Grid Margin="12,10,12,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>  <!-- Toolbar -->
+                        <RowDefinition Height="Auto"/>  <!-- Anlagenzweck + KI-Hinweise -->
+                        <RowDefinition Height="*"/>     <!-- Dokument -->
+                        <RowDefinition Height="Auto"/>  <!-- Fragen zum Projekt (KI) -->
+                    </Grid.RowDefinitions>
+
+                    <!-- ── Toolbar ─────────────────────────────────────── -->
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <Button Command="{Binding FunctionalDescription.CopyDocumentCommand}"
+                                    Padding="8,3" Margin="0,0,6,0"
+                                    ToolTip="Komplettes Dokument in die Zwischenablage kopieren">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock Text="Kopieren" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Command="{Binding FunctionalDescription.AddChapterCommand}"
+                                    Content="+ Eigenes Kapitel"
+                                    Padding="8,3" Margin="0,0,6,0"
+                                    ToolTip="Eigenes Kapitel ans Dokumentende anfügen"/>
+
+                            <!-- KI: ganzes Dokument ausformulieren -->
+                            <StackPanel Orientation="Horizontal" Visibility="{x:Static svc:AiFeatures.Visibility}">
+                                <Button Command="{Binding FunctionalDescription.GenerateAiTextCommand}"
+                                        Padding="8,3" Margin="0,0,6,0"
+                                        Background="{DynamicResource AccentColor}"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        ToolTip="Die KI formuliert alle Kapitel professionell aus; das Ergebnis wird kapitelweise übernommen und bleibt pro Kapitel rücksetzbar.">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FunctionalDescription.IsAiGenerating}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <TextBlock Text="Mit KI ausformulieren" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- Abbrechen (während Generierung) -->
+                                <Button Command="{Binding FunctionalDescription.CancelAiGenerationCommand}"
+                                        Content="Abbrechen" Padding="8,3" Margin="0,0,6,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FunctionalDescription.IsAiGenerating}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+
+                                <TextBlock Text="Generiere..."
+                                           FontStyle="Italic" FontSize="11"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           VerticalAlignment="Center" Margin="4,0,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FunctionalDescription.IsAiGenerating}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Status / Quota -->
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding FunctionalDescription.AiStatusMessage}"
+                                   FontSize="11" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="420">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding FunctionalDescription.AiStatusMessage}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+
+                    <!-- ── Anlagenzweck + KI-Hinweise ──────────────────── -->
+                    <Grid Grid.Row="1" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                CornerRadius="6" Background="{DynamicResource BackgroundColor}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Source={x:Static svc:AiFeatures.IsEnabled}}" Value="False">
+                                            <Setter Property="Grid.ColumnSpan" Value="3"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <TextBlock Text="Anlagenzweck, z.B. der Belüftung der Büroräume"
+                                           Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="8,0"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FunctionalDescription.Options.Anlagenzweck}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox Text="{Binding FunctionalDescription.Options.Anlagenzweck, UpdateSourceTrigger=PropertyChanged}"
+                                         BorderThickness="0" Background="Transparent"
+                                         FontSize="11" Padding="8,4"
+                                         VerticalContentAlignment="Center"
+                                         AcceptsReturn="False"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="2"
+                                Visibility="{x:Static svc:AiFeatures.Visibility}"
+                                BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                CornerRadius="6" Background="{DynamicResource BackgroundColor}">
+                            <Grid>
+                                <TextBlock Text="Zusätzliche Hinweise für die KI (optional)..."
+                                           Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="8,0"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FunctionalDescription.AiUserNotes}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox Text="{Binding FunctionalDescription.AiUserNotes, UpdateSourceTrigger=PropertyChanged}"
+                                         BorderThickness="0" Background="Transparent"
+                                         FontSize="11" Padding="8,4"
+                                         VerticalContentAlignment="Center"
+                                         AcceptsReturn="False"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ── Dokument: Inhaltsverzeichnis + Kapitel ──────── -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="215"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Inhaltsverzeichnis -->
+                        <Border Grid.Column="0"
+                                BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                CornerRadius="6" Background="{DynamicResource SurfaceColor}"
+                                Padding="6,8">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="INHALT"
+                                           FontSize="10" FontWeight="Bold" Margin="8,0,8,6"
+                                           Foreground="{DynamicResource TextSecondary}"/>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Schema.FunctionBlocks}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FunctionBlockViewModel}">
+                                                <Button Click="TocEntry_Click"
+                                                        HorizontalAlignment="Stretch"
+                                                        Padding="8,3" Cursor="Hand">
+                                                    <!-- Minimal-Template: globaler Button-Style zentriert den Inhalt,
+                                                         TOC-Einträge müssen aber linksbündig stehen. -->
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="Bg" Background="Transparent"
+                                                                    CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                                <ContentPresenter HorizontalAlignment="Left"
+                                                                                  VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="Bg" Property="Background"
+                                                                            Value="{DynamicResource BackgroundColor}"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding ChapterNumberLabel}"
+                                                                   FontSize="11" Width="22"
+                                                                   Foreground="{DynamicResource AccentColor}"
+                                                                   FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Heading}" FontSize="11"
+                                                                   TextTrimming="CharacterEllipsis" MaxWidth="150">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsDeactivated}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Dokumentfläche -->
+                        <Border Grid.Column="2"
+                                BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                CornerRadius="6" Background="{DynamicResource SurfaceColor}">
+                            <Grid>
+                                <!-- Leerzustand -->
+                                <Border Background="{DynamicResource HintBackgroundBrush}"
+                                        BorderBrush="{DynamicResource HintBorderBrush}"
+                                        BorderThickness="1" CornerRadius="6"
+                                        Padding="16,12" Margin="16"
+                                        VerticalAlignment="Top">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Schema.FunctionBlocks.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <TextBlock Text="Noch kein Funktionsbeschrieb"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" FontSize="13"/>
+                                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,4,0,0"
+                                                   Text="Die Kapitel entstehen automatisch aus der Anlage: Apparate im Schema platzieren, Regelungsarten unter «Konfiguration» wählen und Komponenten pflegen."/>
+                                    </StackPanel>
+                                </Border>
+
+                                <ScrollViewer x:Name="DocScroll" VerticalScrollBarVisibility="Auto"
+                                              Padding="0,0,4,0">
+                                    <ItemsControl x:Name="DocItems"
+                                                  ItemsSource="{Binding Schema.FunctionBlocks}"
+                                                  Margin="24,16,24,24" MaxWidth="860"
+                                                  HorizontalAlignment="Left">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:FunctionBlockViewModel}">
+                                                <Border x:Name="ChapterCard" Padding="10,8" Margin="0,0,0,10"
+                                                        CornerRadius="6" Background="Transparent">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource BackgroundColor}"/>
+                                                                </Trigger>
+                                                                <DataTrigger Binding="{Binding IsDeactivated}" Value="True">
+                                                                    <Setter Property="Opacity" Value="0.5"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <StackPanel>
+
+                                                        <!-- Kapitelkopf -->
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <TextBlock Grid.Column="0"
+                                                                       Text="{Binding ChapterNumberLabel}"
+                                                                       FontSize="15" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource AccentColor}"
+                                                                       Margin="0,0,8,0" VerticalAlignment="Center"/>
+
+                                                            <!-- Titel: Anzeige / Bearbeitung -->
+                                                            <TextBlock Grid.Column="1" Text="{Binding Heading}"
+                                                                       FontSize="15" FontWeight="SemiBold"
+                                                                       VerticalAlignment="Center"
+                                                                       Foreground="{DynamicResource TextPrimary}"
+                                                                       Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}"/>
+                                                            <TextBox Grid.Column="1" Text="{Binding Heading, UpdateSourceTrigger=PropertyChanged}"
+                                                                     FontSize="15" FontWeight="SemiBold"
+                                                                     VerticalAlignment="Center"
+                                                                     Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}"/>
+
+                                                            <!-- Herkunfts-Badge (nur wenn nicht Standard-generiert) -->
+                                                            <Border Grid.Column="2" Background="{DynamicResource SurfaceVariant}"
+                                                                    CornerRadius="3" Padding="6,2" Margin="8,0,0,0"
+                                                                    VerticalAlignment="Center"
+                                                                    Visibility="{Binding ShowOriginBadge, Converter={StaticResource BoolToVis}}">
+                                                                <TextBlock Text="{Binding OriginLabel}" FontSize="10"
+                                                                           Foreground="{DynamicResource TextSecondary}"/>
+                                                            </Border>
+
+                                                            <!-- Aktionen (bei Hover sichtbar) -->
+                                                            <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,0,0">
+                                                                <StackPanel.Style>
+                                                                    <Style TargetType="StackPanel">
+                                                                        <Setter Property="Opacity" Value="0"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsMouseOver, ElementName=ChapterCard}" Value="True">
+                                                                                <Setter Property="Opacity" Value="1"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                                                <Setter Property="Opacity" Value="1"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </StackPanel.Style>
+
+                                                                <Button Style="{StaticResource ChapterActionButton}"
+                                                                        Content="✎ Bearbeiten"
+                                                                        Command="{Binding BeginEditCommand}"
+                                                                        ToolTip="Kapitel bearbeiten"
+                                                                        Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}"/>
+
+                                                                <Button Style="{StaticResource ChapterActionButton}"
+                                                                        Content="✨"
+                                                                        Command="{Binding DataContext.FunctionalDescription.RefineChapterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        ToolTip="Dieses Kapitel mit KI ausformulieren"
+                                                                        Visibility="{x:Static svc:AiFeatures.Visibility}"/>
+
+                                                                <Button Style="{StaticResource ChapterActionButton}"
+                                                                        Content="Zurücksetzen"
+                                                                        Command="{Binding ResetCommand}"
+                                                                        ToolTip="Manuelle Fassung verwerfen, generierten Text zeigen"
+                                                                        Visibility="{Binding IsOverridden, Converter={StaticResource BoolToVis}}"/>
+
+                                                                <Button Command="{Binding DeactivateCommand}">
+                                                                    <Button.Style>
+                                                                        <Style TargetType="Button" BasedOn="{StaticResource ChapterActionButton}">
+                                                                            <Setter Property="Content" Value="Ausblenden"/>
+                                                                            <Setter Property="ToolTip" Value="Kapitel aus Dokument und PDF ausblenden"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsManual}" Value="True">
+                                                                                    <Setter Property="Content" Value="🗑 Löschen"/>
+                                                                                    <Setter Property="ToolTip" Value="Eigenes Kapitel löschen"/>
+                                                                                </DataTrigger>
+                                                                                <DataTrigger Binding="{Binding IsDeactivated}" Value="True">
+                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Button.Style>
+                                                                </Button>
+                                                            </StackPanel>
+                                                        </Grid>
+
+                                                        <!-- Reaktivieren-Hinweis für ausgeblendete Kapitel -->
+                                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                                                                    Visibility="{Binding IsDeactivated, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="Kapitel ausgeblendet — erscheint nicht im PDF."
+                                                                       FontSize="11" FontStyle="Italic"
+                                                                       Foreground="{DynamicResource TextSecondary}"
+                                                                       VerticalAlignment="Center"/>
+                                                            <Button Style="{StaticResource ChapterActionButton}"
+                                                                    Content="Wieder aufnehmen"
+                                                                    Command="{Binding ReactivateCommand}"/>
+                                                        </StackPanel>
+
+                                                        <!-- Veraltet-Banner -->
+                                                        <Border Background="{DynamicResource StatusWarnBg}" CornerRadius="4"
+                                                                Padding="8,6" Margin="0,8,0,0"
+                                                                Visibility="{Binding IsStale, Converter={StaticResource BoolToVis}}">
+                                                            <StackPanel>
+                                                                <TextBlock TextWrapping="Wrap" FontSize="11"
+                                                                           Text="Der generierte Text hat sich geändert, seit dieses Kapitel überschrieben wurde — die manuelle Fassung ist evtl. veraltet."/>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                                    <Button Content="Manuelle Fassung behalten"
+                                                                            Command="{Binding ReadoptCommand}"
+                                                                            Padding="8,3" Margin="0,0,6,0"/>
+                                                                    <Button Content="Generierten Text übernehmen"
+                                                                            Command="{Binding ResetCommand}"
+                                                                            Padding="8,3"/>
+                                                                </StackPanel>
+                                                                <Expander Header="Aktuellen generierten Text anzeigen" Margin="0,6,0,0">
+                                                                    <TextBlock Text="{Binding GeneratedContentPreview}"
+                                                                               TextWrapping="Wrap"
+                                                                               FontSize="12" Margin="0,4,0,0"/>
+                                                                </Expander>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <!-- Inhalt: Lesemodus -->
+                                                        <TextBlock Text="{Binding Content}"
+                                                                   TextWrapping="Wrap" FontSize="13"
+                                                                   LineHeight="20" Margin="0,6,0,0"
+                                                                   Foreground="{DynamicResource TextPrimary}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+
+                                                        <!-- Inhalt: Bearbeitungsmodus -->
+                                                        <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+                                                            <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged}"
+                                                                     TextWrapping="Wrap" AcceptsReturn="True"
+                                                                     MinHeight="72" Margin="0,6,0,0"
+                                                                     FontSize="13"
+                                                                     VerticalScrollBarVisibility="Auto"/>
+                                                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                                <Button Content="Speichern" Command="{Binding SaveCommand}"
+                                                                        Style="{StaticResource AccentButtonStyle}"
+                                                                        Padding="10,4" Margin="0,0,6,0"/>
+                                                                <Button Content="Abbrechen" Command="{Binding CancelEditCommand}"
+                                                                        Padding="10,4"/>
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ── Fragen zum Projekt (KI, mit Anlagen-Kontext) ── -->
+                    <Expander Grid.Row="3" Margin="0,8,0,0" IsExpanded="False"
+                              Visibility="{x:Static svc:AiFeatures.Visibility}">
+                        <Expander.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8F2;" FontFamily="Segoe MDL2 Assets"
+                                           FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"
+                                           Foreground="{DynamicResource AccentColor}"/>
+                                <TextBlock Text="Fragen zum Projekt" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="KI beantwortet Fragen anhand der Anlagedaten und des Dokuments"
+                                           FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondary}"/>
+                            </StackPanel>
+                        </Expander.Header>
+
+                        <Border BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                CornerRadius="6" Background="{DynamicResource SurfaceColor}"
+                                Padding="10" Margin="0,6,0,0">
+                            <StackPanel>
+                                <!-- Frage-Zeile -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0"
+                                            BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                            CornerRadius="6" Background="{DynamicResource BackgroundColor}">
+                                        <Grid>
+                                            <TextBlock Text="z.B. Weshalb braucht diese Anlage einen Frostschutz?"
+                                                       Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                                                       VerticalAlignment="Center" Margin="8,0"
+                                                       IsHitTestVisible="False">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding FunctionalDescription.ProjectQuestion}" Value="">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBox Text="{Binding FunctionalDescription.ProjectQuestion, UpdateSourceTrigger=PropertyChanged}"
+                                                     BorderThickness="0" Background="Transparent"
+                                                     FontSize="11" Padding="8,4"
+                                                     VerticalContentAlignment="Center"
+                                                     AcceptsReturn="False">
+                                                <TextBox.InputBindings>
+                                                    <KeyBinding Key="Enter"
+                                                                Command="{Binding FunctionalDescription.AskProjectQuestionCommand}"/>
+                                                </TextBox.InputBindings>
+                                            </TextBox>
+                                        </Grid>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Command="{Binding FunctionalDescription.AskProjectQuestionCommand}"
+                                                Padding="10,3"
+                                                Background="{DynamicResource AccentColor}"
+                                                Foreground="White" BorderThickness="0"
+                                                ToolTip="Frage mit Projektdaten und aktuellem Dokument an die KI senden">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding FunctionalDescription.IsProjectQaGenerating}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <TextBlock Text="Fragen" VerticalAlignment="Center"/>
+                                        </Button>
+                                        <Button Command="{Binding FunctionalDescription.CancelProjectQuestionCommand}"
+                                                Content="Abbrechen" Padding="10,3">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding FunctionalDescription.IsProjectQaGenerating}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Status -->
+                                <TextBlock Text="{Binding FunctionalDescription.ProjectQaStatusMessage}"
+                                           FontSize="11" Margin="2,6,0,0"
+                                           Foreground="{DynamicResource TextSecondary}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FunctionalDescription.ProjectQaStatusMessage}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="Beantworte Frage..."
+                                           FontStyle="Italic" FontSize="11" Margin="2,6,0,0"
+                                           Foreground="{DynamicResource TextSecondary}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FunctionalDescription.IsProjectQaGenerating}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!-- Antwort -->
+                                <Border BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                        CornerRadius="6" Background="{DynamicResource BackgroundColor}"
+                                        Padding="10,8" Margin="0,6,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FunctionalDescription.ProjectAnswer}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="220">
+                                            <TextBlock Text="{Binding FunctionalDescription.ProjectAnswer}"
+                                                       TextWrapping="Wrap" FontSize="12"/>
+                                        </ScrollViewer>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Button Command="{Binding FunctionalDescription.CopyProjectAnswerCommand}"
+                                                    Content="Kopieren" Style="{StaticResource ChapterActionButton}" Margin="0"/>
+                                            <Button Command="{Binding FunctionalDescription.AdoptProjectAnswerAsChapterCommand}"
+                                                    Content="Als Kapitel übernehmen"
+                                                    Style="{StaticResource ChapterActionButton}"
+                                                    ToolTip="Antwort als eigenes Kapitel ans Dokumentende anfügen"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Expander>
+                </Grid>
+            </TabItem>
+
+            <!-- ══════════════════════════════════════════════════════════ -->
+            <!-- TAB 2 – I/O-LISTE                                         -->
+            <!-- ══════════════════════════════════════════════════════════ -->
+            <TabItem>
+                <TabItem.Header>
+                    <!-- Header: label + live I/O-type badges -->
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="I/O-Liste" FontWeight="SemiBold" Margin="0,0,10,0"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource IoBadgeDI}" CornerRadius="3"
+                                    Padding="6,2" Margin="0,0,4,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="DI " Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Schema.IoDiCount}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource IoBadgeDO}" CornerRadius="3"
+                                    Padding="6,2" Margin="0,0,4,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="DO " Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Schema.IoDoCount}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource IoBadgeAI}" CornerRadius="3"
+                                    Padding="6,2" Margin="0,0,4,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="AI " Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Schema.IoAiCount}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource IoBadgeAO}" CornerRadius="3"
+                                    Padding="6,2">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="AO " Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Schema.IoAoCount}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </TabItem.Header>
+
+                <Grid Margin="12,10,12,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>  <!-- Filter bar -->
+                        <RowDefinition Height="*"/>     <!-- Table / empty states -->
+                        <RowDefinition Height="Auto"/>  <!-- Status line -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Filter bar -->
+                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Search field -->
+                        <Border Grid.Column="0"
+                                BorderBrush="{DynamicResource DividerColor}" BorderThickness="1"
+                                CornerRadius="6" Background="{DynamicResource BackgroundColor}">
+                            <Grid>
+                                <TextBlock Text="🔍  Suche: Tag, Bezeichnung, Apparat..."
+                                           Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Schema.IoFilterText}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox Text="{Binding Schema.IoFilterText, UpdateSourceTrigger=PropertyChanged}"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         FontSize="11"
+                                         Padding="8,4"
+                                         VerticalContentAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Deactivated toggle -->
+                        <CheckBox Grid.Column="2"
+                                  Content="Deaktivierte"
+                                  IsChecked="{Binding Schema.ShowDeactivatedIoEntries, Mode=TwoWay}"
+                                  FontSize="11"
+                                  VerticalAlignment="Center"
+                                  ToolTip="Deaktivierte I/O-Punkte ein-/ausblenden"/>
+
+                        <!-- Excel-Export -->
+                        <Button Grid.Column="6"
+                                Content="Excel…"
+                                Command="{Binding Schema.ExportIoListeCommand}"
+                                FontSize="11" Padding="10,4"
+                                VerticalAlignment="Center"
+                                ToolTip="I/O-Liste als Excel exportieren (Übergabe an MSR-/Elektroplaner)"/>
+
+                        <!-- Type filter -->
+                        <ComboBox Grid.Column="4"
+                                  ItemsSource="{Binding Schema.AvailableIoFilterTypen}"
+                                  SelectedItem="{Binding Schema.IoFilterTyp, Mode=TwoWay}"
+                                  FontSize="11"
+                                  VerticalContentAlignment="Center">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{Binding}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding}" Value="">
+                                                        <Setter Property="Text" Value="Alle Typen"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+
+                    <!-- Empty state (no I/O points configured at all) -->
+                    <Border Grid.Row="1"
+                            Visibility="{Binding Schema.IoListeLeer, Converter={StaticResource BoolToVis}}"
+                            Background="{DynamicResource HintBackgroundBrush}" BorderBrush="{DynamicResource HintBorderBrush}"
+                            BorderThickness="1" CornerRadius="6"
+                            Padding="16,12" Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="I/O-Liste ist leer"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}" FontSize="13"/>
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,4,0,0"
+                                       Text="Bitte Regelungsarten für die Apparate wählen und allgemeine Funktionen unter 'Konfiguration' aktivieren."/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Filtered empty state (filter produced no matches) -->
+                    <Border Grid.Row="1"
+                            Background="{DynamicResource PanelSurfaceBrush}" BorderBrush="{DynamicResource DividerColor}"
+                            BorderThickness="1" CornerRadius="6"
+                            Padding="16,12" Margin="0,4">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Schema.FilteredIoListeLeer}" Value="True"/>
+                                            <Condition Binding="{Binding Schema.IoListeLeer}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="Keine I/O-Punkte entsprechen dem aktuellen Filter."
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <!-- I/O Table – fills available tab height -->
+                    <DataGrid Grid.Row="1"
+                              x:Name="IoDataGrid"
+                              ItemsSource="{Binding Schema.FilteredIoList}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              GridLinesVisibility="Horizontal"
+                              AlternatingRowBackground="{DynamicResource DataGridAltRow}"
+                              HeadersVisibility="Column"
+                              SelectionMode="Single"
+                              FontSize="11"
+                              CellEditEnding="IoDataGrid_CellEditEnding"
+                              ContextMenuOpening="IoDataGrid_ContextMenuOpening">
+                        <DataGrid.Style>
+                            <Style TargetType="DataGrid">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Schema.IoListeLeer}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Style>
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="ToolTip">
+                                    <Setter.Value>
+                                        <TextBlock>
+                                            <Run Text="{Binding SourceDescription, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDeactivated}" Value="True">
+                                        <Setter Property="Opacity" Value="0.45"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding SourceDescription}" Value="{x:Null}">
+                                        <Setter Property="ToolTip" Value="{x:Null}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nr"
+                                                Binding="{Binding Nr}"
+                                                Width="36"
+                                                IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="I/O" Width="46">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="3" Margin="2,1"
+                                                Padding="4,1" HorizontalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource IoBadgeDefault}"/>
+                                                    <Setter Property="ToolTip" Value="{Binding IoTyp}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IoTyp}" Value="DI">
+                                                            <Setter Property="Background" Value="{DynamicResource IoBadgeDI}"/>
+                                                            <Setter Property="ToolTip" Value="DI — Digital Input"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IoTyp}" Value="DO">
+                                                            <Setter Property="Background" Value="{DynamicResource IoBadgeDO}"/>
+                                                            <Setter Property="ToolTip" Value="DO — Digital Output"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IoTyp}" Value="AI">
+                                                            <Setter Property="Background" Value="{DynamicResource IoBadgeAI}"/>
+                                                            <Setter Property="ToolTip" Value="AI — Analog Input"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IoTyp}" Value="AO">
+                                                            <Setter Property="Background" Value="{DynamicResource IoBadgeAO}"/>
+                                                            <Setter Property="ToolTip" Value="AO — Analog Output"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding IoTyp}"
+                                                       Foreground="White"
+                                                       FontWeight="Bold"
+                                                       FontSize="10"
+                                                       HorizontalAlignment="Center"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Herkunft" Width="68">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="3" Margin="2,1"
+                                                Padding="4,1" HorizontalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource IoBadgeDefault}"/>
+                                                    <Setter Property="ToolTip" Value="Automatisch generiert"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Origin}" Value="Overridden">
+                                                            <Setter Property="Background" Value="{DynamicResource BadgeInfoBg}"/>
+                                                            <Setter Property="ToolTip" Value="Manuell angepasst"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Origin}" Value="ManuallyAdded">
+                                                            <Setter Property="Background" Value="{DynamicResource BadgeSuccessBg}"/>
+                                                            <Setter Property="ToolTip" Value="Manuell hinzugefügt"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsDeactivated}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource BadgeDangerBg}"/>
+                                                            <Setter Property="ToolTip" Value="Deaktiviert — IO-Punkt aus Schema entfernt"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock FontSize="9" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="{Binding OriginLabel}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Origin}" Value="Overridden">
+                                                                <Setter Property="Foreground" Value="{DynamicResource InfoBannerText}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Origin}" Value="ManuallyAdded">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessColor}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsDeactivated}" Value="True">
+                                                                <Setter Property="Text" Value="Deaktiv."/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource DangerColor}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Tag"
+                                                Binding="{Binding Tag}"
+                                                Width="100"/>
+                            <DataGridTextColumn Header="Bezeichnung"
+                                                Binding="{Binding Bezeichnung}"
+                                                Width="*"/>
+                            <DataGridTextColumn Header="Kategorie"
+                                                Binding="{Binding KategorieLabel}"
+                                                Width="90"
+                                                IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Apparat"
+                                                Binding="{Binding Apparat}"
+                                                Width="130"
+                                                IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Einheit"
+                                                Binding="{Binding Einheit}"
+                                                Width="60"/>
+                            <DataGridTextColumn Header="Bemerkung"
+                                                Binding="{Binding Bemerkung}"
+                                                Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Status line + add button -->
+                    <Grid Grid.Row="2" Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock Text="{Binding Schema.IoTotalCount, StringFormat='Gesamt: {0}'}"
+                                       FontWeight="SemiBold" FontSize="11" Margin="0,0,16,0"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Schema.FilteredIoList.Count, StringFormat='Angezeigt: {0}'}"
+                                       FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="+ I/O-Punkt"
+                                Click="AddManualIoEntry_Click"
+                                Padding="10,4"
+                                FontSize="11"
+                                Cursor="Hand"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</UserControl>

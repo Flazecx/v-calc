@@ -1,0 +1,512 @@
+<UserControl x:Class="Lueftungstool.Wpf.Views.Tender.TenderWorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:conv="clr-namespace:Lueftungstool.Wpf.Converters"
+             xmlns:vm="clr-namespace:Lueftungstool.Wpf.ViewModels.Tender"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="1100"
+             d:DataContext="{d:DesignInstance Type=vm:TenderWorkspaceViewModel}">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVisibility"/>
+
+        <Style x:Key="EmptyStateText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Margin" Value="8,16"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="0.85"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Background" Value="{DynamicResource DangerColor}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="2.2*" MinHeight="120"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="3*" MinHeight="120"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Search area -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource SurfaceColor}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="0,0,0,1"
+                Padding="10,8">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Suche:" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="260"
+                         Margin="0,0,6,0"
+                         VerticalContentAlignment="Center"
+                         Padding="4,3">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding SearchCatalogCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
+                <Button Content="Suchen"
+                        Style="{StaticResource ActionButton}"
+                        Command="{Binding SearchCatalogCommand}"/>
+                <Button Content="Katalog laden"
+                        Style="{StaticResource ActionButton}"
+                        Background="{DynamicResource AccentColor}"
+                        Command="{Binding LoadCatalogCommand}"/>
+                <CheckBox Content="Archivierte Positionen anzeigen"
+                          IsChecked="{Binding IncludeArchivedCatalogPositions}"
+                          VerticalAlignment="Center"
+                          Margin="12,0,0,0"
+                          Foreground="{DynamicResource TextSecondary}"/>
+                <TextBlock Text="&#x23F3; Laden..."
+                           Foreground="{DynamicResource TextSecondary}"
+                           VerticalAlignment="Center"
+                           Margin="12,0,0,0"
+                           Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Catalog results + detail panel -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="200"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*" MinWidth="200"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Catalog result list -->
+            <DockPanel Grid.Column="0">
+                <DockPanel DockPanel.Dock="Top" Margin="8,6,8,4" LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="Katalogpositionen"
+                               Style="{StaticResource SectionHeader}"
+                               VerticalAlignment="Center"
+                               Margin="0"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Neu"
+                                Style="{StaticResource ActionButton}"
+                                Background="{DynamicResource SuccessColor}"
+                                Command="{Binding CreateCatalogPositionCommand}"/>
+                        <Button Content="Bearbeiten"
+                                Style="{StaticResource ActionButton}"
+                                Command="{Binding EditSelectedCatalogPositionCommand}"/>
+                        <Button Content="Duplizieren"
+                                Style="{StaticResource ActionButton}"
+                                Command="{Binding DuplicateSelectedCatalogPositionCommand}"/>
+                        <Button Content="Archivieren"
+                                Style="{StaticResource DangerButton}"
+                                Command="{Binding ArchiveSelectedCatalogPositionCommand}"/>
+                        <Button Content="Neu laden"
+                                Style="{StaticResource ActionButton}"
+                                Background="{DynamicResource AccentColor}"
+                                Command="{Binding ReloadCatalogCommand}"
+                                Margin="0"/>
+                    </StackPanel>
+                </DockPanel>
+                <Grid>
+                    <TextBlock Text="Keine Katalogpositionen gefunden."
+                               Panel.ZIndex="1">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateText}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CatalogResults.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <DataGrid ItemsSource="{Binding CatalogResults}"
+                              SelectedItem="{Binding SelectedCatalogPosition, Mode=TwoWay}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              HeadersVisibility="Column"
+                              SelectionMode="Single"
+                              AlternatingRowBackground="{DynamicResource BackgroundColor}"
+                              BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Pos." Binding="{Binding PositionNumber}" Width="60"/>
+                            <DataGridTextColumn Header="BKP" Binding="{Binding BkpCode}" Width="70"/>
+                            <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Title}" Width="*"/>
+                            <DataGridTextColumn Header="Einheit" Binding="{Binding Unit}" Width="55"/>
+                            <DataGridCheckBoxColumn Header="Fav." Binding="{Binding IsFavorite}" Width="45"/>
+                            <DataGridCheckBoxColumn Header="Archiv" Binding="{Binding IsArchived}" Width="52"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1"
+                          Width="5"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Background="{DynamicResource DividerColor}"
+                          ResizeBehavior="PreviousAndNext"/>
+
+            <!-- Catalog detail -->
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Details der ausgew&#228;hlten Katalogposition"
+                           Style="{StaticResource SectionHeader}"
+                           Margin="8,6,8,4"/>
+
+                <!-- No-selection placeholder -->
+                <TextBlock DockPanel.Dock="Top" Text="Keine Katalogposition ausgew&#228;hlt.">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateText}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedCatalogPosition}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Detail panel -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding SelectedCatalogPosition, Converter={StaticResource NullToVisibility}}">
+                    <StackPanel Margin="8,0,8,8">
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Pos.-Nr.:" Style="{StaticResource FieldLabel}" Margin="0,3,6,3"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedCatalogPosition.PositionNumber}" Margin="0,3"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="BKP:" Style="{StaticResource FieldLabel}" Margin="0,3,6,3"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedCatalogPosition.BkpCode}" Margin="0,3"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="NPK-Hinweis:" Style="{StaticResource FieldLabel}" Margin="0,3,6,3"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedCatalogPosition.NpkChapterHint}" Margin="0,3"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Einheit:" Style="{StaticResource FieldLabel}" Margin="0,3,6,3"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedCatalogPosition.Unit}" Margin="0,3"/>
+                        </Grid>
+
+                        <TextBlock Text="Bezeichnung:" Style="{StaticResource FieldLabel}" Margin="0,4,0,2"/>
+                        <TextBlock Text="{Binding SelectedCatalogPosition.Title}"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,8"/>
+
+                        <TextBlock Text="Ausschreibungstext:" Style="{StaticResource FieldLabel}" Margin="0,4,0,2"/>
+                        <TextBox Text="{Binding SelectedCatalogPosition.TenderText, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 MaxHeight="100"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Background="{DynamicResource BackgroundColor}"
+                                 BorderThickness="1"
+                                 Padding="4"
+                                 Margin="0,0,0,8"/>
+
+                        <TextBlock Text="Bemerkung f&#252;r Ausgabe:" Style="{StaticResource FieldLabel}" Margin="0,4,0,2"/>
+                        <TextBox Text="{Binding SelectedCatalogPosition.PrintRemarks, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 Background="{DynamicResource BackgroundColor}"
+                                 BorderThickness="1"
+                                 Padding="4"
+                                 Margin="0,0,0,8"/>
+
+                        <TextBlock Foreground="{DynamicResource WarnAccentColor}" Margin="0,4,0,2" FontSize="12">
+                            <Run Text="Interne Bemerkung"/>
+                            <Run Text="(wird nicht gedruckt)" FontStyle="Italic"/>
+                        </TextBlock>
+                        <TextBox Text="{Binding SelectedCatalogPosition.InternalRemarks, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 Background="{DynamicResource BackgroundColor}"
+                                 BorderThickness="1"
+                                 Padding="4"
+                                 Margin="0,0,0,12"/>
+
+                        <Button Content="Zur Anlage hinzuf&#252;gen"
+                                Style="{StaticResource ActionButton}"
+                                Background="{DynamicResource SuccessColor}"
+                                Command="{Binding AddSelectedCatalogPositionToAnlageCommand}"
+                                HorizontalAlignment="Left"
+                                Padding="14,7"
+                                Margin="0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+
+        <!-- Horizontal splitter between catalog area and assigned positions -->
+        <GridSplitter Grid.Row="2"
+                      Height="5"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      Background="{DynamicResource DividerColor}"
+                      ResizeBehavior="PreviousAndNext"/>
+
+        <!-- Assigned positions area -->
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="80"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header + action buttons -->
+            <DockPanel Grid.Row="0" Margin="8,6,8,4" LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left"
+                           Text="Zugewiesene Ausschreibungspositionen"
+                           Style="{StaticResource SectionHeader}"
+                           VerticalAlignment="Center"
+                           Margin="0"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="GAEB exportieren (X83)…"
+                            Style="{StaticResource ActionButton}"
+                            ToolTip="Leistungsverzeichnis als GAEB DA XML (Phase 83, Angebotsaufforderung) für AVA-Software exportieren"
+                            Command="{Binding ExportGaebCommand}"/>
+                    <Button Content="Nach oben"
+                            Style="{StaticResource ActionButton}"
+                            Command="{Binding MoveAssignedPositionUpCommand}"/>
+                    <Button Content="Nach unten"
+                            Style="{StaticResource ActionButton}"
+                            Command="{Binding MoveAssignedPositionDownCommand}"/>
+                    <Button Content="Duplizieren"
+                            Style="{StaticResource ActionButton}"
+                            Command="{Binding DuplicateAssignedPositionCommand}"/>
+                    <Button Content="Aktiv/Inaktiv"
+                            Style="{StaticResource ActionButton}"
+                            Command="{Binding ToggleAssignedPositionIncludedCommand}"/>
+                    <Button Content="Entfernen"
+                            Style="{StaticResource DangerButton}"
+                            Command="{Binding RemoveSelectedAssignedPositionCommand}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Assigned positions grid + empty state -->
+            <Grid Grid.Row="1">
+                <TextBlock Text="Noch keine Ausschreibungspositionen f&#252;r diese Anlage zugewiesen."
+                           Panel.ZIndex="1">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource EmptyStateText}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AssignedPositions.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <DataGrid ItemsSource="{Binding AssignedPositions}"
+                          SelectedItem="{Binding SelectedAssignedPosition, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          IsReadOnly="False"
+                          GridLinesVisibility="Horizontal"
+                          HeadersVisibility="Column"
+                          SelectionMode="Single"
+                          AlternatingRowBackground="{DynamicResource BackgroundColor}"
+                          BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="Aktiv" Binding="{Binding IsIncluded, UpdateSourceTrigger=PropertyChanged}" Width="48"/>
+                        <DataGridTextColumn Header="Pos." Binding="{Binding PositionNumber, UpdateSourceTrigger=PropertyChanged}" Width="65"/>
+                        <DataGridTextColumn Header="BKP" Binding="{Binding BkpCode, UpdateSourceTrigger=PropertyChanged}" Width="70"/>
+                        <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                        <DataGridTextColumn Header="Menge" Binding="{Binding Quantity, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" Width="65"/>
+                        <DataGridTextColumn Header="Einheit" Binding="{Binding Unit, UpdateSourceTrigger=PropertyChanged}" Width="60"/>
+                        <DataGridCheckBoxColumn Header="Optional" Binding="{Binding IsOptional, UpdateSourceTrigger=PropertyChanged}" Width="62"/>
+                        <DataGridTextColumn Header="Bemerkung" Binding="{Binding PrintRemarks, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <!-- Detail editor for selected assigned position -->
+            <Border Grid.Row="2"
+                    BorderBrush="{DynamicResource DividerColor}"
+                    BorderThickness="0,1,0,0"
+                    Padding="8,6"
+                    Visibility="{Binding SelectedAssignedPosition, Converter={StaticResource NullToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,4">
+                        <TextBlock Text="Pos.-Nr.:" Style="{StaticResource FieldLabel}" Width="75"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.PositionNumber, UpdateSourceTrigger=PropertyChanged}"
+                                 MinWidth="100" Padding="3,2"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,4">
+                        <TextBlock Text="BKP:" Style="{StaticResource FieldLabel}" Width="75"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.BkpCode, UpdateSourceTrigger=PropertyChanged}"
+                                 MinWidth="100" Padding="3,2"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="4" Orientation="Horizontal" Margin="0,0,0,4">
+                        <TextBlock Text="NPK-Hinweis:" Style="{StaticResource FieldLabel}" Width="85"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.NpkChapterHint, UpdateSourceTrigger=PropertyChanged}"
+                                 MinWidth="100" Padding="3,2"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,4">
+                        <TextBlock Text="Menge:" Style="{StaticResource FieldLabel}" Width="75"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.Quantity, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="80" Padding="3,2"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,4">
+                        <TextBlock Text="Einheit:" Style="{StaticResource FieldLabel}" Width="75"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.Unit, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="80" Padding="3,2"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal" Margin="0,0,0,4">
+                        <CheckBox Content="Aktiv"
+                                  IsChecked="{Binding SelectedAssignedPosition.IsIncluded, UpdateSourceTrigger=PropertyChanged}"
+                                  VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <CheckBox Content="Optional"
+                                  IsChecked="{Binding SelectedAssignedPosition.IsOptional, UpdateSourceTrigger=PropertyChanged}"
+                                  VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <DockPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,0,0,4">
+                        <TextBlock DockPanel.Dock="Left" Text="Bezeichnung:" Style="{StaticResource FieldLabel}" Width="80"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.Title, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="3,2"/>
+                    </DockPanel>
+
+                    <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,0,0,4">
+                        <TextBlock Text="Ausschreibungstext:" Style="{StaticResource FieldLabel}" Margin="0,0,0,2"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.TenderText, UpdateSourceTrigger=PropertyChanged}"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 Height="52"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Padding="4"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,4">
+                        <TextBlock Text="Bemerkung f&#252;r Ausgabe:" Style="{StaticResource FieldLabel}" Margin="0,0,0,2"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.PrintRemarks, UpdateSourceTrigger=PropertyChanged}"
+                                 TextWrapping="Wrap"
+                                 Height="40"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Padding="4"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="3" Margin="0,0,0,4">
+                        <TextBlock Foreground="{DynamicResource WarnAccentColor}" Margin="0,0,0,2" FontSize="12">
+                            <Run Text="Interne Bemerkung"/>
+                            <Run Text="(wird nicht gedruckt)" FontStyle="Italic"/>
+                        </TextBlock>
+                        <TextBox Text="{Binding SelectedAssignedPosition.InternalRemarks, UpdateSourceTrigger=PropertyChanged}"
+                                 TextWrapping="Wrap"
+                                 Height="40"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Padding="4"/>
+                    </StackPanel>
+
+                    <!-- Row 5: LV output metadata -->
+                    <StackPanel Grid.Row="5" Grid.Column="0" Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="Mengenbezeichnung:" Style="{StaticResource FieldLabel}" Width="130"
+                                   ToolTip="z.B. Fläche, Anzahl, Länge"/>
+                        <TextBox Text="{Binding SelectedAssignedPosition.QuantityLabel, UpdateSourceTrigger=PropertyChanged}"
+                                 MinWidth="80" Padding="3,2"
+                                 ToolTip="z.B. Fläche, Anzahl, Länge"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="5" Grid.Column="2" Orientation="Horizontal" Margin="0,4,0,0">
+                        <CheckBox Content="Preisfelder anzeigen"
+                                  IsChecked="{Binding SelectedAssignedPosition.ShowPriceFields, UpdateSourceTrigger=PropertyChanged}"
+                                  VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    </StackPanel>
+                    <Grid Grid.Row="5" Grid.Column="4" Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Platzhalter EP:" Style="{StaticResource FieldLabel}" Width="90"/>
+                        <TextBox Grid.Row="0" Grid.Column="1"
+                                 Text="{Binding SelectedAssignedPosition.UnitPricePlaceholder, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="3,2"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Platzhalter Total:" Style="{StaticResource FieldLabel}" Width="90" Margin="0,2,6,0"/>
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                                 Text="{Binding SelectedAssignedPosition.TotalPricePlaceholder, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="3,2" Margin="0,2,0,0"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Status bar -->
+        <Border Grid.Row="4"
+                Background="{DynamicResource SurfaceColor}"
+                BorderBrush="{DynamicResource DividerColor}"
+                BorderThickness="0,1,0,0"
+                Padding="10,4">
+            <TextBlock Text="{Binding StatusText}"
+                       Foreground="{DynamicResource TextSecondary}"
+                       FontSize="11"
+                       VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
+</UserControl>

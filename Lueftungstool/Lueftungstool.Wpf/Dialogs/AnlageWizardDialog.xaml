@@ -1,0 +1,40 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Dialogs.AnlageWizardDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        Title="Anlagen-Schnellstart"
+        Width="{StaticResource DialogWidthMedium}"
+        IconGlyph="&#xE945;">
+
+    <StackPanel>
+        <TextBlock Text="Ein paar Fragen — der Assistent legt eine passende Apparatekette inkl. Regelungsarten und WRG an."
+                   Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                   TextWrapping="Wrap" Margin="0,0,0,16"/>
+
+        <TextBlock Text="Wärmerückgewinnung" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <ComboBox x:Name="WrgBox" Margin="0,0,0,16" SelectedIndex="1"
+                  AutomationProperties.Name="WRG-Typ">
+            <ComboBoxItem Content="Keine"/>
+            <ComboBoxItem Content="Plattenwärmetauscher"/>
+            <ComboBoxItem Content="Rotationswärmetauscher"/>
+            <ComboBoxItem Content="KVS (Kreislaufverbund)"/>
+        </ComboBox>
+
+        <TextBlock Text="Luftbehandlung" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <CheckBox x:Name="HeizenBox" Content="Heizen (Lufterhitzer)" Margin="0,0,0,6" IsChecked="True"/>
+        <CheckBox x:Name="KuehlenBox" Content="Kühlen (Luftkühler)" Margin="0,0,0,6"/>
+        <CheckBox x:Name="BefeuchtenBox" Content="Befeuchten" Margin="0,0,0,6"/>
+        <CheckBox x:Name="UmluftBox" Content="Umluft (Abgriff + Mischbox)" Margin="0,0,0,16"/>
+
+        <TextBlock Text="Sicherheit" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <CheckBox x:Name="FrostschutzBox" Content="Frostschutz" IsChecked="True"/>
+    </StackPanel>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Abbrechen" MinWidth="100" Margin="0,0,8,0" Padding="14,8" IsCancel="True"/>
+            <Button Content="Anlage erstellen" MinWidth="120" Padding="14,8" IsDefault="True"
+                    Style="{StaticResource AccentButtonStyle}" Click="Ok_Click"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

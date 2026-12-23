@@ -1,0 +1,269 @@
+﻿<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Views.DeviceEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        xmlns:val="clr-namespace:Lueftungstool.Wpf.Validation"
+        Title="Apparat bearbeiten" Width="540" MinHeight="620" Height="680"
+        MinWidth="480"
+        SizeToContent="Manual"
+        ResizeMode="CanResizeWithGrip"
+        IconGlyph="&#xE70F;">
+    <dialogs:DialogBase.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </dialogs:DialogBase.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <!-- Kopfbereich (Typ + Name) -->
+            <RowDefinition Height="Auto"/>
+            <!-- Felder -->
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Kopfbereich: zuerst Typ, dann Name -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+
+            <TextBlock Text="Apparat-Typ" FontWeight="SemiBold"/>
+            <ComboBox Width="240"
+          HorizontalAlignment="Left"
+          Margin="0,6,0,12"
+          ItemsSource="{Binding ApparatTypChoices}"
+          SelectedValuePath="Typ"
+          SelectedValue="{Binding SelectedTyp}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <!-- Bauteilbibliothek: Auswahl eines Standard-Eintrags zur Vorbefüllung -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Bibliothek:" FontWeight="SemiBold" VerticalAlignment="Center" Width="90" Margin="0,0,8,0"/>
+                <ComboBox Width="350"
+                          HorizontalAlignment="Left"
+                          ItemsSource="{Binding LibraryEntries}"
+                          SelectedItem="{Binding SelectedLibraryEntry, Mode=TwoWay}"
+                          ToolTip="Wähle einen Bibliothekseintrag, um die Felder mit Standardwerten vorzubefüllen.">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                <TextBlock Margin="6,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           FontStyle="Italic">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Manufacturer}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                    <Run Text="("/>
+                                    <Run Text="{Binding Manufacturer}"/>
+                                    <Run Text=")"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <TextBlock Text="Name" FontWeight="SemiBold"/>
+            <TextBox Margin="0,6,0,0"
+                     Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <TextBlock Text="Aktiv:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <CheckBox Content="Sommer"
+              IsChecked="{Binding ActiveSummer, Mode=TwoWay}"
+              Margin="0,0,10,0"/>
+                <CheckBox Content="Winter"
+              IsChecked="{Binding ActiveWinter, Mode=TwoWay}"/>
+            </StackPanel>
+            <!-- Berechnungen -->
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock Text="Berechnungen:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                <CheckBox Content="Druckverlust"
+              IsChecked="{Binding IncludePressure, Mode=TwoWay}"
+              Margin="0,0,10,0"/>
+
+                <CheckBox Content="Schall"
+              IsChecked="{Binding IncludeSound, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <!-- Δp nur wenn Druckverlust aktiv -->
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
+            Visibility="{Binding ShowDpInput, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Δp [Pa]" VerticalAlignment="Center" Width="120" Margin="0,0,10,0"/>
+                <TextBox Width="260">
+                    <TextBox.Text>
+                        <Binding Path="DpPaText" UpdateSourceTrigger="LostFocus">
+                            <Binding.ValidationRules>
+                                <val:NumberValidationRule Min="0" AllowEmpty="True" FieldName="Δp"/>
+                            </Binding.ValidationRules>
+                        </Binding>
+                    </TextBox.Text>
+                </TextBox>
+            </StackPanel>
+
+            <!-- Schall-Expander nur wenn Schall aktiv -->
+            <Expander Header="Schall (Oktavband 63–8000 Hz)" Margin="0,10,0,0"
+          IsExpanded="True"
+          Visibility="{Binding IncludeSound, Converter={StaticResource BoolToVis}}">
+                <StackPanel Margin="10">
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <CheckBox Content="Quelle (Erzeugung)" IsChecked="{Binding SoundIsSource}" Margin="0,0,12,0"/>
+                        <CheckBox Content="Dämpfer (Einfügungsdämpfung)" IsChecked="{Binding SoundIsDamper}" Margin="0,0,12,0"/>
+                        <TextBlock Text="Anzahl:" VerticalAlignment="Center" Margin="12,0,6,0"/>
+                        <TextBox Width="60"
+         IsEnabled="{Binding SoundIsSource}"
+         Text="{Binding SoundCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=False, FallbackValue=1}"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,8,0,0" IsEnabled="{Binding IncludeSound}">
+                        <!-- Header -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Oktavband" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="1" Text="Lw [dB]" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="2" Text="IL [dB]" FontWeight="SemiBold"/>
+                        </Grid>
+
+                        <!-- Rows -->
+                        <ItemsControl x:Name="OctaveBandsList"
+              ItemsSource="{Binding OctaveBands}"
+              IsKeyboardFocusWithinChanged="OctaveBandsList_IsKeyboardFocusWithinChanged"
+              KeyboardNavigation.TabNavigation="Cycle">
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0" Text="{Binding Hz}" VerticalAlignment="Center"/>
+
+                                        <TextBox Grid.Column="1" 
+                                        Margin="0,0,8,0"
+                                        Text="{Binding Lw, UpdateSourceTrigger=PropertyChanged}"
+                                        IsEnabled="{Binding DataContext.SoundIsSource, RelativeSource={RelativeSource AncestorType=Expander}}"
+                                        PreviewKeyDown="OctaveBandBox_PreviewKeyDown"/>
+                                        <TextBox Grid.Column="2"
+                                        Text="{Binding IL, UpdateSourceTrigger=PropertyChanged}"
+                                        IsEnabled="{Binding DataContext.SoundIsDamper, RelativeSource={RelativeSource AncestorType=Expander}}"
+                                        PreviewKeyDown="OctaveBandBox_PreviewKeyDown"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+
+        <!-- Felder -->
+        <ScrollViewer Grid.Row="1"
+              VerticalScrollBarVisibility="Auto"
+              HorizontalScrollBarVisibility="Disabled"
+              CanContentScroll="True"
+              Padding="0,0,6,0">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Fields}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                            <!-- TextBox (Standard) oder ComboBox (Auswahl) -->
+                            <ContentControl Grid.Column="1" Content="{Binding}">
+                                <ContentControl.Style>
+                                    <Style TargetType="ContentControl">
+                                        <Setter Property="IsEnabled" Value="True"/>
+                                        <Setter Property="ContentTemplate">
+                                            <Setter.Value>
+                                                <DataTemplate>
+                                                    <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </DataTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+
+                                        <Style.Triggers>
+                                            <!-- (Vorbereitung) Schall-Parameter nur editierbar, wenn Schall aktiviert ist -->
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Key}" Value="il_dB"/>
+                                                    <Condition Binding="{Binding DataContext.IncludeSound, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </MultiDataTrigger>
+
+                                            <DataTrigger Binding="{Binding Art}" Value="Auswahl">
+                                                <Setter Property="ContentTemplate">
+                                                    <Setter.Value>
+                                                        <DataTemplate>
+                                                            <ComboBox ItemsSource="{Binding Choices}"
+                                                                      SelectedItem="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                      MinWidth="220"
+                                                                      VerticalAlignment="Center"/>
+                                                        </DataTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContentControl.Style>
+                            </ContentControl>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Wetterschutzgitter: Berechnungsergebnisse -->
+            <Border Margin="0,10,0,0" Padding="10,8"
+                    Background="{DynamicResource InfoSurfaceBrush}"
+                    BorderBrush="{DynamicResource InfoBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Visibility="{Binding IsWetterschutzgitter, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Berechnungsergebnis"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6"
+                               Foreground="{DynamicResource PrimaryColor}"/>
+                    <TextBlock Text="{Binding WeatherHoodResultsText}"
+                               FontFamily="Consolas"
+                               Foreground="{DynamicResource TextPrimary}"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Abbrechen" MinWidth="100" Margin="0,0,8,0" Padding="14,8" IsCancel="True"/>
+            <Button Content="OK" MinWidth="100" Padding="14,8" IsDefault="True"
+                    Style="{StaticResource AccentButtonStyle}" Click="Ok_Click"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

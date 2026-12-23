@@ -1,0 +1,44 @@
+<dialogs:DialogBase x:Class="Lueftungstool.Wpf.Views.RegelkreisSollwerteDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:Lueftungstool.Wpf.Dialogs"
+        Title="Regelkreis-Sollwerte je Betriebsart"
+        Width="680"
+        IconGlyph="&#xE9F5;">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Foreground="{DynamicResource TextSecondary}"
+                   Text="Sollwert je Betriebsart (leer = Standard-Sollwert). Komfort / Reduziert / Nacht."/>
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Rows}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  MinHeight="160" MaxHeight="380">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Regelkreis" Binding="{Binding Label}" IsReadOnly="True" Width="*"/>
+                <DataGridTextColumn Header="Standard" Binding="{Binding DefaultText}" IsReadOnly="True" Width="110"/>
+                <DataGridTextColumn Header="Komfort" Binding="{Binding Komfort, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
+                <DataGridTextColumn Header="Reduziert" Binding="{Binding Reduziert, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
+                <DataGridTextColumn Header="Nacht" Binding="{Binding Nacht, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+
+    <dialogs:DialogBase.Footer>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Abbrechen" MinWidth="100" Margin="0,0,8,0" Padding="14,8" IsCancel="True"/>
+            <Button Content="OK" MinWidth="100" Padding="14,8" IsDefault="True"
+                    Style="{StaticResource AccentButtonStyle}" Click="Ok_Click"/>
+        </StackPanel>
+    </dialogs:DialogBase.Footer>
+</dialogs:DialogBase>

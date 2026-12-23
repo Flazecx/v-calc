@@ -1,0 +1,51 @@
+## Build
+**/bin/
+**/obj/
+**/TestResults/
+
+## Visual Studio
+**/.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Rider
+.idea/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Logs
+*.log
+
+
+*.csproj.user
+desktop.ini
+
+## Secrets
+.env
+.env.*
+*.pem
+*.pfx
+*.snk
+*.key
+keys/
+private_key.*
+license.json
+secrets.json
+appsettings.Development.json
+appsettings.Local.json
+
+## Publish output
+**/publish/
+*.pubxml.user
+
+## v-calc runtime data (LocalAppData mirror, falls jemand sie ins Repo zieht)
+**/v-calc/logs/
+**/v-calc/autosave.json
+
+## Installer-Output (build-installer.ps1)
+installer/output/
+
