@@ -186,8 +186,8 @@ als reine **Visualisierung** (kein Fertigungs-/BIM-Modell):
   Stränge-Panel („● … massgebender Strang" / „Abgleich +x Pa"), massgebender
   Strang im Canvas dicker, Summary mit max-Δp je Medium.
 - **Phase 5 FERTIG (2026-07-03)**: 3D-Viewer per WebView2 + three.js (r147 UMD
-  + OrbitControls vendored in `Assets/Web/lib/`, CDN-Fallback wie beim
-  Hx-Diagramm). Button „3D-Ansicht" im Tab blendet den Viewer über die
+  + OrbitControls vendored in `Assets/Web/lib/`, ohne Nachladen aus dem
+  Netz). Button „3D-Ansicht" im Tab blendet den Viewer über die
   2D-Zeichnung; `LeitungsnetzViewModel.BuildSceneJson()` liefert die Szene
   (Meter, Z-up): Grundriss-Linien auf z=0, Leitungen als Rohre mit Ø aus der
   Phase-3-Berechnung (eckig → gleichwertiger Rund-Ø; massgebender Strang voll

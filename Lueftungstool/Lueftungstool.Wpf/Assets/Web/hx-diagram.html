@@ -212,14 +212,17 @@
   </div>
 
   <!--
-    D3 v7 – offline-first: loads from the bundled local copy at
-    Assets/Web/lib/d3.min.js (relative to this file), with a CDN fallback.
+    D3 v7 – wird nur aus der mitgelieferten Kopie Assets/Web/lib/d3.min.js
+    geladen (relativ zu dieser Datei). Es wird nichts aus dem Netz nachgeladen.
   -->
   <script src="lib/d3.min.js"></script>
   <script>
     if (typeof d3 === 'undefined') {
-      // Local copy not found – fall back to CDN.
-      document.write('<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"><\/script>');
+      // Mitgelieferte Kopie fehlt: klar melden statt fremden Code nachzuladen.
+      document.body.innerHTML =
+        '<p style="font:14px \'Segoe UI\',sans-serif;color:#b71c1c;padding:16px">' +
+        'Die Datei Assets/Web/lib/d3.min.js fehlt. Das Diagramm kann nicht gezeichnet werden. ' +
+        'Bitte das Programm neu installieren.</p>';
     }
   </script>
 

@@ -18,9 +18,13 @@
 
 <script src="lib/three.min.js"></script>
 <script>
-  // CDN-Fallback wie beim Hx-Diagramm (lib/ ist die Offline-Quelle).
+  // three.js kommt nur aus der mitgelieferten Kopie in lib/. Fehlt sie, wird das
+  // klar gemeldet; aus dem Netz wird nichts nachgeladen.
   if (!window.THREE) {
-    document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script>');
+    document.body.innerHTML =
+      '<p style="font:14px \'Segoe UI\',sans-serif;color:#b71c1c;padding:16px">' +
+      'Die Datei Assets/Web/lib/three.min.js fehlt. Die 3D-Ansicht kann nicht gezeichnet werden. ' +
+      'Bitte das Programm neu installieren.</p>';
   }
 </script>
 <script src="lib/OrbitControls.js"></script>
