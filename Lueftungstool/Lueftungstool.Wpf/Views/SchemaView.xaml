@@ -1168,6 +1168,11 @@
                                     <Thumb Cursor="SizeAll" ToolTip="{Binding Tooltip}"
                                            DragDelta="Regler_DragDelta"
                                            PreviewMouseDoubleClick="Regler_MouseDoubleClick">
+                                        <Thumb.ContextMenu>
+                                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                <MenuItem Header="Auto-Position" Click="Regler_ResetPosition_Click"/>
+                                            </ContextMenu>
+                                        </Thumb.ContextMenu>
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
                                                 <Grid Width="48" Height="18">

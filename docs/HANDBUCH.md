@@ -2882,10 +2882,11 @@ Regelkreis keinen passenden Fühler in der I/O-Liste, fehlt die Linie am Eingang
 
 Weitere Begrenzer entstehen für den Vereisungsschutz der Wärmerückgewinnung, die
 Taupunktbegrenzung des Luftkühlers und die Maximalfeuchte des Befeuchters. Regler lassen sich mit
-der Maus verschieben; die Linien laufen mit. In dieser Version gilt die verschobene Lage nur, bis
-das Projekt geschlossen wird. Ein Doppelklick auf einen Regler oder der Knopf «Sollwerte…» öffnet
-den Dialog «Regelkreis-Sollwerte je Betriebsart» mit den Spalten «Regelkreis», «Standard»,
-«Komfort», «Reduziert» und «Nacht». Die eingetragenen Werte stehen im Kapitel «Regelkreise».
+der Maus verschieben; die Linien laufen mit, und die Lage wird mit dem Projekt gespeichert.
+Rechtsklick, «Auto-Position» setzt den Regler zurück. Ein Doppelklick auf einen Regler oder der
+Knopf «Sollwerte…» öffnet den Dialog «Regelkreis-Sollwerte je Betriebsart» mit den Spalten
+«Regelkreis», «Standard», «Komfort», «Reduziert» und «Nacht». Die eingetragenen Werte stehen im
+Kapitel «Regelkreise».
 
 ### Ausgabe im PDF-Bericht
 

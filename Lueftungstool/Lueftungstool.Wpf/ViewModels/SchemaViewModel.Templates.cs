@@ -157,6 +157,7 @@ public partial class SchemaViewModel
                 Devices.Clear();
                 SelectedDevice = null;
                 _nextId = 1;
+                _regelkreisOffsets.Clear(); // galten der alten Kette
             }
 
             AnlagenArt = dto.AnlagenArt;

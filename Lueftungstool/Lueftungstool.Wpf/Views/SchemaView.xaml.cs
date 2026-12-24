@@ -580,6 +580,12 @@ public partial class SchemaView : UserControl
         vm.ApplyRegelkreisDrag(rk.Key, e.HorizontalChange, e.VerticalChange);
     }
 
+    private void Regler_ResetPosition_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is SchemaViewModel vm && sender is MenuItem { DataContext: RegelkreisViewModel rk })
+            vm.ResetRegelkreisLage(rk.Key);
+    }
+
     private void Regler_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         // Doppelklick auf den Regler → Sollwert-Editor (zeigt/bearbeitet die Regelkreis-Sollwerte).

@@ -348,6 +348,57 @@ public class RegelkreisLageTests
     }
 
     [Fact]
+    public void VonHandVerschoben_BleibtNachSpeichernUndOeffnen()
+    {
+        var vm = Anlage("Rotor");
+        Assert.Null(vm.ToSchemaDto().RegelkreisOffsets); // nichts verschoben, nichts in der Datei
+        var tc = vm.Regelkreise.Single(r => r.Key == "Zulufttemperatur");
+        vm.ApplyRegelkreisDrag(tc.Key, 60, -10);
+
+        var json = System.Text.Json.JsonSerializer.Serialize(vm.ToSchemaDto());
+        var geladen = new SchemaViewModel();
+        geladen.ApplySchemaDto(System.Text.Json.JsonSerializer.Deserialize<Lueftungstool.Wpf.Persistence.SchemaDto>(json)!);
+        geladen.ShowRegelkreise = true;
+
+        foreach (var r in vm.Regelkreise)
+        {
+            var neu = geladen.Regelkreise.Single(g => g.Key == r.Key);
+            Assert.Equal(r.ReglerLeft, neu.ReglerLeft, 1);
+            Assert.Equal(r.ReglerTop, neu.ReglerTop, 1);
+        }
+
+        // Ein Projekt ohne Verschiebungen übernimmt keine aus dem vorher geladenen.
+        geladen.ApplySchemaDto(Anlage("Rotor").ToSchemaDto());
+        Assert.Null(geladen.ToSchemaDto().RegelkreisOffsets);
+    }
+
+    [Fact]
+    public void AutoPosition_SetztNurDiesenReglerZurueck()
+    {
+        var vm = Anlage("Rotor");
+        var tc = vm.Regelkreise.Single(r => r.Key == "Zulufttemperatur");
+        var (x, y) = (tc.ReglerLeft, tc.ReglerTop);
+        vm.ApplyRegelkreisDrag(tc.Key, 60, -10);
+        vm.ApplyRegelkreisDrag("Volumenstrom", -40, 0);
+
+        vm.ResetRegelkreisLage(tc.Key);
+
+        Assert.Equal((x, y), (tc.ReglerLeft, tc.ReglerTop));
+        Assert.Equal("Volumenstrom", Assert.Single(vm.ToSchemaDto().RegelkreisOffsets!).Key);
+    }
+
+    [Fact]
+    public void NeueKette_VerwirftAlteVerschiebungen()
+    {
+        var vm = Anlage("Rotor");
+        vm.ApplyRegelkreisDrag("Zulufttemperatur", 60, -10);
+
+        vm.ApplyAnlageTemplate(new AnlageTemplateOptions { Heizen = true, ReplaceExisting = true });
+
+        Assert.Null(vm.ToSchemaDto().RegelkreisOffsets);
+    }
+
+    [Fact]
     public void UeberDenBlattrandGezogen_FolgtDerMausSofortZurueck()
     {
         var vm = Anlage("Rotor");

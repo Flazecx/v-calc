@@ -782,6 +782,8 @@ public sealed class SchemaDto
     public List<RoomLinkDto> RoomLinks { get; set; } = new();
     /// <summary>IO points placed in the schema for this Anlage.</summary>
     public List<IoPointDto> IoPoints { get; set; } = new();
+    /// <summary>Von Hand verschobene Regler der Regelkreise; null = alle auf ihrem selbsttätigen Platz.</summary>
+    public List<RegelkreisOffsetDto>? RegelkreisOffsets { get; set; }
     /// <summary>
     /// Tags of IO list entries that were deactivated because their linked schema IO point was deleted.
     /// Preserved across saves so the deactivated state survives project reloads.
@@ -877,6 +879,15 @@ public sealed class IoPointDto
     public double? ManualOffsetX { get; set; }
     /// <summary>Manual vertical offset relative to the auto-computed anchor position.</summary>
     public double? ManualOffsetY { get; set; }
+}
+
+/// <summary>Versatz eines von Hand verschobenen Reglers gegenüber seinem selbsttätigen Platz im Schema.</summary>
+public sealed class RegelkreisOffsetDto
+{
+    /// <summary>Schlüssel des Regelkreises, z. B. «Zulufttemperatur».</summary>
+    public string Key { get; set; } = "";
+    public double OffsetX { get; set; }
+    public double OffsetY { get; set; }
 }
 
 /// <summary>

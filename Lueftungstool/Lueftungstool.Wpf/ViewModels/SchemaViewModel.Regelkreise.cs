@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Lueftungstool.Wpf.Models;
+using Lueftungstool.Wpf.Persistence;
 using Lueftungstool.Wpf.Services.Regeltechnik;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -20,7 +21,7 @@ public partial class SchemaViewModel
     /// <summary>Alle Signallinien aller Regelkreise (flach, für die Linien-Ebene).</summary>
     public ObservableCollection<RegelkreisLink> RegelkreisLinks { get; } = new();
 
-    /// <summary>Manueller Verschiebe-Offset je Regelkreis (Key → Versatz gegenüber Auto-Position).</summary>
+    /// <summary>Manueller Verschiebe-Offset je Regelkreis (Key → Versatz gegenüber Auto-Position); mit dem Projekt gespeichert.</summary>
     private readonly Dictionary<string, System.Windows.Point> _regelkreisOffsets = new();
 
     /// <summary>Die abgeleiteten Regelkreis-Modelle (für den Sollwert-Editor), immer aktuell.</summary>
@@ -124,6 +125,34 @@ public partial class SchemaViewModel
         var (left, top) = BegrenzeRegler(auto.X + cur.X + dx, auto.Y + cur.Y + dy);
         _regelkreisOffsets[key] = new System.Windows.Point(left - auto.X, top - auto.Y);
         UpdateRegelkreisGeometry();
+    }
+
+    /// <summary>Setzt einen von Hand verschobenen Regler zurück auf seinen selbsttätigen Platz.</summary>
+    public void ResetRegelkreisLage(string key)
+    {
+        if (_regelkreisOffsets.Remove(key)) RegelkreiseNachfuehren();
+    }
+
+    private List<RegelkreisOffsetDto>? RegelkreisOffsetsToDto()
+        => _regelkreisOffsets.Count == 0
+            ? null
+            : _regelkreisOffsets
+                .OrderBy(o => o.Key, System.StringComparer.Ordinal)
+                .Select(o => new RegelkreisOffsetDto
+                {
+                    Key = o.Key,
+                    OffsetX = System.Math.Round(o.Value.X, 2),
+                    OffsetY = System.Math.Round(o.Value.Y, 2),
+                })
+                .ToList();
+
+    private void ApplyRegelkreisOffsetsFromDto(List<RegelkreisOffsetDto>? dtos)
+    {
+        _regelkreisOffsets.Clear();
+        foreach (var o in dtos ?? new())
+            if (!string.IsNullOrEmpty(o.Key))
+                _regelkreisOffsets[o.Key] = new System.Windows.Point(o.OffsetX, o.OffsetY);
+        RegelkreiseNachfuehren();
     }
 
     private IReadOnlyList<Regelkreis> BuildRegelkreisModelle()

@@ -77,6 +77,7 @@ public partial class SchemaViewModel
             ReglFreigabeNachlauf = p.ReglFreigabeNachlauf,
             RoomLinks = RoomLinksToDto(),
             IoPoints = IoPointsToDto(),
+            RegelkreisOffsets = RegelkreisOffsetsToDto(),
             DeactivatedIoEntryTags = _deactivatedIoEntryTags.ToList(),
             IoPointOverrides = _ioPointOverrides.Values.Select(o => new IoPointOverrideDto
             {
@@ -307,6 +308,7 @@ public partial class SchemaViewModel
 
         ApplyRoomLinksFromDto(dto.RoomLinks);
         ApplyIoPointsFromDto(dto.IoPoints);
+        ApplyRegelkreisOffsetsFromDto(dto.RegelkreisOffsets);
 
         // Restore persisted control-concept user values (setpoints, startup logic, etc.).
         // Must run after ApplyProjectDto so the derived concept has already been rebuilt
