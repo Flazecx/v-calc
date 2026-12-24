@@ -56,12 +56,7 @@ public partial class SchemaViewModel
         RebuildRegelkreise();
     }
 
-    /// <summary>
-    /// Baut die Regelkreise aus dem abgeleiteten Regelkonzept + den Apparaten neu und berechnet die
-    /// Overlay-Geometrie (Regler-Knoten + Signallinien zu Mess- und Stellgliedern). Günstig, wenn der
-    /// Layer aus ist (früher Ausstieg).
-    /// </summary>
-    // Regler-Symbol: längliches Rechteck mit Dreieck-Eingang (links). Masse müssen zur XAML passen.
+    // Regler-Symbol: längliches Rechteck mit Dreieck-Eingang. Masse müssen zur XAML passen.
     private const double ReglerWidth = 48;
     private const double ReglerHeight = 18;
 
@@ -82,6 +77,11 @@ public partial class SchemaViewModel
     /// <summary>Gesamthöhe des Schema-Canvas inkl. oberem/unterem Freiraum — an die View gebunden.</summary>
     public double SchemaContentHeight => SchemaTopPad + SchemaBandHeight + SchemaBottomPad;
 
+    /// <summary>
+    /// Baut die Regelkreise aus dem abgeleiteten Regelkonzept + den Apparaten neu und berechnet die
+    /// Overlay-Geometrie (Regler-Knoten + Signallinien zu Mess- und Stellgliedern). Günstig, wenn der
+    /// Layer aus ist (früher Ausstieg).
+    /// </summary>
     internal void RebuildRegelkreise()
     {
         // Modelle (für Sollwert-Editor + Funktionsbeschrieb) immer aktuell halten.
@@ -91,155 +91,39 @@ public partial class SchemaViewModel
 
     /// <summary>
     /// Berechnet nur die Overlay-Geometrie (Regler-Symbole + orthogonale Signallinien) aus den
-    /// AKTUELLEN IO-Punkt-/Geräte-Positionen. Günstig — daher bei jeder Positionsänderung aufrufbar
+    /// AKTUELLEN IO-Punkt-/Geräte-Positionen. Wird bei jeder Positionsänderung aufgerufen
     /// (Apparat ODER Fühler/Aktor verschoben). Linien ankern an den IO-Punkten, damit sie auch beim
     /// separaten Verschieben von Sensoren/Aktoren mitlaufen; Fallback Gerät/WRG-Block.
     /// </summary>
     internal void UpdateRegelkreisGeometry()
     {
-        // Signallinien dürfen jederzeit komplett neu gebaut werden (kein Drag/Maus-Capture darauf).
-        RegelkreisLinks.Clear();
         if (!ShowRegelkreise)
         {
+            RegelkreisLinks.Clear();
+            _linienStand.Clear();
             Regelkreise.Clear();
             return;
         }
 
-        // Regler-Knoten werden NICHT geleert+neu erzeugt, sondern per Key abgeglichen und
-        // IN-PLACE aktualisiert. Sonst würde der gerade gezogene Thumb mitten im Drag zerstört
-        // → er verliert die Maus-Capture und es bewegt sich nur ~1 px pro Klick.
-        var seenKeys = new HashSet<string>();
-        var i = 0;
-        foreach (var loop in _regelkreisModelle)
-        {
-            var stellAnchors = loop.Stellglieder.Select(s => ResolveActuatorAnchor(s.DeviceId)).ToList();
+        SetzeReglerUndLinien();
+    }
 
-            double avgX = stellAnchors.Count > 0 ? stellAnchors.Average(a => a.X) : 650;
-            double left = avgX - ReglerWidth / 2.0;
-            double top = 6 + i * 26;
-
-            // Manueller Verschiebe-Offset (zum Entzerren) auf die Auto-Position anwenden.
-            if (_regelkreisOffsets.TryGetValue(loop.Key, out var off))
-            {
-                left += off.X;
-                top += off.Y;
-            }
-            left = System.Math.Clamp(left, 0, SchemaBandWidth - ReglerWidth);
-            // Regler dürfen ins obere/untere Polster (negativ bzw. über das Band hinaus),
-            // damit sie zum Entzerren aus dem Schema heraus nach oben/unten geschoben werden können.
-            top = System.Math.Clamp(top, -SchemaTopPad, SchemaBandHeight + SchemaBottomPad - ReglerHeight);
-
-            double cy = top + ReglerHeight / 2.0;
-            double inputX = left;                    // Dreieck-/Eingangsseite (links)
-            double outputX = left + ReglerWidth;     // flache Ausgangsseite (rechts)
-
-            seenKeys.Add(loop.Key);
-            var node = Regelkreise.FirstOrDefault(r => r.Key == loop.Key);
-            if (node is null)
-            {
-                Regelkreise.Add(new RegelkreisViewModel
-                {
-                    Key = loop.Key,
-                    ReglerLeft = left,
-                    ReglerTop = top,
-                    Kuerzel = loop.ReglerKuerzel,
-                    IstBegrenzer = loop.IstBegrenzer,
-                    Tooltip = BuildRegelkreisTooltip(loop),
-                });
-            }
-            else
-            {
-                node.ReglerLeft = left;
-                node.ReglerTop = top;
-                node.Kuerzel = loop.ReglerKuerzel;
-                node.IstBegrenzer = loop.IstBegrenzer;
-                node.Tooltip = BuildRegelkreisTooltip(loop);
-            }
-
-            // Ausgänge (Stellglieder) verlassen die flache Reglerseite (rechts).
-            foreach (var a in stellAnchors)
-                RegelkreisLinks.Add(new RegelkreisLink { Points = OrthoPath(outputX, cy, a.X, a.Y, a.R), IstBegrenzer = loop.IstBegrenzer });
-
-            // Eingang (Messgröße) tritt an der Dreieckseite (links) ein.
-            if (ResolveSensorAnchor(loop.Messgroesse) is { } s)
-                RegelkreisLinks.Add(new RegelkreisLink { Points = OrthoPath(inputX, cy, s.X, s.Y, s.R), IstBegrenzer = loop.IstBegrenzer });
-
-            i++;
-        }
-
-        // Knoten entfernen, deren Regelkreis es nicht mehr gibt.
-        for (int idx = Regelkreise.Count - 1; idx >= 0; idx--)
-            if (!seenKeys.Contains(Regelkreise[idx].Key))
-                Regelkreise.RemoveAt(idx);
+    private void RegelkreiseNachfuehren()
+    {
+        if (ShowRegelkreise) UpdateRegelkreisGeometry();
     }
 
     /// <summary>Verschiebt den Regler-Knoten eines Kreises manuell (akkumuliert den Offset) und
     /// aktualisiert Knoten + Linien live.</summary>
     public void ApplyRegelkreisDrag(string key, double dx, double dy)
     {
-        var cur = _regelkreisOffsets.TryGetValue(key, out var p) ? p : new System.Windows.Point(0, 0);
-        _regelkreisOffsets[key] = new System.Windows.Point(cur.X + dx, cur.Y + dy);
+        if (!_reglerAutoLage.TryGetValue(key, out var auto)) return;
+
+        // Am Blattrand begrenzt merken – sonst müsste man erst den Überhang zurückziehen.
+        var cur = _regelkreisOffsets.GetValueOrDefault(key);
+        var (left, top) = BegrenzeRegler(auto.X + cur.X + dx, auto.Y + cur.Y + dy);
+        _regelkreisOffsets[key] = new System.Windows.Point(left - auto.X, top - auto.Y);
         UpdateRegelkreisGeometry();
-    }
-
-    /// <summary>Ankerpunkt einer Stellgrösse (X, Y, Kopf-Radius): bevorzugt der Aktor-IO-Punkt, sonst Gerät, sonst WRG-Block.</summary>
-    private (double X, double Y, double R) ResolveActuatorAnchor(int? deviceId)
-    {
-        if (deviceId is int d)
-        {
-            var io = IoPoints.FirstOrDefault(p => p.AttachedDeviceId == d && !p.IsSensor
-                && (p.Type == IoPointType.ValveActuator || p.Type == IoPointType.DamperActuator));
-            if (io != null)
-            {
-                var (x, y) = io.ConnectionAnchor(); // Motor-Viereck/Kreis, nicht der untere Stiel
-                return (x, y, io.HeadRadiusX());
-            }
-
-            var dev = Devices.FirstOrDefault(x => x.Id == d);
-            if (dev != null) return (dev.X + dev.Width / 2.0, dev.Y, 0);
-        }
-        else if (WrgActuator() is { } antrieb)
-        {
-            var (x, y) = antrieb.ConnectionAnchor();
-            return (x, y, antrieb.HeadRadiusX());
-        }
-        return (WrgX + WrgWidth / 2.0, WrgY, 0);
-    }
-
-    /// <summary>Ankerpunkt der Messgrösse (X, Y, Kopf-Radius): bevorzugt der Sensor-IO-Punkt am Gerät, sonst Gerät.</summary>
-    private (double X, double Y, double R)? ResolveSensorAnchor(RegelkreisEndpoint? mess)
-    {
-        if (mess?.DeviceId is not int d) return null;
-
-        var io = IoPoints.FirstOrDefault(p => p.AttachedDeviceId == d && p.IsSensor);
-        if (io != null)
-        {
-            var (x, y) = io.ConnectionAnchor(); // Fühler-Kreis (oben), nicht der untere Stiel
-            return (x, y, io.HeadRadiusX());
-        }
-
-        var dev = Devices.FirstOrDefault(x => x.Id == d);
-        if (dev != null) return (dev.X + dev.Width / 2.0, dev.Y, 0);
-        return null;
-    }
-
-    /// <summary>
-    /// Orthogonale (Manhattan-)Führung wie in einem üblichen Regelschema: vom Regler-Knoten waagrecht auf
-    /// der Grundlinie (Reglerhöhe <paramref name="trunkY"/>) bis über/unter den Sensor/Aktor, dann
-    /// senkrecht auf dessen Anschluss. Angedockt wird an die AUSSENKANTE des Kopfes (zur Reglerseite),
-    /// damit der senkrechte Teil NEBEN dem Fühlerstiel liegt und ihn nicht verdeckt.
-    /// </summary>
-    private static System.Windows.Media.PointCollection OrthoPath(
-        double nodeX, double trunkY, double deviceX, double deviceY, double headRadius)
-    {
-        double sign = nodeX >= deviceX ? 1.0 : -1.0;
-        double edgeX = deviceX + sign * headRadius;
-        return new()
-        {
-            new System.Windows.Point(nodeX, trunkY),
-            new System.Windows.Point(edgeX, trunkY),
-            new System.Windows.Point(edgeX, deviceY),
-        };
     }
 
     private IReadOnlyList<Regelkreis> BuildRegelkreisModelle()

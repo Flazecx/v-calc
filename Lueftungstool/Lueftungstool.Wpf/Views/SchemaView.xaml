@@ -1132,7 +1132,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:RegelkreisLink}">
                                     <Polyline Points="{Binding Points}"
-                                          StrokeThickness="1.1" StrokeDashArray="3 2" IsHitTestVisible="False">
+                                          StrokeThickness="1.6" StrokeDashArray="3 2" IsHitTestVisible="False">
                                         <Polyline.Style>
                                             <Style TargetType="Polyline">
                                                 <Setter Property="Stroke" Value="#1B8A6B"/>
@@ -1163,7 +1163,7 @@
                             </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:RegelkreisViewModel}">
-                                    <!-- Regler-Symbol: längliches Rechteck (Eingang = Dreieck links, Ausgang = flach rechts).
+                                    <!-- Regler-Symbol: längliches Rechteck (Eingang = Dreieck, zeigt zum Fühler; Ausgang = flache Seite).
                                          Ziehbar (Thumb), Doppelklick zeigt die Sollwerte. -->
                                     <Thumb Cursor="SizeAll" ToolTip="{Binding Tooltip}"
                                            DragDelta="Regler_DragDelta"
@@ -1173,6 +1173,7 @@
                                                 <Grid Width="48" Height="18">
                                                     <!-- Regler-Symbol (Kasten + Eingangs-Dreieck), Begrenzer = rot -->
                                                     <controls:HvacSymbolControl Symbol="{Binding ReglerSymbol}"
+                                                                                FlipHorizontal="{Binding EingangRechts}"
                                                                                 IsHitTestVisible="False">
                                                         <controls:HvacSymbolControl.Style>
                                                             <Style TargetType="controls:HvacSymbolControl">
@@ -1187,7 +1188,19 @@
                                                     </controls:HvacSymbolControl>
                                                     <TextBlock Text="{Binding Kuerzel}" FontSize="9" FontWeight="SemiBold"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                               Margin="9,0,0,0" Foreground="#222222"/>
+                                                               Foreground="#222222">
+                                                        <TextBlock.Style>
+                                                            <!-- Kürzel neben dem Eingangs-Dreieck -->
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Margin" Value="9,0,0,0"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding EingangRechts}" Value="True">
+                                                                        <Setter Property="Margin" Value="0,0,9,0"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
                                                 </Grid>
                                             </ControlTemplate>
                                         </Thumb.Template>

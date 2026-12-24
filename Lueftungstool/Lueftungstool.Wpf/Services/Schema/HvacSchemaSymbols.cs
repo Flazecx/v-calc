@@ -360,7 +360,7 @@ public static class HvacSchemaSymbols
     public static HvacSymbolData Luftgeschwindigkeitsfuehler() => Kanalfuehler("V");
     public static HvacSymbolData Drehzahlmesser() => Kanalfuehler("n");
 
-    public static HvacSymbolData Luftqualitaetsfuehler() => Raumfuehler("Q");
+    public static HvacSymbolData Luftqualitaetsfuehler() => Kanalfuehler("Q");
     public static HvacSymbolData Raumtemperaturfuehler() => Raumfuehler("RT");
 
     /// <summary>Kanalfühler: Kreis mit Kennbuchstabe und Messstiel nach unten.</summary>

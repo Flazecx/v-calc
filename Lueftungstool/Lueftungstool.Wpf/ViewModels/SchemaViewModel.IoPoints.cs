@@ -160,7 +160,7 @@ public partial class SchemaViewModel
     private void PlaceIoPointsOfDevice(DeviceViewModel device)
     {
         // Am Apparat bleiben: Aktoren/Funktionen (Motoren) UND gerätebezogene Wächter
-        // (Differenzdruck/Druck/Drehzahl/Strömung am Filter/Ventilator/Rotor). Nur die Luftzustands-
+        // (Differenzdruck/Drehzahl/Strömung am Filter/Ventilator/Rotor). Nur die Luftzustands-
         // Fühler (IsDuctSensor) liegen geräteunabhängig ausserhalb des Geräts → RebuildSensorPositions.
         // Gezeichnete Punkte zuerst: Schaltschrank-Funktionen erscheinen nicht im Schema und dürfen
         // den sichtbaren keinen Platz im Stapel wegnehmen. Sonst gilt die Reihenfolge der Liste.
@@ -285,9 +285,9 @@ public partial class SchemaViewModel
 
     /// <summary>
     /// Positioniert ALLE Fühler (Mess-/Wächter-Typen) auf ihrer Medien-Spur, AUSSERHALB des
-    /// Gerät-Gehäuses (Housing) — Einlass-Medien (AUL/FOL) links davon, Raum-/Kanal-Medien (ABL/ZUL)
-    /// rechts davon, je Spur gestapelt. Unabhängig von der Apparat-Position (folgt dem Apparat NICHT).
-    /// Geräte­lose Fühler (z. B. Frostschutzthermostat) liegen auf der Zuluftspur.
+    /// Gerät-Gehäuses (Housing) auf der Seite, auf der ihr Kanal liegt, je Spur gestapelt.
+    /// Unabhängig von der Apparat-Position (folgt dem Apparat NICHT). Gerätelose Fühler (z. B.
+    /// Frostschutzthermostat) liegen auf der Zuluftspur, die Luftqualität auf der Abluftspur.
     /// </summary>
     internal void RebuildSensorPositions()
     {
@@ -306,8 +306,13 @@ public partial class SchemaViewModel
             var dev = p.AttachedDeviceId.HasValue
                 ? Devices.FirstOrDefault(x => x.Id == p.AttachedDeviceId.Value)
                 : null;
-            var medium = dev?.Medium ?? Medium.Zuluft; // gerätelose Fühler → Zuluftspur
-            bool left = medium is Medium.Aussenluft or Medium.Fortluft;
+            // Gerätelose Fühler gehören auf die Zuluft – ausser der Luftqualität: Was der Raum
+            // braucht, zeigt die Abluft.
+            var medium = dev?.Medium
+                ?? (AnlagenArt == AnlagenArt.NurAbluft
+                    || (p.Type == IoPointType.AirQualitySensor && AnlagenArt != AnlagenArt.NurZuluft)
+                        ? Medium.Abluft : Medium.Zuluft);
+            bool left = IsUnitRightOf(medium);
             double trackY = GetLimit(medium).YLine;
             return (left, trackY);
         }
@@ -688,6 +693,9 @@ public partial class SchemaViewModel
                 if (existingPoint.Type == IoPointType.FrostProtectionThermostat
                     && entry.IoPointTypeHint is { } richtigerTyp)
                     existingPoint.Type = richtigerTyp;
+                // Der CO₂-Fühler war als Volumenstromfühler angelegt.
+                if (existingPoint.Type == IoPointType.AirflowSensor && entry.Subtype == SensorSubtype.CO2)
+                    existingPoint.Type = IoPointType.AirQualitySensor;
             }
         }
 
@@ -804,7 +812,7 @@ public partial class SchemaViewModel
                 SensorSubtype.Humidity              => IoPointType.HumiditySensor,
                 SensorSubtype.Pressure              => IoPointType.PressureSensor,
                 SensorSubtype.DifferentialPressure  => IoPointType.DifferentialPressureSensor,
-                SensorSubtype.CO2                   => IoPointType.AirflowSensor,  // closest visual match
+                SensorSubtype.CO2                   => IoPointType.AirQualitySensor,
                 SensorSubtype.Airflow               => IoPointType.AirflowSensor,
                 SensorSubtype.Frost                 => IoPointType.FrostProtectionThermostat,
                 _                                   => IoPointType.TemperatureSensor,

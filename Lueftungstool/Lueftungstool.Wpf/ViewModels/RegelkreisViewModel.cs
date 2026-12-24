@@ -10,6 +10,11 @@ namespace Lueftungstool.Wpf.ViewModels;
 /// </summary>
 public sealed class RegelkreisLink
 {
+    /// <summary>Schlüssel des Regelkreises (wie <see cref="RegelkreisViewModel.Key"/>).</summary>
+    public string Key { get; init; } = "";
+    /// <summary>Linie vom Fühler zum Eingang; sonst vom Ausgang zum Stellglied.</summary>
+    public bool VomFuehler { get; init; }
+    /// <summary>Verlauf ab dem Regler bzw. ab dem Abzweig von einer Linie desselben Regelkreises.</summary>
     public PointCollection Points { get; init; } = new();
     public bool IstBegrenzer { get; init; }
 }
@@ -26,6 +31,8 @@ public sealed partial class RegelkreisViewModel : ObservableObject
     public string Key { get; init; } = "";
     [ObservableProperty] private double reglerLeft;
     [ObservableProperty] private double reglerTop;
+    /// <summary>Eingang (Dreieck) rechts statt links – er zeigt zum Fühler.</summary>
+    [ObservableProperty] private bool eingangRechts;
     [ObservableProperty] private string kuerzel = "";
     [ObservableProperty] private bool istBegrenzer;
     [ObservableProperty] private string tooltip = "";

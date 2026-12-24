@@ -2842,10 +2842,11 @@ Gruppe «Ansicht», wählt man «Schema», «IO» oder «Schema + IO». Punkte, 
 sitzen (zum Beispiel Freigabe, Störmeldung, Frequenzumrichter), werden im Schema nicht
 gezeichnet; sie stehen in der I/O-Liste und im Bereich «Schaltschrank».
 
-Die Symbole stehen dort, wo sie hingehören: am Apparat, Fühler auf dem Luftkanal. Bei der
-Wärmerückgewinnung sitzt der Antrieb der Bypassklappe oder des Rotors auf dem Tauscher und das
-Regelventil des Kreislaufverbundsystems am Zwischenkreis. Der Druckwächter für den Vereisungsschutz
-greift links an der Fortluft und rechts an der Abluft ab.
+Die Symbole stehen dort, wo sie hingehören: am Apparat, Fühler auf dem Luftkanal ausserhalb des
+Geräts. Der Fühler für den Kanaldruck sitzt im Kanal seines Ventilators, der Fühler für die
+Luftqualität («Q») in der Abluft. Bei der Wärmerückgewinnung sitzt der Antrieb der Bypassklappe
+oder des Rotors auf dem Tauscher und das Regelventil des Kreislaufverbundsystems am Zwischenkreis.
+Der Druckwächter für den Vereisungsschutz greift links an der Fortluft und rechts an der Abluft ab.
 
 - Ein Symbol verschieben: mit der Maus ziehen. Rechtsklick, «Auto-Position» setzt es zurück.
   Druckwächter, die einen Apparat mit zwei Schenkeln überspannen, sind fest.
@@ -2860,6 +2861,11 @@ greift links an der Fortluft und rechts an der Abluft ab.
 Das Häkchen «Regelkreise» blendet die Regelkreise ein: Fühler, Regler und Stellglied mit ihren
 Signallinien. Sie sind aus den Sequenzen abgeleitet.
 
+Die Regler stehen in einer Reihe über dem Gerät, möglichst über ihrem Stellglied. Das Dreieck im
+Symbol ist der Eingang und zeigt zum Fühler, die flache Seite ist der Ausgang zum Stellglied.
+Regler sind grün, Begrenzer rot. Die Signallinien laufen um Apparate und Symbole herum. Hat ein
+Regelkreis keinen passenden Fühler in der I/O-Liste, fehlt die Linie am Eingang.
+
 | Bezeichnung | Bedeutung | Einheit |
 |-------------|-----------|---------|
 | «Zulufttemperatur» | Mit Lufterhitzer, Luftkühler oder Wärmerückgewinnung. Die Reihenfolge der Stellglieder folgt der «Priorität» der Wärmerückgewinnung. | °C |
@@ -2870,9 +2876,10 @@ Signallinien. Sie sind aus den Sequenzen abgeleitet.
 
 Weitere Begrenzer entstehen für den Vereisungsschutz der Wärmerückgewinnung, die
 Taupunktbegrenzung des Luftkühlers und die Maximalfeuchte des Befeuchters. Regler lassen sich mit
-der Maus verschieben. Ein Doppelklick auf einen Regler oder der Knopf «Sollwerte…» öffnet den
-Dialog «Regelkreis-Sollwerte je Betriebsart» mit den Spalten «Regelkreis», «Standard», «Komfort»,
-«Reduziert» und «Nacht». Die eingetragenen Werte stehen im Kapitel «Regelkreise».
+der Maus verschieben; die Linien laufen mit. In dieser Version gilt die verschobene Lage nur, bis
+das Projekt geschlossen wird. Ein Doppelklick auf einen Regler oder der Knopf «Sollwerte…» öffnet
+den Dialog «Regelkreis-Sollwerte je Betriebsart» mit den Spalten «Regelkreis», «Standard»,
+«Komfort», «Reduziert» und «Nacht». Die eingetragenen Werte stehen im Kapitel «Regelkreise».
 
 ### Ausgabe im PDF-Bericht
 

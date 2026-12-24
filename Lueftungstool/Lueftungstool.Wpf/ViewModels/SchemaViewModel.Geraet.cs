@@ -23,6 +23,11 @@ public partial class SchemaViewModel
     partial void OnGeraetXChanged(double value) => RebuildSensorPositions();
     partial void OnGeraetWidthChanged(double value) => RebuildSensorPositions();
 
+    // Die Reglerreihe steht über dem Gehäuse, die Signallinien meiden seinen Rahmen.
+    partial void OnGeraetYChanged(double value) => RegelkreiseNachfuehren();
+    partial void OnGeraetHeightChanged(double value) => RegelkreiseNachfuehren();
+    partial void OnGeraetRahmenVisibleChanged(bool value) => RegelkreiseNachfuehren();
+
     private const double GeraetMinWidth = 60;
     private const double GeraetMinHeight = 40;
     private const double GeraetCanvasWidth = 1300;   // = Schema-Canvas-Breite

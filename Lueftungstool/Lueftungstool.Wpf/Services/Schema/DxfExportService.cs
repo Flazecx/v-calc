@@ -101,7 +101,7 @@ public sealed class DxfExportService
         if (vm.WrgEnabled) ExportWrg(file, vm);
         ExportRegelkreise(file, vm);                // Regler-Knoten + Signallinien
         ExportSchaltschrank(file, vm);              // DDC-Kasten + IO-Anbindung
-        ExportMedienLegende(file);                  // Farb-Legende der Medien
+        ExportMedienLegende(file, vm);                  // Farb-Legende der Medien
         ExportSchriftfeld(file, meta);              // Titelblock
         ExportZeichnungsrahmen(file);               // ZULETZT — umschliesst alles
 
@@ -782,7 +782,7 @@ public sealed class DxfExportService
         AddColoredText(file, rightX, 145, h, platte ? "ZUL" : "ABL", LayerLabels, platte ? RgbZul : RgbAbl, platte ? ColorRed : ColorYellow);
     }
 
-    private static void ExportMedienLegende(DxfFile file)
+    private static void ExportMedienLegende(DxfFile file, SchemaViewModel vm)
     {
         // Farb-Legende oberhalb des Schemas (logisch negatives y), mittig — abseits der linken
         // Apparate-Legende (eigene linke Spalte) und der rechten Spur-/Sensorbereiche.
@@ -794,8 +794,18 @@ public sealed class DxfExportService
             ("Zuluft", RgbZul, ColorRed),
             ("Fortluft", RgbFol, (byte)30),
         };
-        AddText(file, x, -96, 4.0, "Medien", LayerLabels);
-        double y = -88;
+        double links = x - 6, rechts = x + lineLen + 75, oben = -100, unten = oben + 40;
+
+        // Steht dort ein Regler oder eine Signallinie, rückt die Legende darüber.
+        var belegt = vm.Regelkreise
+            .Select(r => new Rect(r.ReglerLeft, r.ReglerTop, ReglerW, ReglerH))
+            .Concat(vm.RegelkreisLinks.SelectMany(l => l.Points.Zip(l.Points.Skip(1), (a, b) => new Rect(a, b))))
+            .Where(r => r.Right > links && r.Left < rechts && r.Bottom > oben && r.Top < unten)
+            .ToList();
+        if (belegt.Count > 0) oben = belegt.Min(r => r.Top) - 8 - (unten - oben);
+
+        AddText(file, x, oben + 4, 4.0, "Medien", LayerLabels);
+        double y = oben + 12;
         foreach (var (text, rgb, aci) in rows)
         {
             file.Entities.Add(new DxfLine(new DxfPoint(x, FlipY(y - 1), 0), new DxfPoint(x + lineLen, FlipY(y - 1), 0))
@@ -805,7 +815,7 @@ public sealed class DxfExportService
         }
 
         // Rahmen um die Medien-Legende.
-        AddRectWpf(file, x - 6, -100, x + lineLen + 75, y - 4, LayerSchriftfeld);
+        AddRectWpf(file, links, oben, rechts, y - 4, LayerSchriftfeld);
     }
 
     // ── Regelkreise (Regler-Knoten + Signallinien) ────────────────────────
@@ -826,10 +836,16 @@ public sealed class DxfExportService
 
         foreach (var node in vm.Regelkreise)
         {
+            int before = file.Entities.Count;
             RenderSymbolEntities(file, node.ReglerSymbol,
                 new Rect(node.ReglerLeft, node.ReglerTop, ReglerW, ReglerH), LayerRegelung);
+            if (node.EingangRechts)
+                for (int i = before; i < file.Entities.Count; i++)
+                    MirrorEntityX(file.Entities[i], node.ReglerLeft + ReglerW / 2);
+
+            // Kürzel neben dem Eingangs-Dreieck
             if (!string.IsNullOrWhiteSpace(node.Kuerzel))
-                AddText(file, node.ReglerLeft + 9, node.ReglerTop + 12, 3.0, node.Kuerzel, LayerRegelung);
+                AddText(file, node.ReglerLeft + (node.EingangRechts ? 18 : 25), node.ReglerTop + 10.5, 3.0, node.Kuerzel, LayerRegelung);
         }
     }
 

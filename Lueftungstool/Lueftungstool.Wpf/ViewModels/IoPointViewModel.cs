@@ -86,9 +86,9 @@ public partial class IoPointViewModel : ObservableObject
 
     /// <summary>
     /// True for air-state DUCT sensors that sit on the line OUTSIDE the device housing and are
-    /// decoupled from the apparatus (temperature, humidity, airflow, air-quality, frost,
+    /// decoupled from the apparatus (temperature, humidity, airflow, duct pressure, air-quality, frost,
     /// thermostats/hygrostat — incl. outdoor/room). Device-specific monitors (differential-pressure
-    /// /pressure/rotation-speed/flow switches at filter/fan/rotor) are NOT duct sensors — they stay
+    /// /rotation-speed/flow switches at filter/fan/rotor) are NOT duct sensors — they stay
     /// AT their apparatus and follow it.
     /// </summary>
     public bool IsDuctSensor => IsDuctSensorType(Type);
@@ -112,6 +112,7 @@ public partial class IoPointViewModel : ObservableObject
     public static bool IsDuctSensorType(IoPointType type) => type is
         IoPointType.TemperatureSensor or
         IoPointType.HumiditySensor or
+        IoPointType.PressureSensor or
         IoPointType.AirflowSensor or
         IoPointType.OutdoorTemperatureSensor or
         IoPointType.RoomTemperatureSensor or
