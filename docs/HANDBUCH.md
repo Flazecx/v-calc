@@ -2573,7 +2573,7 @@ Liste.
 | «CO₂-Steuerung» | Erzeugt den CO₂-Sensor (AI) und das Kapitel «CO₂-Regelung». Mit einem Ventilator im Schema entsteht ein Stufenprogramm für das Register «Sequenzen». | – |
 | «Bedarfsgeführte Lüftung» | Keine I/O-Punkte. Mit einem Ventilator im Schema entsteht ein Stufenprogramm für das Register «Sequenzen». | – |
 | «Anwesenheitserkennung» | Erzeugt den Präsenzmelder (DI) und das Kapitel «Anwesenheitssteuerung». | – |
-| «WRG-Steuerung» | Nur wählbar mit Wärmerückgewinnung im Schema. Erzeugt die I/O-Punkte der Wärmerückgewinnung je nach Bauart. Das Kapitel «Wärmerückgewinnung» entsteht unabhängig davon. | – |
+| «WRG-Steuerung» | Nur wählbar mit Wärmerückgewinnung im Schema. Erzeugt die I/O-Punkte der Wärmerückgewinnung je nach Bauart. Beim Plattenwärmetauscher mit Häkchen «Frostschutz» im Schema gehört ein Fortlufttemperaturfühler (AI) dazu, der «FOL min» überwacht. Das Kapitel «Wärmerückgewinnung» entsteht unabhängig davon. | – |
 | «Frostschutzsteuerung» | Erzeugt vier I/O-Punkte. Das Kapitel «Frostschutz» hängt am Häkchen «Frostschutz» im Schema, siehe unten. | – |
 | «Brandfallsteuerung» | Erzeugt vier I/O-Punkte, das Kapitel «Brandfallsteuerung» und die Brandfall-Sequenz. Derselbe Schalter wie «Brandfallsteuerung aktiv» im Editor «Sicherheit». | – |
 | «Freigabe / Nachlauf» | Erzeugt zwei I/O-Punkte. Das Kapitel «Freigabe / Nachlauf» entsteht unabhängig davon. | – |
@@ -2851,7 +2851,8 @@ Die Symbole stehen dort, wo sie hingehören: am Apparat, Fühler auf dem Luftkan
 Geräts. Der Fühler für den Kanaldruck sitzt im Kanal seines Ventilators, der Fühler für die
 Luftqualität («Q») in der Abluft. Bei der Wärmerückgewinnung sitzt der Antrieb der Bypassklappe
 oder des Rotors auf dem Tauscher und das Regelventil des Kreislaufverbundsystems am Zwischenkreis.
-Der Druckwächter für den Vereisungsschutz greift links an der Fortluft und rechts an der Abluft ab.
+Der Druckwächter für den Vereisungsschutz greift links an der Fortluft und rechts an der Abluft ab;
+der Fühler für «FOL min» sitzt in der Fortluft nach dem Gerät.
 
 - Ein Symbol verschieben: mit der Maus ziehen. Rechtsklick, «Auto-Position» setzt es zurück.
   Druckwächter, die einen Apparat mit zwei Schenkeln überspannen, sind fest.

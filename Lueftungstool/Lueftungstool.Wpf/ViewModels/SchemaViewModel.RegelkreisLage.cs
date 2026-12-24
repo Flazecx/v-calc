@@ -263,7 +263,7 @@ public partial class SchemaViewModel
                 break;
 
             case Regelgroesse.Frostschutz: // Vereisungsschutz der Wärmerückgewinnung
-                Nimm(In(Medium.Fortluft, IoPointType.TemperatureSensor));
+                Nimm(IoPoints.Where(p => p.Type == IoPointType.TemperatureSensor && LuftwegDesFuehlers(p) == Medium.Fortluft));
                 break;
         }
         return fuehler;

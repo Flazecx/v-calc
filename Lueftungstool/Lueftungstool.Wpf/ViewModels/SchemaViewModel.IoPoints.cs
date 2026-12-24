@@ -287,7 +287,7 @@ public partial class SchemaViewModel
     /// Positioniert ALLE Fühler (Mess-/Wächter-Typen) auf ihrer Medien-Spur, AUSSERHALB des
     /// Gerät-Gehäuses (Housing) auf der Seite, auf der ihr Kanal liegt, je Spur gestapelt.
     /// Unabhängig von der Apparat-Position (folgt dem Apparat NICHT). Gerätelose Fühler (z. B.
-    /// Frostschutzthermostat) liegen auf der Zuluftspur, die Luftqualität auf der Abluftspur.
+    /// Frostschutzthermostat) haben ihren festen Luftweg (<see cref="LuftwegDesFuehlers"/>).
     /// </summary>
     internal void RebuildSensorPositions()
     {
@@ -303,15 +303,7 @@ public partial class SchemaViewModel
 
         (bool Left, double TrackY) KeyFor(IoPointViewModel p)
         {
-            var dev = p.AttachedDeviceId.HasValue
-                ? Devices.FirstOrDefault(x => x.Id == p.AttachedDeviceId.Value)
-                : null;
-            // Gerätelose Fühler gehören auf die Zuluft – ausser der Luftqualität: Was der Raum
-            // braucht, zeigt die Abluft.
-            var medium = dev?.Medium
-                ?? (AnlagenArt == AnlagenArt.NurAbluft
-                    || (p.Type == IoPointType.AirQualitySensor && AnlagenArt != AnlagenArt.NurZuluft)
-                        ? Medium.Abluft : Medium.Zuluft);
+            var medium = LuftwegDesFuehlers(p);
             bool left = IsUnitRightOf(medium);
             double trackY = GetLimit(medium).YLine;
             return (left, trackY);
@@ -486,12 +478,33 @@ public partial class SchemaViewModel
         if (ShowRegelkreise) UpdateRegelkreisGeometry();
     }
 
+    /// <summary>
+    /// Luftweg, in dem ein Fühler misst: der seines Apparats. Gerätelose Fühler gehören auf die
+    /// Zuluft – ausser der Luftqualität (was der Raum braucht, zeigt die Abluft) und der
+    /// Fortlufttemperatur nach der Wärmerückgewinnung.
+    /// </summary>
+    private Medium LuftwegDesFuehlers(IoPointViewModel p)
+    {
+        if (p.AttachedDeviceId is { } id && Devices.FirstOrDefault(d => d.Id == id) is { } apparat)
+            return apparat.Medium;
+
+        if (AnlagenArt != AnlagenArt.ZuUndAbluft)
+            return AnlagenArt == AnlagenArt.NurAbluft ? Medium.Abluft : Medium.Zuluft;
+
+        if (Kennung(p) == IoListGenerator.FortluftfuehlerWrg) return Medium.Fortluft;
+        return p.Type == IoPointType.AirQualitySensor ? Medium.Abluft : Medium.Zuluft;
+    }
+
+    /// <summary>Kennung des Datenpunkts, wie sie erzeugt wurde – auch wenn der Anwender sie überschrieben hat.</summary>
+    private string Kennung(IoPointViewModel p)
+        => IoList.FirstOrDefault(e => e.Id == p.IoEntryReferenceId)?.SourceKey ?? p.Name;
+
     /// <summary>Datenpunkt der Wärmerückgewinnung? Massgebend ist die Kennung, wie sie erzeugt wurde.</summary>
     private bool IsWrgPoint(IoPointViewModel p)
     {
         if (p.AttachedDeviceId.HasValue || p.IsDuctSensor || !WrgEnabled || WrgWidth <= 0) return false;
 
-        var kennung = IoList.FirstOrDefault(e => e.Id == p.IoEntryReferenceId)?.SourceKey ?? p.Name;
+        var kennung = Kennung(p);
         return kennung.StartsWith("A-WRG-", StringComparison.Ordinal)
                || kennung.StartsWith("B-WRG-", StringComparison.Ordinal);
     }

@@ -44,11 +44,15 @@ public static class IoListGenerator
         bool hasCo2Steuerung,
         bool hasAnwesenheit,
         bool hasWrgSteuerung = false,
-        WrgTyp? wrgTyp = null)
+        WrgTyp? wrgTyp = null,
+        bool hasFortluftBegrenzung = false)
         => Generate(
             rows.Select(r => new IoDeviceRow(r.DisplayName, r.DeviceId, r.Typ, r.RegelTyp)),
             hasFrostschutz, hasBrandfall, hasFreigabeNachlauf,
-            hasCo2Steuerung, hasAnwesenheit, hasWrgSteuerung, wrgTyp);
+            hasCo2Steuerung, hasAnwesenheit, hasWrgSteuerung, wrgTyp, hasFortluftBegrenzung);
+
+    /// <summary>Kennung des Fortluft-Temperaturfühlers der Wärmerückgewinnung (Messgrösse zu «FOL min»).</summary>
+    public const string FortluftfuehlerWrg = "B-WRG-TE";
 
     public static List<IoEntry> Generate(
         IEnumerable<IoDeviceRow> rows,
@@ -58,7 +62,8 @@ public static class IoListGenerator
         bool hasCo2Steuerung,
         bool hasAnwesenheit,
         bool hasWrgSteuerung = false,
-        WrgTyp? wrgTyp = null)
+        WrgTyp? wrgTyp = null,
+        bool hasFortluftBegrenzung = false)
     {
         var entries = new List<IoEntry>();
         int nr = 1;
@@ -156,7 +161,7 @@ public static class IoListGenerator
         currentDeviceId = null;
 
         if (hasWrgSteuerung && wrgTyp is not null)
-            AddWrgIo(wrgTyp.Value, Add);
+            AddWrgIo(wrgTyp.Value, hasFortluftBegrenzung, Add);
         if (hasFrostschutz)
             AddFrostschutzIo(Add);
         if (hasBrandfall)
@@ -430,7 +435,7 @@ public static class IoListGenerator
     /// Rotor → Drehzahl + Rotationswächter, Plattentauscher → Bypassklappe +
     /// Vereisungsschutz, KVS → Pumpe + Regelventil.
     /// </summary>
-    private static void AddWrgIo(WrgTyp typ, AddFunc add)
+    private static void AddWrgIo(WrgTyp typ, bool fortluftBegrenzung, AddFunc add)
     {
         switch (typ)
         {
@@ -447,6 +452,8 @@ public static class IoListGenerator
                 const string src = "WRG-Steuerung (Plattenwärmetauscher)";
                 add("A-WRG-YB", "Bypassklappe WRG", IoRichtung.Ausgang, IoSignalTyp.Analog, IoKategorie.Aktor, "WRG", "Stellantrieb 0–10 V (Leistungs-/Frostregelung)", sourceDescription: src);
                 add("B-WRG-PD", "Vereisungsschutz Differenzdruck", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "WRG", "Pressostat abluftseitig", SensorSubtype.DifferentialPressure, src);
+                if (fortluftBegrenzung)
+                    add(FortluftfuehlerWrg, "Fortlufttemperaturfühler", IoRichtung.Eingang, IoSignalTyp.Analog, IoKategorie.Sensor, "WRG", "nach der WRG, Begrenzung auf «FOL min»", SensorSubtype.Temperature, src);
                 break;
             }
             case WrgTyp.KVS:

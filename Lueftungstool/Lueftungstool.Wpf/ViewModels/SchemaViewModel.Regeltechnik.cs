@@ -513,13 +513,17 @@ public partial class SchemaViewModel
                 OnPropertyChanged(nameof(HatWrgKontext));
             }
 
-            // WRG-Zustand fliesst in Empfehlungen + WRG-I/O ein → ebenfalls Rebuild
-            if (e.PropertyName is nameof(WrgEnabled) or nameof(SelectedWrgTyp))
+            // WRG-Zustand fliesst in Empfehlungen + WRG-I/O ein → ebenfalls Rebuild. Mit dem
+            // Frostschutz kommt und geht der Fühler, der «FOL min» überwacht.
+            if (e.PropertyName is nameof(WrgEnabled) or nameof(SelectedWrgTyp) or nameof(FrostschutzEnabled))
             {
                 LastChangeTrigger = new ChangeTrigger(
-                    e.PropertyName == nameof(WrgEnabled)
-                        ? $"WRG {(WrgEnabled ? "aktiviert" : "deaktiviert")}"
-                        : $"WRG-Typ → {Utilities.ApparatUtilities.GetLabel(SelectedWrgTyp)}",
+                    e.PropertyName switch
+                    {
+                        nameof(WrgEnabled) => $"WRG {(WrgEnabled ? "aktiviert" : "deaktiviert")}",
+                        nameof(FrostschutzEnabled) => $"Frostschutz {(FrostschutzEnabled ? "aktiviert" : "deaktiviert")}",
+                        _ => $"WRG-Typ → {Utilities.ApparatUtilities.GetLabel(SelectedWrgTyp)}",
+                    },
                     ChangeTriggerKind.RegeltechnikToggle);
                 OnRegeltechnikStateChanged();
             }
@@ -838,7 +842,8 @@ public partial class SchemaViewModel
             hasCo2Steuerung: ReglCo2Steuerung,
             hasAnwesenheit: ReglAnwesenheit,
             hasWrgSteuerung: WrgEnabled && ReglWrgSteuerung,
-            wrgTyp: SelectedWrgTyp);
+            wrgTyp: SelectedWrgTyp,
+            hasFortluftBegrenzung: WrgFolMinWirksam);
 
         // Doppelte Mess-Fühler (Temperatur/Feuchte) im GLEICHEN Medium zu EINEM gemeinsamen Fühler
         // zusammenführen — z. B. der von Lufterhitzer UND Luftkühler erzeugte Zulufttemperaturfühler.

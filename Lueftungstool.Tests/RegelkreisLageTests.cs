@@ -253,11 +253,52 @@ public class RegelkreisLageTests
     }
 
     [Fact]
-    public void Vereisungsschutz_OhneFortluftfuehler_HatKeineErfundeneMesslinie()
+    public void Vereisungsschutz_MisstDieFortluftNachDerWrg()
     {
         var vm = Anlage("Platte");
+        var fuehler = vm.IoPoints.Single(p => p.Name == IoListGenerator.FortluftfuehlerWrg);
+
+        Assert.Equal(IoPointType.TemperatureSensor, fuehler.Type);
+        Assert.Equal(150, fuehler.CanvasTop + fuehler.RenderHeight, 1); // Fortluft: untere Spur …
+        Assert.True(fuehler.CanvasLeft + fuehler.RenderWidth <= vm.GeraetX); // … links vom Gerät
+        EndetAn(vm, "VereisungsschutzWrg", "Fortlufttemperaturfühler");
+        EndetAn(vm, "Taupunkt", "Zulufttemperaturfühler"); // unverändert in der Zuluft
+    }
+
+    [Fact]
+    public void Vereisungsschutz_FuehlerGeloescht_HatKeineErfundeneMesslinie()
+    {
+        var vm = Anlage("Platte");
+
+        vm.RemoveIoPoint(vm.IoPoints.Single(p => p.Name == IoListGenerator.FortluftfuehlerWrg));
+        vm.UpdateIoList();
+
+        Assert.DoesNotContain(vm.IoPoints, p => p.Name == IoListGenerator.FortluftfuehlerWrg);
         Assert.Contains(vm.Regelkreise, r => r.Key == "VereisungsschutzWrg");
         Assert.DoesNotContain(vm.RegelkreisLinks, l => l.Key == "VereisungsschutzWrg" && l.VomFuehler);
+    }
+
+    [Fact]
+    public void Fortluftfuehler_FolgtFolMin()
+    {
+        bool Da(SchemaViewModel s) => s.IoList.Any(e => e.SourceKey == IoListGenerator.FortluftfuehlerWrg);
+        var vm = Anlage("Platte");
+        Assert.True(Da(vm));
+
+        vm.FrostschutzEnabled = false;
+        Assert.False(Da(vm));
+        vm.FrostschutzEnabled = true;
+        Assert.True(Da(vm));
+
+        foreach (var typ in new[] { WrgTyp.Rotationswaermetauscher, WrgTyp.KVS })
+        {
+            vm.SelectedWrgTyp = typ; // «FOL min» wirkt nur beim Plattentauscher
+            Assert.False(Da(vm));
+        }
+        vm.SelectedWrgTyp = WrgTyp.Plattentauscher;
+        Assert.Single(vm.IoPoints, p => p.Name == IoListGenerator.FortluftfuehlerWrg);
+        vm.ReglWrgSteuerung = false;
+        Assert.False(Da(vm));
     }
 
     [Theory]
