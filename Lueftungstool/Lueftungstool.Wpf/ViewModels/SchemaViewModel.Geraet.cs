@@ -101,6 +101,25 @@ public partial class SchemaViewModel
         GeraetWidth = Math.Min(GeraetCanvasWidth - GeraetX, GeraetWidth + zuwachs);
     }
 
+    /// <summary>
+    /// Lässt das Gehäuse nach links mitwachsen, wenn auf einer Spur links des Geräts Apparate
+    /// dazukommen. Wie rechts nur, wenn es die Apparate vorher links umschloss.
+    /// </summary>
+    /// <param name="linksVorher">Linke Kante des äussersten Apparats vorher; <c>null</c> = es gab keinen.</param>
+    private void WeiteGeraetRahmenNachLinks(double? linksVorher)
+    {
+        if (GeraetWidth <= 0 || linksVorher is not { } vorher || GeraetX > vorher)
+            return;
+
+        double links = Math.Max(0, Devices.Min(d => d.X) - GeraetFitPadding);
+        if (links >= GeraetX)
+            return;
+
+        double rechts = GeraetX + GeraetWidth;
+        GeraetX = links;
+        GeraetWidth = rechts - links;
+    }
+
     /// <summary>Rahmen neu um die aktuelle Apparatekette legen (Button/Befehl).</summary>
     [RelayCommand]
     private void GeraetRahmenAutoFit() => InitGeraetRahmenDefault(force: true);

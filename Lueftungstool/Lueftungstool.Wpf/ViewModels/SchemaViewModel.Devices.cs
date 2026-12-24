@@ -65,6 +65,8 @@ public partial class SchemaViewModel
 
         var width = GetDeviceWidth(typ);
         var height = Config.SchemaLayout.GetDeviceHeight(typ);
+        double? linksVorher = Devices.Count > 0 ? Devices.Min(d => d.X) : null;
+        SchaffePlatzAmGeraet(medium, width);
         var dev = new DeviceViewModel(id, medium, name, GetNextXFor(medium, width), 0)
         {
             Typ = typ,
@@ -86,6 +88,7 @@ public partial class SchemaViewModel
         SnapDeviceToTrack(dev);
 
         Devices.Add(dev);
+        WeiteGeraetRahmenNachLinks(linksVorher);
 
         RequestSnap();
         RequestRecalc();
@@ -141,6 +144,8 @@ public partial class SchemaViewModel
         }
 
         RequestSnap();
+        if (options.ReplaceExisting)
+            InitGeraetRahmenDefault(force: true); // neue Kette, neuer Rahmen
         RequestRecalc();
         RebuildDerivedControlConcept();
         DevicesView?.Refresh();

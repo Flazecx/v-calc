@@ -227,6 +227,8 @@ public partial class SchemaViewModel
         }
 
         RequestSnap();
+        if (replaceExisting)
+            InitGeraetRahmenDefault(force: true); // neue Kette, neuer Rahmen
         RequestRecalc();
         RebuildDerivedControlConcept();
         DevicesView?.Refresh();

@@ -1358,7 +1358,8 @@ solange auf dem wegfallenden Luftweg noch Apparate oder Raumanschlüsse liegen.
    Schalldämpfer, dann der Filter. Unter «Apparat-Typ» lässt sich jede andere Art wählen; danach
    die Felder ausfüllen.
 3. Mit «OK» bestätigen. «Abbrechen» verwirft den neuen Apparat wieder. Der Apparat erhält den
-   nächsten freien Platz auf seinem Luftweg.
+   nächsten freien Platz auf seinem Luftweg. In der Aussen- und Fortluft ist das der Platz beim
+   Gerät; reicht er nicht, rücken die vorhandenen Apparate nach links.
 
 **Auswählen und bearbeiten:** Ein Klick wählt den Apparat (oranger Rand), ein Doppelklick öffnet
 den Dialog. Das Kontextmenü bietet «Bearbeiten…», «Löschen» und «IO hinzufügen».

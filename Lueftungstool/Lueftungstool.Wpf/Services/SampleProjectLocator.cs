@@ -44,6 +44,7 @@ public static class SampleProjectLocator
         "07cddf3a08f87ebc14ee3e38f293f624e0984cfdb3d0a1942026cf3831297ed0",
         "d92b173ccf8c96c550e771f957996d94fbc1c7379b0565c3995e4344faf9844f",
         "ac84e2eda31fbcdee2193ae4e00480441b2f3cc4759c6ef149141e459be1e2a8",
+        "852f121d992c4546114342ffec44fee9e9b0ae1199a0c183bcd5fa52767451af",
     };
 
     /// <summary>

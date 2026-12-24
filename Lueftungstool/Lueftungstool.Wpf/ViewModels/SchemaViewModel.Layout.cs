@@ -360,7 +360,47 @@ public partial class SchemaViewModel
         return PlaneNachruecken(medium, betroffene, x + breite);
     }
 
-    /// <summary>Erster Platz einer Spur: am linken Ende, aber nicht in der Zone der Wärmerückgewinnung.</summary>
+    /// <summary>
+    /// Schafft auf einer Spur links des Geräts Platz am Gerät: Dort stehen die Apparate am rechten
+    /// Ende der Spur, und neue kommen rechts dazu. Reicht der Platz nicht, rücken die vorhandenen
+    /// nach links – nur soweit nötig und in derselben Reihenfolge, die Rechnung ändert sich also nicht.
+    /// Ist die Spur voll oder steht ein Raumanschluss oder ein Umluft-Paar im Weg, bleibt alles stehen.
+    /// </summary>
+    private void SchaffePlatzAmGeraet(Medium medium, double breite)
+    {
+        if (!IsUnitRightOf(medium))
+            return;
+
+        var gap = Config.SchemaLayout.DeviceGap;
+        var lim = GetLimit(medium);
+        double grenze = lim.XMax - gap - breite - gap; // weiter rechts darf kein Apparat enden
+        var neueLagen = new List<(DeviceViewModel Apparat, double X)>();
+
+        foreach (var apparat in Devices.Where(d => d.Medium == medium)
+                     .OrderByDescending(d => d.X).ThenByDescending(d => d.Id))
+        {
+            double x = grenze - apparat.Width;
+            if (apparat.X <= x)
+                break; // ab hier ist Platz
+
+            bool raumanschlussImWeg = RoomLinks.Any(l => l.Medium == medium
+                && l.X < apparat.X && l.X + RoomLinkWidth + gap > x);
+            if (x < lim.XMin + gap || raumanschlussImWeg
+                || apparat.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff)
+                return;
+
+            neueLagen.Add((apparat, x));
+            grenze = x - gap;
+        }
+
+        foreach (var (apparat, x) in neueLagen)
+            apparat.X = x;
+    }
+
+    /// <summary>
+    /// Erster Platz einer Spur: gleich beim Gerät – links davon am rechten Ende der Spur, rechts
+    /// davon am linken, aber nicht in der Zone der Wärmerückgewinnung.
+    /// </summary>
     private double ErsterPlatz(Medium medium, double deviceWidth)
     {
         var gap = Config.SchemaLayout.DeviceGap;
@@ -370,7 +410,7 @@ public partial class SchemaViewModel
         double minX = lim.XMin + gap;
         double maxX = lim.XMax - deviceWidth - gap;
 
-        double start = minX;
+        double start = IsUnitRightOf(medium) ? maxX : minX;
         if (OverlapsWrgZone(start, deviceWidth, wrgGap))
             start = WrgX + WrgWidth + wrgGap;
 
@@ -407,7 +447,7 @@ public partial class SchemaViewModel
             .OrderBy(b => b.Links)
             .ToList();
 
-        // 1) Wenn noch keine Geräte: starte links, aber nicht in WRG-Zone
+        // 1) Wenn noch keine Geräte: starte am Gerät, aber nicht in WRG-Zone
         if (belegt.Count == 0)
             return ErsterPlatz(medium, deviceWidth);
 
