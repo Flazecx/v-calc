@@ -66,6 +66,8 @@ public partial class SchemaViewModel
         var width = GetDeviceWidth(typ);
         var height = Config.SchemaLayout.GetDeviceHeight(typ);
         double? linksVorher = Devices.Count > 0 ? Devices.Min(d => d.X) : null;
+        var lagenVorher = Devices.Select(d => (d, d.X)).ToList();
+        var rahmenVorher = (GeraetX, GeraetWidth);
         SchaffePlatzAmGeraet(medium, width);
         var dev = new DeviceViewModel(id, medium, name, GetNextXFor(medium, width), 0)
         {
@@ -93,7 +95,44 @@ public partial class SchemaViewModel
         RequestSnap();
         RequestRecalc();
 
+        _vorNeuemApparat = (dev, lagenVorher, rahmenVorher.GeraetX, rahmenVorher.GeraetWidth);
         LastAddedDevice = dev;
+    }
+
+    /// <summary>Lagen und Rahmen vor dem letzten Hinzufügen – für «Abbrechen» im Dialog des neuen Apparats.</summary>
+    private (DeviceViewModel Apparat, List<(DeviceViewModel Apparat, double X)> Lagen, double GeraetX, double GeraetWidth)? _vorNeuemApparat;
+
+    /// <summary>
+    /// Nimmt einen eben hinzugefügten Apparat wieder weg, weil sein Dialog abgebrochen wurde: Das
+    /// Schema steht danach wie vorher – auch die Apparate, die ihm Platz gemacht haben, und der
+    /// Rahmen. Kein Schritt für «Rückgängig», denn es ist nichts geschehen.
+    /// </summary>
+    public void VerwirfNeuenApparat(DeviceViewModel apparat)
+    {
+        var vorher = _vorNeuemApparat;
+        _vorNeuemApparat = null;
+        if (!Devices.Contains(apparat))
+            return;
+
+        if (ReferenceEquals(SelectedDevice, apparat))
+            SelectedDevice = null;
+        RemoveIoPointsForDevice(apparat.Id);
+        Devices.Remove(apparat);
+
+        if (vorher is { } v && ReferenceEquals(v.Apparat, apparat))
+        {
+            foreach (var (nachbar, x) in v.Lagen)
+                if (Devices.Contains(nachbar))
+                    nachbar.X = x;
+            GeraetX = v.GeraetX;
+            GeraetWidth = v.GeraetWidth;
+            if (apparat.Id == _nextId - 1)
+                _nextId--;
+        }
+
+        RequestSnap();
+        RequestRecalc();
+        DevicesView?.Refresh();
     }
     /// <summary>
     /// Wendet eine Anlagen-Vorlage (Schnellstart-Assistent) an: optionales Leeren

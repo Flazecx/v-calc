@@ -184,4 +184,38 @@ public class SchemaNachfuehrungTests
             vm.Devices.Select(d => (d.Id, d.X, d.Y, d.Width, d.Height)),
             geladen.Devices.Select(d => (d.Id, d.X, d.Y, d.Width, d.Height)));
     }
+
+    // ── Abbrechen nach «+» ──────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(Medium.Aussenluft)]
+    [InlineData(Medium.Zuluft)]
+    [InlineData(Medium.Abluft)]
+    [InlineData(Medium.Fortluft)]
+    public void NeuerApparatAbgebrochen_SchemaStehtWieVorher(Medium luftweg)
+    {
+        var vm = Anlage();
+        var lagen = vm.Devices.Select(d => (d.Id, d.X, d.Y)).ToList();
+        var rahmen = (vm.GeraetX, vm.GeraetWidth);
+        int punkte = vm.IoPoints.Count;
+
+        (luftweg switch
+        {
+            Medium.Aussenluft => vm.AddAulCommand,
+            Medium.Zuluft => vm.AddZulCommand,
+            Medium.Abluft => vm.AddAblCommand,
+            _ => vm.AddFolCommand,
+        }).Execute(null);
+        var neu = vm.LastAddedDevice!;
+        Assert.Equal(lagen.Count + 1, vm.Devices.Count);
+        if (luftweg is Medium.Aussenluft or Medium.Fortluft)
+            Assert.NotEqual(lagen, vm.Devices.Where(d => d != neu).Select(d => (d.Id, d.X, d.Y)).ToList()); // die Kette hat Platz gemacht
+
+        vm.VerwirfNeuenApparat(neu);
+
+        Assert.Equal(lagen, vm.Devices.Select(d => (d.Id, d.X, d.Y)).ToList());
+        Assert.Equal(rahmen, (vm.GeraetX, vm.GeraetWidth));
+        Assert.Equal(punkte, vm.IoPoints.Count);
+        Assert.False(vm.UndoCommand.CanExecute(null)); // nichts, was sich zurückholen liesse
+    }
 }

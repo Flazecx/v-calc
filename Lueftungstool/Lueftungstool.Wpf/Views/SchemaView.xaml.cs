@@ -365,12 +365,7 @@ public partial class SchemaView : UserControl
 
         // Wenn neu erstellt und abgebrochen: wieder entfernen
         if (isNew)
-        {
-            vm.SelectedDevice = device;
-            if (vm.RemoveSelectedCommand.CanExecute(null))
-                vm.RemoveSelectedCommand.Execute(null);
-            vm.DevicesView?.Refresh();
-        }
+            vm.VerwirfNeuenApparat(device);
     }
 
     private void Delete_Click(object sender, RoutedEventArgs e)
