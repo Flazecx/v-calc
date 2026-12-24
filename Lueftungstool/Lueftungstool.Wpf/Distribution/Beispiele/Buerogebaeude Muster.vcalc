@@ -1,7 +1,7 @@
 {
   "fileType": "Project",
   "version": 1,
-  "savedUtc": "2026-06-11T20:22:14.6423476Z",
+  "savedUtc": "2026-12-24T00:00:30.5825696Z",
   "anlagenhoehe_m": 0,
   "anlagenHoehe_m_text": "430",
   "volumenstrom_m3h_text": "4500",
@@ -10,6 +10,12 @@
   "anlagenStandort": "Z\u00FCrich",
   "klimaStation": "Z\u00FCrich-Kloten",
   "sachbearbeiter": "Beispiel",
+  "lccStrompreisChfPerKwh": null,
+  "lccWaermepreisChfPerKwh": null,
+  "lccBetrachtungszeitraumJahre": null,
+  "lccWrgMehrinvestitionChf": null,
+  "behaglichkeitEingaben": null,
+  "wrgVergleich": null,
   "geschosse": [
     {
       "geschoss": "EG",
@@ -20,6 +26,9 @@
       "lichteHoehe_m_text": "2.70"
     }
   ],
+  "revisionen": null,
+  "changeLog": null,
+  "vorblaetter": null,
   "wrgEnabled": false,
   "selectedWrgTyp": "plattentauscher",
   "wrgEpsT_text": "75",
@@ -32,6 +41,8 @@
   "globalSoundDevices": [],
   "manualSoundDevices": [],
   "soundGrenzwert": 0,
+  "soundRoom": null,
+  "soundOrder": null,
   "aulSommer": {
     "tc": "32",
     "rhPercent": "40"
@@ -52,7 +63,8 @@
   "nutzungsdaten": [],
   "rooms": [
     {
-      "roomId": "1ae0824aec894072921a8bbd672ed089",
+      "roomId": "9643c94508694c04bb6d13b771405b80",
+      "raumnummer": null,
       "name": "Empfang",
       "nutzung": "B\u00FCro",
       "geschoss": "EG",
@@ -90,15 +102,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "3dd846cf2c3d4ab78e09c071918873cd",
+      "roomId": "9fe3eeb132d64198a4679effbb7c6097",
+      "raumnummer": null,
       "name": "Grossraumb\u00FCro EG",
       "nutzung": "B\u00FCro",
       "geschoss": "EG",
@@ -136,15 +153,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "e818148439564d3793f93875d14a054b",
+      "roomId": "23c93fedaeb74bf881ff2a9199bc52c1",
+      "raumnummer": null,
       "name": "Sitzungszimmer 1",
       "nutzung": "Sitzungszimmer",
       "geschoss": "EG",
@@ -182,15 +204,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "d55ab1370b974bc6ab7a203572168735",
+      "roomId": "21471daabf1146198a3308510bd0b134",
+      "raumnummer": null,
       "name": "Cafeteria",
       "nutzung": "Restaurant",
       "geschoss": "EG",
@@ -228,15 +255,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "bcaaed6283ac44f2b4e9fc1eff874da3",
+      "roomId": "948e2d3a89cc4a80ae34e12be4a64146",
+      "raumnummer": null,
       "name": "WC EG",
       "nutzung": "WC",
       "geschoss": "EG",
@@ -274,15 +306,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "4f154c7efdfc488194228b58682c809c",
+      "roomId": "8d5fa0cb9b17439692178bb2b2127f6d",
+      "raumnummer": null,
       "name": "Korridor EG",
       "nutzung": "Verkehrsfl\u00E4che",
       "geschoss": "EG",
@@ -320,15 +357,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "261f18b4250d4a44b315824e467113f0",
+      "roomId": "f25d1ade8bfc437c88a5628a0a61c90e",
+      "raumnummer": null,
       "name": "Grossraumb\u00FCro OG",
       "nutzung": "B\u00FCro",
       "geschoss": "1.OG",
@@ -366,15 +408,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "686ba0a9ee9b4b24bce376d39c837df2",
+      "roomId": "a7248d4b74b64e47841299004391fc17",
+      "raumnummer": null,
       "name": "B\u00FCro Gesch\u00E4ftsleitung",
       "nutzung": "B\u00FCro",
       "geschoss": "1.OG",
@@ -412,15 +459,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "39ebc9b89e224e708f299a71583aa816",
+      "roomId": "21b348ac3ebd4f9c8b9085d9b3fe6c4c",
+      "raumnummer": null,
       "name": "Sitzungszimmer 2",
       "nutzung": "Sitzungszimmer",
       "geschoss": "1.OG",
@@ -458,15 +510,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "296ac3191a0f4d56899d60fc81aaf543",
+      "roomId": "78a384b24b1e4972bd8e57aac1079223",
+      "raumnummer": null,
       "name": "WC OG",
       "nutzung": "WC",
       "geschoss": "1.OG",
@@ -504,15 +561,20 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     },
     {
-      "roomId": "832b012e070945f1aff922c81459cca0",
+      "roomId": "7f05e07da22e4e6ab790fe34b4ed976b",
+      "raumnummer": null,
       "name": "Korridor OG",
       "nutzung": "Verkehrsfl\u00E4che",
       "geschoss": "1.OG",
@@ -550,26 +612,31 @@
       "overrideGP": false,
       "overrideDeltaT": false,
       "activityLevel": "sitzend",
+      "personenAktivitaet": null,
+      "notiz": null,
       "airQualityCategory": "category2",
       "sizingMethod": "manuell",
       "ventilationEffectiveness": 1,
       "outdoorAirFraction": 1,
       "transferAirflow_m3h": 0,
-      "transferTargetRoomId": null
+      "transferTargetRoomId": null,
+      "pressureOffsetAirflow_m3h": 0,
+      "wertestand": 0
     }
   ],
+  "bereiche": [],
   "anlagen": [
     {
-      "anlageId": "e1d80b9248c14f2cab54673c03a1312b",
+      "anlageId": "74fdd542e9c0480296c03fd995b31d8c",
       "name": "Anlage 01 B\u00FCro",
       "gleichzeitigkeit": 1,
       "assignedRoomIds": [
-        "1ae0824aec894072921a8bbd672ed089",
-        "3dd846cf2c3d4ab78e09c071918873cd",
-        "e818148439564d3793f93875d14a054b",
-        "261f18b4250d4a44b315824e467113f0",
-        "686ba0a9ee9b4b24bce376d39c837df2",
-        "39ebc9b89e224e708f299a71583aa816"
+        "9643c94508694c04bb6d13b771405b80",
+        "9fe3eeb132d64198a4679effbb7c6097",
+        "23c93fedaeb74bf881ff2a9199bc52c1",
+        "f25d1ade8bfc437c88a5628a0a61c90e",
+        "a7248d4b74b64e47841299004391fc17",
+        "21b348ac3ebd4f9c8b9085d9b3fe6c4c"
       ],
       "schema": {
         "wrgEnabled": true,
@@ -580,23 +647,35 @@
         "frostschutzEnabled": true,
         "frostLimit_C_text": "3.0",
         "showDeviceTextOnBlocks": false,
+        "anlagenArt": "zuUndAbluft",
         "hxShowOccupantLoad": false,
+        "geraetRahmenVisible": true,
+        "geraetX": 28,
+        "geraetY": -62,
+        "geraetWidth": 1000,
+        "geraetHeight": 262,
         "devices": [
           {
             "id": 1,
             "medium": "aussenluft",
-            "typ": "ventilator",
-            "name": "Ventilator",
+            "typ": "wetterschutzgitter",
+            "name": "Wetterschutzgitter",
             "x": 52,
-            "y": 23,
-            "width": 60,
-            "height": 54,
+            "y": 18,
+            "width": 18,
+            "height": 64,
             "params": {
-              "eta": "60"
+              "vdot_m3h": "",
+              "velocity_ms": "2.5",
+              "free_area_factor": "0.55",
+              "shape": "Rechteckig",
+              "preferred_width_m": "",
+              "dp_Pa": "20"
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -626,19 +705,20 @@
           },
           {
             "id": 2,
-            "medium": "zuluft",
-            "typ": "ventilator",
-            "name": "Ventilator",
-            "x": 552,
-            "y": 123,
-            "width": 60,
-            "height": 54,
+            "medium": "aussenluft",
+            "typ": "schalldaempfer",
+            "name": "Schalld\u00E4mpfer",
+            "x": 82,
+            "y": 14,
+            "width": 18,
+            "height": 72,
             "params": {
-              "eta": "60"
+              "dp_Pa": "30"
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -659,28 +739,31 @@
             "activeSummer": true,
             "activeWinter": true,
             "includePressure": true,
-            "includeSound": false,
+            "includeSound": true,
             "soundMode": "erzeugung",
             "soundIsSource": false,
-            "soundIsDamper": false,
+            "soundIsDamper": true,
             "soundCount": 1,
             "regelTyp": null
           },
           {
             "id": 3,
-            "medium": "abluft",
-            "typ": "ventilator",
-            "name": "Ventilator",
-            "x": 552,
-            "y": 23,
-            "width": 60,
-            "height": 54,
+            "medium": "aussenluft",
+            "typ": "filter",
+            "name": "Filter",
+            "x": 112,
+            "y": 14,
+            "width": 36,
+            "height": 72,
             "params": {
-              "eta": "60"
+              "dp_Pa": "100",
+              "bauart": "Feinstaubfilter",
+              "klasse": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -710,19 +793,254 @@
           },
           {
             "id": 4,
-            "medium": "fortluft",
+            "medium": "zuluft",
             "typ": "ventilator",
             "name": "Ventilator",
-            "x": 52,
-            "y": 123,
-            "width": 60,
-            "height": 54,
+            "x": 822,
+            "y": 122,
+            "width": 56,
+            "height": 56,
             "params": {
-              "eta": "60"
+              "eta": "60",
+              "fan_waerme": "rechnen",
+              "antrieb": "Frequenzumrichter (FU)"
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": "Drehzahlregelung"
+          },
+          {
+            "id": 5,
+            "medium": "zuluft",
+            "typ": "lufterhitzer",
+            "name": "Lufterhitzer",
+            "x": 890,
+            "y": 114,
+            "width": 36,
+            "height": 72,
+            "params": {
+              "dp_Pa": "80",
+              "t_out": "21",
+              "tw_vl": "40",
+              "tw_rl": "30",
+              "cp_medium": "",
+              "rho_medium": "",
+              "hydraulic_circuit": ""
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": false,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": "Einfache Zulufttemperaturregelung"
+          },
+          {
+            "id": 6,
+            "medium": "zuluft",
+            "typ": "luftkuehler",
+            "name": "Luftk\u00FChler",
+            "x": 938,
+            "y": 114,
+            "width": 36,
+            "height": 72,
+            "params": {
+              "dp_Pa": "80",
+              "t_surface": "10",
+              "eps": "70",
+              "tw_vl": "6",
+              "tw_rl": "12",
+              "cp_medium": "",
+              "rho_medium": "",
+              "hydraulic_circuit": ""
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": false,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": "Einfache Zulufttemperaturregelung"
+          },
+          {
+            "id": 7,
+            "medium": "zuluft",
+            "typ": "schalldaempfer",
+            "name": "Schalld\u00E4mpfer",
+            "x": 986,
+            "y": 114,
+            "width": 18,
+            "height": 72,
+            "params": {
+              "dp_Pa": "30"
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": true,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": true,
+            "soundCount": 1,
+            "regelTyp": null
+          },
+          {
+            "id": 8,
+            "medium": "abluft",
+            "typ": "ventilator",
+            "name": "Ventilator",
+            "x": 822,
+            "y": 22,
+            "width": 56,
+            "height": 56,
+            "params": {
+              "eta": "60",
+              "fan_waerme": "rechnen",
+              "antrieb": "Frequenzumrichter (FU)"
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": "Drehzahlregelung"
+          },
+          {
+            "id": 9,
+            "medium": "abluft",
+            "typ": "filter",
+            "name": "Filter",
+            "x": 890,
+            "y": 14,
+            "width": 36,
+            "height": 72,
+            "params": {
+              "dp_Pa": "100",
+              "bauart": "Feinstaubfilter",
+              "klasse": ""
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -749,6 +1067,92 @@
             "soundIsDamper": false,
             "soundCount": 1,
             "regelTyp": null
+          },
+          {
+            "id": 10,
+            "medium": "fortluft",
+            "typ": "regenhut",
+            "name": "Regenhut",
+            "x": 52,
+            "y": 114,
+            "width": 36,
+            "height": 72,
+            "params": {
+              "dp_Pa": "20"
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": null
+          },
+          {
+            "id": 11,
+            "medium": "fortluft",
+            "typ": "schalldaempfer",
+            "name": "Schalld\u00E4mpfer",
+            "x": 100,
+            "y": 114,
+            "width": 18,
+            "height": 72,
+            "params": {
+              "dp_Pa": "30"
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": true,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": true,
+            "soundCount": 1,
+            "regelTyp": null
           }
         ],
         "globalSoundDevices": [
@@ -764,24 +1168,33 @@
             "params": {
               "lw_63": "",
               "il_63": "",
+              "lwe_63": "",
               "lw_125": "",
               "il_125": "",
+              "lwe_125": "",
               "lw_250": "",
               "il_250": "",
+              "lwe_250": "",
               "lw_500": "",
               "il_500": "",
+              "lwe_500": "",
               "lw_1000": "",
               "il_1000": "",
+              "lwe_1000": "",
               "lw_2000": "",
               "il_2000": "",
+              "lwe_2000": "",
               "lw_4000": "",
               "il_4000": "",
+              "lwe_4000": "",
               "lw_8000": "",
-              "il_8000": ""
+              "il_8000": "",
+              "lwe_8000": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -821,24 +1234,33 @@
             "params": {
               "lw_63": "",
               "il_63": "",
+              "lwe_63": "",
               "lw_125": "",
               "il_125": "",
+              "lwe_125": "",
               "lw_250": "",
               "il_250": "",
+              "lwe_250": "",
               "lw_500": "",
               "il_500": "",
+              "lwe_500": "",
               "lw_1000": "",
               "il_1000": "",
+              "lwe_1000": "",
               "lw_2000": "",
               "il_2000": "",
+              "lwe_2000": "",
               "lw_4000": "",
               "il_4000": "",
+              "lwe_4000": "",
               "lw_8000": "",
-              "il_8000": ""
+              "il_8000": "",
+              "lwe_8000": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -878,24 +1300,33 @@
             "params": {
               "lw_63": "",
               "il_63": "",
+              "lwe_63": "",
               "lw_125": "",
               "il_125": "",
+              "lwe_125": "",
               "lw_250": "",
               "il_250": "",
+              "lwe_250": "",
               "lw_500": "",
               "il_500": "",
+              "lwe_500": "",
               "lw_1000": "",
               "il_1000": "",
+              "lwe_1000": "",
               "lw_2000": "",
               "il_2000": "",
+              "lwe_2000": "",
               "lw_4000": "",
               "il_4000": "",
+              "lwe_4000": "",
               "lw_8000": "",
-              "il_8000": ""
+              "il_8000": "",
+              "lwe_8000": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -935,24 +1366,33 @@
             "params": {
               "lw_63": "",
               "il_63": "",
+              "lwe_63": "",
               "lw_125": "",
               "il_125": "",
+              "lwe_125": "",
               "lw_250": "",
               "il_250": "",
+              "lwe_250": "",
               "lw_500": "",
               "il_500": "",
+              "lwe_500": "",
               "lw_1000": "",
               "il_1000": "",
+              "lwe_1000": "",
               "lw_2000": "",
               "il_2000": "",
+              "lwe_2000": "",
               "lw_4000": "",
               "il_4000": "",
+              "lwe_4000": "",
               "lw_8000": "",
-              "il_8000": ""
+              "il_8000": "",
+              "lwe_8000": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -983,6 +1423,15 @@
         ],
         "manualSoundDevices": [],
         "soundGrenzwert": 35,
+        "soundRoom": {
+          "volume_m3": 60,
+          "outletCount": 1,
+          "outletDiameter_mm": 160,
+          "distance_m": 2,
+          "directivityQ": 2,
+          "meanAlpha": 0.15
+        },
+        "soundOrder": {},
         "ductLoss": {
           "airTempC": 20,
           "kinematicViscosityMm2s": 15.06092060862918,
@@ -999,7 +1448,10 @@
               "roughnessMm": 0.15,
               "lengthM": 0,
               "zetaSum": 0,
-              "deviceDpPa": 0
+              "deviceDpPa": 0,
+              "label": "",
+              "isFromLeitungsnetz": false,
+              "autoVdot": true
             }
           ],
           "exhaust": [
@@ -1014,10 +1466,15 @@
               "roughnessMm": 0.15,
               "lengthM": 0,
               "zetaSum": 0,
-              "deviceDpPa": 0
+              "deviceDpPa": 0,
+              "label": "",
+              "isFromLeitungsnetz": false,
+              "autoVdot": true
             }
           ],
           "wrgDpPa": 0,
+          "includeApparate": true,
+          "autoViscosity": true,
           "hydraulicSupply": [],
           "hydraulicExhaust": []
         },
@@ -1026,23 +1483,338 @@
         "floorPlanOffsetX": 0,
         "floorPlanOffsetY": 0,
         "floorPlanOpacity": 0.3,
+        "floorPlanVisible": false,
         "energyOperatingHoursPerA": 6000,
+        "energyHdd_KdPerA": 3400,
         "energyEtaFanPercent": 65,
         "energyEtaMotorPercent": 90,
+        "energyEtaJeVentilator": true,
+        "energyOwnVdotSupply_m3h": null,
+        "energyOwnVdotExhaust_m3h": null,
+        "energyOwnDpSupply_Pa": null,
+        "energyOwnDpExhaust_Pa": null,
+        "energyOwnWrgEpsT_Percent": null,
+        "energyOwnEtaSupply_Percent": null,
+        "energyOwnEtaExhaust_Percent": null,
         "reglNachtAuskuehlung": false,
         "reglCo2Steuerung": true,
-        "reglVav": false,
+        "reglVav": true,
         "reglKvr": false,
         "reglWrgSteuerung": true,
         "reglFrostschutzSteuerung": true,
         "reglBedarfsgefuehrt": false,
         "reglAnwesenheit": false,
+        "reglBetriebsart": "Betriebsprogramm",
         "reglBrandfall": false,
         "reglFreigabeNachlauf": false,
         "roomLinks": [],
         "ioPoints": [
           {
-            "id": "7cf6a7dc-9454-402c-b7e1-083d84d9cd42",
+            "id": "2a8aa641-0313-46e3-9440-af0531234486",
+            "name": "Filt-1-PD",
+            "type": "differentialPressureSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 3,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "5a4b0b6b-a661-4eab-b62f-2612a28d1272",
+            "funktion": "Differenzdruckw\u00E4chter Filter",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "edb7e70d-c506-4a24-9e1c-17a2825a8633",
+            "name": "Vent-(ZUL4-PD",
+            "type": "differentialPressureSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "2bf87ec4-386e-4374-948e-35201dc00285",
+            "funktion": "Differenzdruckw\u00E4chter Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "d04bc777-ba7e-4283-a3a6-74b5628117c4",
+            "name": "Vent-(ZUL4-REV",
+            "type": "repairSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "274784a8-5413-4964-8cad-dea58a52b908",
+            "funktion": "Revisionsschalter Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "1ff5c0fd-afe2-42c7-992f-a13648e62886",
+            "name": "Vent-(ZUL4-XQ",
+            "type": "operatingIndicator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "1fa6a7d7-d914-4409-b4aa-c084534d15c2",
+            "funktion": "Betriebsmeldung Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "9d4c3c44-a401-43b9-91f0-b7afb65ecc89",
+            "name": "Vent-(ZUL4-SF",
+            "type": "fanFault",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "f094a3ff-8111-4de8-ac66-22c0ddfb3e3b",
+            "funktion": "St\u00F6rmeldung Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "f406d158-0307-45d2-bbe9-948871cb4ef9",
+            "name": "Vent-(ZUL4-YQ",
+            "type": "fanEnable",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "DO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "1dd497df-4feb-4ae7-9d15-3f0261a7dc02",
+            "funktion": "Freigabe Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "af2cdeb1-5ee4-4c50-b741-72c67c9417d4",
+            "name": "Vent-(ZUL4-YF",
+            "type": "frequencyConverter",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "58853b5a-c32c-43b4-bea2-f7d70bd61bcc",
+            "funktion": "Frequenzumrichter",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "290db5ed-1f98-422f-aeb4-8bb82a6b5f60",
+            "name": "Luft-(ZUL5-TE",
+            "type": "temperatureSensor",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 5,
+            "placement": "afterDevice",
+            "signalType": "AI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "fc768938-fa23-4793-8113-30891cc6c847",
+            "funktion": "Zulufttemperaturf\u00FChler",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "e73f888f-507e-4d30-8835-cfa576355ba1",
+            "name": "Luft-(ZUL5-YH",
+            "type": "valveActuator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 5,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "aa4231d8-b731-406f-81b9-e8db9bbdea4b",
+            "funktion": "Heizventil",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "a30c4af2-fd30-460b-bfaa-596469db5d4f",
+            "name": "Luft-(ZUL6-YC",
+            "type": "valveActuator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 6,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "acac8c7b-ea54-4495-93c1-3138923c64db",
+            "funktion": "K\u00FChlventil",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "e8b1f03b-5a84-4811-8607-646cb8625c14",
+            "name": "Vent-(ABL8-PD",
+            "type": "differentialPressureSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 8,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "455b2c2c-1288-4a94-be8f-a8041df8f900",
+            "funktion": "Differenzdruckw\u00E4chter Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "3c29f82e-e72e-4bf8-b3a7-1d2fec5e9adf",
+            "name": "Vent-(ABL8-REV",
+            "type": "repairSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 8,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "90d62783-e194-45bc-8f71-362b372260d3",
+            "funktion": "Revisionsschalter Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "c254c79a-bf29-4808-ade6-688d138e3f35",
+            "name": "Vent-(ABL8-XQ",
+            "type": "operatingIndicator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 8,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "274b19b7-aca0-4c69-8a0c-37fea6ebdbb8",
+            "funktion": "Betriebsmeldung Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "88a99529-d7e5-4f17-a312-edf9fb56ffad",
+            "name": "Vent-(ABL8-SF",
+            "type": "fanFault",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 8,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "ef1eff70-8243-470b-85be-8e5d1919f8b5",
+            "funktion": "St\u00F6rmeldung Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "d9e2bade-472e-4417-8ea9-c14268725873",
+            "name": "Vent-(ABL8-YQ",
+            "type": "fanEnable",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 8,
+            "placement": "above",
+            "signalType": "DO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "f65949d1-8eaf-4053-bb21-0c074d1d60bf",
+            "funktion": "Freigabe Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "9ebb6fc4-7230-4a5d-9de4-8a57a13febc4",
+            "name": "Vent-(ABL8-YF",
+            "type": "frequencyConverter",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 8,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "b5a1fa6b-0a73-410c-8c5e-0b7a11733bbb",
+            "funktion": "Frequenzumrichter",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "ab8e5ce3-7e03-4cb3-8c4d-0c7355f08faa",
+            "name": "Filt-2-PD",
+            "type": "differentialPressureSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 9,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "956b3be7-8b93-43dc-a0a5-5e34665c6e83",
+            "funktion": "Differenzdruckw\u00E4chter Filter",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "8fc2b983-5309-44d8-9771-caa9c0672754",
+            "name": "A-WRG-YB",
+            "type": "valveActuator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": null,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "2d1efa7e-63a0-4f35-9779-ef5f62cec1a2",
+            "funktion": "Bypassklappe WRG",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "ff882d39-9cbb-472f-a5fc-664c688f841d",
+            "name": "B-WRG-PD",
+            "type": "differentialPressureSensor",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": null,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "c22d6a62-c57a-46ed-83f1-922bd96ddfc5",
+            "funktion": "Vereisungsschutz Differenzdruck",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "89dee35a-4751-49d8-869d-8e62d3017021",
             "name": "B-FT",
             "type": "frostProtectionThermostat",
             "attachedComponentId": null,
@@ -1051,11 +1823,14 @@
             "signalType": "DI",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "dbf04757-d683-411f-8bcd-136e95b5a2eb",
-            "funktion": "Frostschutzthermostat"
+            "ioEntryReferenceId": "d67c92dd-a7d5-4492-84ba-403d08bbe7c9",
+            "funktion": "Frostschutzthermostat",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           },
           {
-            "id": "b9d5bbc6-5d9d-440a-ad9b-13608fe5139d",
+            "id": "e4cadd92-1e75-4107-9eb7-4355c3d0ce5e",
             "name": "B-FW",
             "type": "temperatureSensor",
             "attachedComponentId": null,
@@ -1064,11 +1839,14 @@
             "signalType": "AI",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "6b5dbf2a-2c36-46de-ae58-5ad85d7f9a8f",
-            "funktion": "Frostschutzw\u00E4chter Wasser"
+            "ioEntryReferenceId": "171b0cc8-decd-426b-8a37-152bb3224c39",
+            "funktion": "Frostschutzw\u00E4chter Wasser",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           },
           {
-            "id": "f24a9281-97d9-4957-8633-53078dee0384",
+            "id": "7ba66ae7-034d-4861-8b21-dd2f4625a31b",
             "name": "A-FSM",
             "type": "fanFault",
             "attachedComponentId": null,
@@ -1077,11 +1855,14 @@
             "signalType": "DO",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "161e61fc-f95e-4355-bf1c-cee0d0166d5d",
-            "funktion": "Frostschutzst\u00F6rmeldung"
+            "ioEntryReferenceId": "fd882f24-35e1-4027-bcf3-9e6c842ccae9",
+            "funktion": "Frostschutzst\u00F6rmeldung",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           },
           {
-            "id": "67fcafd3-1717-441e-a4a1-422209e26f52",
+            "id": "a564be96-8522-4d0b-be4e-9acfb5b54c56",
             "name": "A-FVL",
             "type": "fanEnable",
             "attachedComponentId": null,
@@ -1090,11 +1871,14 @@
             "signalType": "DO",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "a1a2c262-880e-4c1c-86b0-444727ae99a6",
-            "funktion": "Verriegelung Ventilator (Frost)"
+            "ioEntryReferenceId": "43e2a42f-0579-4428-9511-c643f655932b",
+            "funktion": "Verriegelung Ventilator (Frost)",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           },
           {
-            "id": "30a44731-a9cd-41da-8171-8603a623715a",
+            "id": "b781ca93-512e-4b39-9e82-bd27ef168775",
             "name": "B-CO2",
             "type": "airflowSensor",
             "attachedComponentId": null,
@@ -1103,14 +1887,18 @@
             "signalType": "AI",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "eac1b271-6b91-4826-831a-6d6205a53f0f",
-            "funktion": "CO\u2082-Sensor"
+            "ioEntryReferenceId": "c15ee9bf-7bb1-46f8-b11a-71c5cdc90dc7",
+            "funktion": "CO\u2082-Sensor",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           }
         ],
         "deactivatedIoEntryTags": [],
         "ioPointOverrides": [],
         "manualIoEntries": [],
         "textBlockOverrides": [],
+        "manualTextBlocks": [],
         "controlConcept": {
           "operatingMode": {
             "aus": true,
@@ -1129,13 +1917,13 @@
             "abluftventilatorEnabled": true,
             "wrgEnabled": true,
             "wrgTyp": "plattenwaermetauscher",
-            "heizregisterEnabled": false,
-            "kuehlregisterEnabled": false,
+            "heizregisterEnabled": true,
+            "kuehlregisterEnabled": true,
             "befeuchterEnabled": false,
             "entfeuchtungEnabled": false,
             "umluftEnabled": false,
             "bypassEnabled": false,
-            "vavEnabled": false,
+            "vavEnabled": true,
             "kvrEnabled": false,
             "co2RegelungEnabled": true,
             "druckregelungEnabled": false,
@@ -1149,7 +1937,8 @@
             "revisionsschalterEnabled": true,
             "ventilatorstoerungEnabled": true,
             "filteralarmEnabled": true,
-            "froststrategie": "ventilatorAus"
+            "froststrategie": "ventilatorAus",
+            "wrgFolMin_C": 3
           },
           "setpoints": {
             "sollZulufttemperaturHeizen": 20,
@@ -1256,7 +2045,8 @@
                 "supplyAirflow_m3h": 1000,
                 "extractAirflow_m3h": 1000
               }
-            ]
+            ],
+            "luftmengenFolgenAuslegung": true
           },
           "wrgSequence": {
             "wrgTyp": "plattenwaermetauscher",
@@ -1267,12 +2057,31 @@
             "bypassEnabled": true,
             "bypassUmschaltpunkt_C": 18,
             "freigabeNachAussentemperatur": true,
-            "freigabeGrenzwert_C": 18,
-            "frostschutzIntegration": true,
-            "minAussentemperaturFrost_C": -5
+            "freigabeGrenzwert_C": 18
           },
-          "heaterSequence": null,
-          "coolerSequence": null,
+          "heaterSequence": {
+            "medium": "wasser",
+            "sollwertZuluft_C": 20,
+            "kaskadenregelungEnabled": false,
+            "wrgVorrangEnabled": true,
+            "freigabeNachAussentemperatur": true,
+            "freigabeGrenzwert_C": 16,
+            "frostschutzEnabled": true,
+            "froststrategie": "ventilatorAus",
+            "frostGrenzwert_C": 5,
+            "vorlauftemperaturMax_C": 80
+          },
+          "coolerSequence": {
+            "medium": "wasser",
+            "sollwertZuluft_C": 18,
+            "kaskadenregelungEnabled": false,
+            "freeCoolingVorrangEnabled": false,
+            "umschaltpunktAussen_C": 22,
+            "minZulufttemperatur_C": 14,
+            "taupunktbegrenzungEnabled": true,
+            "taupunktGrenzwert_C": 12,
+            "vorlauftemperaturMin_C": 6
+          },
           "humidifierSequence": null,
           "safetySequence": {
             "frostschutzEnabled": true,
@@ -1288,7 +2097,8 @@
             "nachlaufzeit_min": 15,
             "vorlaufEnabled": false,
             "vorlaufzeit_min": 5
-          }
+          },
+          "regelkreisSollwerte": []
         }
       },
       "anlageInfo": {
@@ -1300,18 +2110,22 @@
       "inbetriebnahme": null,
       "manualMaterialPositions": null,
       "importedMaterialPositions": null,
-      "tenderPositions": null
+      "tenderPositions": null,
+      "funktionsbeschriebFreitext": null,
+      "leitungsnetz": null,
+      "schaltschrank": null,
+      "wartungsdokument": null
     },
     {
-      "anlageId": "c8bba2598fe145888e913f06949b1a72",
+      "anlageId": "3b185f233d0a446989b67c765d1c4cb6",
       "name": "Anlage 02 Gastro/Nebenr\u00E4ume",
       "gleichzeitigkeit": 1,
       "assignedRoomIds": [
-        "d55ab1370b974bc6ab7a203572168735",
-        "bcaaed6283ac44f2b4e9fc1eff874da3",
-        "4f154c7efdfc488194228b58682c809c",
-        "296ac3191a0f4d56899d60fc81aaf543",
-        "832b012e070945f1aff922c81459cca0"
+        "21471daabf1146198a3308510bd0b134",
+        "948e2d3a89cc4a80ae34e12be4a64146",
+        "8d5fa0cb9b17439692178bb2b2127f6d",
+        "78a384b24b1e4972bd8e57aac1079223",
+        "7f05e07da22e4e6ab790fe34b4ed976b"
       ],
       "schema": {
         "wrgEnabled": true,
@@ -1322,23 +2136,35 @@
         "frostschutzEnabled": true,
         "frostLimit_C_text": "3.0",
         "showDeviceTextOnBlocks": false,
+        "anlagenArt": "zuUndAbluft",
         "hxShowOccupantLoad": false,
+        "geraetRahmenVisible": true,
+        "geraetX": 28,
+        "geraetY": -62,
+        "geraetWidth": 952,
+        "geraetHeight": 262,
         "devices": [
           {
             "id": 1,
             "medium": "aussenluft",
-            "typ": "ventilator",
-            "name": "Ventilator",
+            "typ": "wetterschutzgitter",
+            "name": "Wetterschutzgitter",
             "x": 52,
-            "y": 23,
-            "width": 60,
-            "height": 54,
+            "y": 18,
+            "width": 18,
+            "height": 64,
             "params": {
-              "eta": "60"
+              "vdot_m3h": "",
+              "velocity_ms": "2.5",
+              "free_area_factor": "0.55",
+              "shape": "Rechteckig",
+              "preferred_width_m": "",
+              "dp_Pa": "20"
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -1368,19 +2194,20 @@
           },
           {
             "id": 2,
-            "medium": "zuluft",
-            "typ": "ventilator",
-            "name": "Ventilator",
-            "x": 552,
-            "y": 123,
-            "width": 60,
-            "height": 54,
+            "medium": "aussenluft",
+            "typ": "schalldaempfer",
+            "name": "Schalld\u00E4mpfer",
+            "x": 82,
+            "y": 14,
+            "width": 18,
+            "height": 72,
             "params": {
-              "eta": "60"
+              "dp_Pa": "30"
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -1401,28 +2228,31 @@
             "activeSummer": true,
             "activeWinter": true,
             "includePressure": true,
-            "includeSound": false,
+            "includeSound": true,
             "soundMode": "erzeugung",
             "soundIsSource": false,
-            "soundIsDamper": false,
+            "soundIsDamper": true,
             "soundCount": 1,
             "regelTyp": null
           },
           {
             "id": 3,
-            "medium": "abluft",
-            "typ": "ventilator",
-            "name": "Ventilator",
-            "x": 552,
-            "y": 23,
-            "width": 60,
-            "height": 54,
+            "medium": "aussenluft",
+            "typ": "filter",
+            "name": "Filter",
+            "x": 112,
+            "y": 14,
+            "width": 36,
+            "height": 72,
             "params": {
-              "eta": "60"
+              "dp_Pa": "100",
+              "bauart": "Feinstaubfilter",
+              "klasse": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -1452,19 +2282,204 @@
           },
           {
             "id": 4,
-            "medium": "fortluft",
+            "medium": "zuluft",
             "typ": "ventilator",
             "name": "Ventilator",
-            "x": 52,
-            "y": 123,
-            "width": 60,
-            "height": 54,
+            "x": 822,
+            "y": 122,
+            "width": 56,
+            "height": 56,
             "params": {
-              "eta": "60"
+              "eta": "60",
+              "fan_waerme": "rechnen",
+              "antrieb": "Frequenzumrichter (FU)"
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": "Drehzahlregelung"
+          },
+          {
+            "id": 5,
+            "medium": "zuluft",
+            "typ": "lufterhitzer",
+            "name": "Lufterhitzer",
+            "x": 890,
+            "y": 114,
+            "width": 36,
+            "height": 72,
+            "params": {
+              "dp_Pa": "80",
+              "t_out": "21",
+              "tw_vl": "40",
+              "tw_rl": "30",
+              "cp_medium": "",
+              "rho_medium": "",
+              "hydraulic_circuit": ""
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": false,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": "Einfache Zulufttemperaturregelung"
+          },
+          {
+            "id": 6,
+            "medium": "zuluft",
+            "typ": "schalldaempfer",
+            "name": "Schalld\u00E4mpfer",
+            "x": 938,
+            "y": 114,
+            "width": 18,
+            "height": 72,
+            "params": {
+              "dp_Pa": "30"
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": true,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": true,
+            "soundCount": 1,
+            "regelTyp": null
+          },
+          {
+            "id": 7,
+            "medium": "abluft",
+            "typ": "ventilator",
+            "name": "Ventilator",
+            "x": 822,
+            "y": 22,
+            "width": 56,
+            "height": 56,
+            "params": {
+              "eta": "60",
+              "fan_waerme": "rechnen",
+              "antrieb": "Frequenzumrichter (FU)"
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": "Drehzahlregelung"
+          },
+          {
+            "id": 8,
+            "medium": "abluft",
+            "typ": "filter",
+            "name": "Filter",
+            "x": 890,
+            "y": 14,
+            "width": 36,
+            "height": 72,
+            "params": {
+              "dp_Pa": "100",
+              "bauart": "Feinstaubfilter",
+              "klasse": ""
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -1491,6 +2506,92 @@
             "soundIsDamper": false,
             "soundCount": 1,
             "regelTyp": null
+          },
+          {
+            "id": 9,
+            "medium": "fortluft",
+            "typ": "regenhut",
+            "name": "Regenhut",
+            "x": 52,
+            "y": 114,
+            "width": 36,
+            "height": 72,
+            "params": {
+              "dp_Pa": "20"
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": false,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": false,
+            "soundCount": 1,
+            "regelTyp": null
+          },
+          {
+            "id": 10,
+            "medium": "fortluft",
+            "typ": "schalldaempfer",
+            "name": "Schalld\u00E4mpfer",
+            "x": 100,
+            "y": 114,
+            "width": 18,
+            "height": 72,
+            "params": {
+              "dp_Pa": "30"
+            },
+            "paramsSummer": null,
+            "paramsWinter": null,
+            "linkId": null,
+            "customSymbolId": null,
+            "anlagenHoehe_m_text": null,
+            "aulSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablSommer": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "aulWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "ablWinter": {
+              "tc": null,
+              "rhPercent": null
+            },
+            "activeSummer": true,
+            "activeWinter": true,
+            "includePressure": true,
+            "includeSound": true,
+            "soundMode": "erzeugung",
+            "soundIsSource": false,
+            "soundIsDamper": true,
+            "soundCount": 1,
+            "regelTyp": null
           }
         ],
         "globalSoundDevices": [
@@ -1506,24 +2607,33 @@
             "params": {
               "lw_63": "",
               "il_63": "",
+              "lwe_63": "",
               "lw_125": "",
               "il_125": "",
+              "lwe_125": "",
               "lw_250": "",
               "il_250": "",
+              "lwe_250": "",
               "lw_500": "",
               "il_500": "",
+              "lwe_500": "",
               "lw_1000": "",
               "il_1000": "",
+              "lwe_1000": "",
               "lw_2000": "",
               "il_2000": "",
+              "lwe_2000": "",
               "lw_4000": "",
               "il_4000": "",
+              "lwe_4000": "",
               "lw_8000": "",
-              "il_8000": ""
+              "il_8000": "",
+              "lwe_8000": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -1563,24 +2673,33 @@
             "params": {
               "lw_63": "",
               "il_63": "",
+              "lwe_63": "",
               "lw_125": "",
               "il_125": "",
+              "lwe_125": "",
               "lw_250": "",
               "il_250": "",
+              "lwe_250": "",
               "lw_500": "",
               "il_500": "",
+              "lwe_500": "",
               "lw_1000": "",
               "il_1000": "",
+              "lwe_1000": "",
               "lw_2000": "",
               "il_2000": "",
+              "lwe_2000": "",
               "lw_4000": "",
               "il_4000": "",
+              "lwe_4000": "",
               "lw_8000": "",
-              "il_8000": ""
+              "il_8000": "",
+              "lwe_8000": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -1620,24 +2739,33 @@
             "params": {
               "lw_63": "",
               "il_63": "",
+              "lwe_63": "",
               "lw_125": "",
               "il_125": "",
+              "lwe_125": "",
               "lw_250": "",
               "il_250": "",
+              "lwe_250": "",
               "lw_500": "",
               "il_500": "",
+              "lwe_500": "",
               "lw_1000": "",
               "il_1000": "",
+              "lwe_1000": "",
               "lw_2000": "",
               "il_2000": "",
+              "lwe_2000": "",
               "lw_4000": "",
               "il_4000": "",
+              "lwe_4000": "",
               "lw_8000": "",
-              "il_8000": ""
+              "il_8000": "",
+              "lwe_8000": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -1677,24 +2805,33 @@
             "params": {
               "lw_63": "",
               "il_63": "",
+              "lwe_63": "",
               "lw_125": "",
               "il_125": "",
+              "lwe_125": "",
               "lw_250": "",
               "il_250": "",
+              "lwe_250": "",
               "lw_500": "",
               "il_500": "",
+              "lwe_500": "",
               "lw_1000": "",
               "il_1000": "",
+              "lwe_1000": "",
               "lw_2000": "",
               "il_2000": "",
+              "lwe_2000": "",
               "lw_4000": "",
               "il_4000": "",
+              "lwe_4000": "",
               "lw_8000": "",
-              "il_8000": ""
+              "il_8000": "",
+              "lwe_8000": ""
             },
             "paramsSummer": null,
             "paramsWinter": null,
             "linkId": null,
+            "customSymbolId": null,
             "anlagenHoehe_m_text": null,
             "aulSommer": {
               "tc": null,
@@ -1725,6 +2862,15 @@
         ],
         "manualSoundDevices": [],
         "soundGrenzwert": 35,
+        "soundRoom": {
+          "volume_m3": 60,
+          "outletCount": 1,
+          "outletDiameter_mm": 160,
+          "distance_m": 2,
+          "directivityQ": 2,
+          "meanAlpha": 0.15
+        },
+        "soundOrder": {},
         "ductLoss": {
           "airTempC": 20,
           "kinematicViscosityMm2s": 15.06092060862918,
@@ -1741,7 +2887,10 @@
               "roughnessMm": 0.15,
               "lengthM": 0,
               "zetaSum": 0,
-              "deviceDpPa": 0
+              "deviceDpPa": 0,
+              "label": "",
+              "isFromLeitungsnetz": false,
+              "autoVdot": true
             }
           ],
           "exhaust": [
@@ -1756,10 +2905,15 @@
               "roughnessMm": 0.15,
               "lengthM": 0,
               "zetaSum": 0,
-              "deviceDpPa": 0
+              "deviceDpPa": 0,
+              "label": "",
+              "isFromLeitungsnetz": false,
+              "autoVdot": true
             }
           ],
           "wrgDpPa": 0,
+          "includeApparate": true,
+          "autoViscosity": true,
           "hydraulicSupply": [],
           "hydraulicExhaust": []
         },
@@ -1768,9 +2922,19 @@
         "floorPlanOffsetX": 0,
         "floorPlanOffsetY": 0,
         "floorPlanOpacity": 0.3,
+        "floorPlanVisible": false,
         "energyOperatingHoursPerA": 6000,
+        "energyHdd_KdPerA": 3400,
         "energyEtaFanPercent": 65,
         "energyEtaMotorPercent": 90,
+        "energyEtaJeVentilator": true,
+        "energyOwnVdotSupply_m3h": null,
+        "energyOwnVdotExhaust_m3h": null,
+        "energyOwnDpSupply_Pa": null,
+        "energyOwnDpExhaust_Pa": null,
+        "energyOwnWrgEpsT_Percent": null,
+        "energyOwnEtaSupply_Percent": null,
+        "energyOwnEtaExhaust_Percent": null,
         "reglNachtAuskuehlung": false,
         "reglCo2Steuerung": false,
         "reglVav": false,
@@ -1779,12 +2943,301 @@
         "reglFrostschutzSteuerung": true,
         "reglBedarfsgefuehrt": false,
         "reglAnwesenheit": false,
+        "reglBetriebsart": "Betriebsprogramm",
         "reglBrandfall": false,
         "reglFreigabeNachlauf": false,
         "roomLinks": [],
         "ioPoints": [
           {
-            "id": "a2e953d9-91f7-4017-8fe6-529007c11647",
+            "id": "413e3ca2-21b4-4fc5-b546-229d497119e9",
+            "name": "Filt-1-PD",
+            "type": "differentialPressureSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 3,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "c348c486-a202-45ab-9e9e-694c7f389a9e",
+            "funktion": "Differenzdruckw\u00E4chter Filter",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "c520c137-488c-45ed-999a-f45812807ef3",
+            "name": "Vent-(ZUL4-PD",
+            "type": "differentialPressureSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "e653c163-1041-467d-8bdd-ff23c6cb3a00",
+            "funktion": "Differenzdruckw\u00E4chter Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "c69f0c52-3ffc-4413-93d6-d52293ac82f4",
+            "name": "Vent-(ZUL4-REV",
+            "type": "repairSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "bcefa591-24ed-45f6-a52d-50d5253e23c0",
+            "funktion": "Revisionsschalter Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "48a06ef7-1e62-4813-9060-7e6d93889577",
+            "name": "Vent-(ZUL4-XQ",
+            "type": "operatingIndicator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "2e7b3bb8-4579-4adb-b7e5-376c3ac2a9ee",
+            "funktion": "Betriebsmeldung Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "e6030208-4f4a-469b-9f77-8f41e5095cd5",
+            "name": "Vent-(ZUL4-SF",
+            "type": "fanFault",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "5a8ba6f4-9449-4065-90c0-09003d3f2262",
+            "funktion": "St\u00F6rmeldung Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "e8c52294-2207-4137-8a1d-51e26b146eb9",
+            "name": "Vent-(ZUL4-YQ",
+            "type": "fanEnable",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "DO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "0ee50090-3e9b-4f45-baa5-9f669226780f",
+            "funktion": "Freigabe Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "fffb045c-8277-4710-9cfc-a4ee4f1b2c24",
+            "name": "Vent-(ZUL4-YF",
+            "type": "frequencyConverter",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 4,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "1aad2526-e4fc-4322-86cc-d93835a0b634",
+            "funktion": "Frequenzumrichter",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "49b9f560-2c11-45e3-90ea-264419c25bbe",
+            "name": "Luft-(ZUL5-TE",
+            "type": "temperatureSensor",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 5,
+            "placement": "afterDevice",
+            "signalType": "AI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "7ddc3e5f-f036-4c86-897d-4b40ede3a281",
+            "funktion": "Zulufttemperaturf\u00FChler",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "d4063a7b-ac95-4839-a0d8-6fd637cac4cc",
+            "name": "Luft-(ZUL5-YH",
+            "type": "valveActuator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 5,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "bef46fb7-0491-40d3-a2cb-cffe5499944e",
+            "funktion": "Heizventil",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "d77a0e14-edc8-453d-bd30-7509fdefabb1",
+            "name": "Vent-(ABL7-PD",
+            "type": "differentialPressureSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 7,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "f41b1d02-5018-4473-82be-89a8f6755f7b",
+            "funktion": "Differenzdruckw\u00E4chter Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "f96a1156-074c-4dff-be7e-a6aba3112c8a",
+            "name": "Vent-(ABL7-REV",
+            "type": "repairSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 7,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "c20554d8-0e98-406b-9c92-007f7268d6fa",
+            "funktion": "Revisionsschalter Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "1afabc13-bfed-4fd6-894a-f2705239aa1b",
+            "name": "Vent-(ABL7-XQ",
+            "type": "operatingIndicator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 7,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "4652dbfb-f42c-46b8-8266-a11e79e8eedf",
+            "funktion": "Betriebsmeldung Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "0ba1ca1c-0721-472e-b8dd-f826a2b9dac2",
+            "name": "Vent-(ABL7-SF",
+            "type": "fanFault",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 7,
+            "placement": "above",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "a3c52c41-2d1b-4f9f-ba84-b2f939a66fab",
+            "funktion": "St\u00F6rmeldung Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "8bce4fe0-49a6-49ce-bd82-09754fb1503b",
+            "name": "Vent-(ABL7-YQ",
+            "type": "fanEnable",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 7,
+            "placement": "above",
+            "signalType": "DO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "bae2b468-ac33-4e85-817e-43e4e38d2b5f",
+            "funktion": "Freigabe Ventilator",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "1f326689-9dc7-4563-9563-f0ba2085d2f3",
+            "name": "Vent-(ABL7-YF",
+            "type": "frequencyConverter",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 7,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "f9bdd9d0-5a8a-4002-9d16-8e5c10b932a4",
+            "funktion": "Frequenzumrichter",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "754896b6-f219-4155-9978-6b7cfc11cebe",
+            "name": "Filt-2-PD",
+            "type": "differentialPressureSwitch",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": 8,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "14585975-d286-4165-84da-600caa3c2562",
+            "funktion": "Differenzdruckw\u00E4chter Filter",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "c3152d07-49fd-46bb-b335-1d476a815f5c",
+            "name": "A-WRG-YB",
+            "type": "valveActuator",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": null,
+            "placement": "above",
+            "signalType": "AO",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "4f2cc2e8-9cc6-4cd2-8ae3-955b42367af8",
+            "funktion": "Bypassklappe WRG",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "811ec5af-9892-4c5e-864d-c74910ae9420",
+            "name": "B-WRG-PD",
+            "type": "differentialPressureSensor",
+            "attachedComponentId": null,
+            "attachedSchemaDeviceId": null,
+            "placement": "afterDevice",
+            "signalType": "DI",
+            "unit": "",
+            "isRequiredForFunction": false,
+            "ioEntryReferenceId": "b8fa35fd-cb6a-4c4f-b35c-9410c38e2a05",
+            "funktion": "Vereisungsschutz Differenzdruck",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
+          },
+          {
+            "id": "623a849b-463b-440e-af78-13da389a0b2a",
             "name": "B-FT",
             "type": "frostProtectionThermostat",
             "attachedComponentId": null,
@@ -1793,11 +3246,14 @@
             "signalType": "DI",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "f74a64ca-4e2b-46cf-8d91-c95e620244f4",
-            "funktion": "Frostschutzthermostat"
+            "ioEntryReferenceId": "f67ac8ae-3294-4bc3-b23c-2bd53474e3a1",
+            "funktion": "Frostschutzthermostat",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           },
           {
-            "id": "24e99b2d-e20d-432e-ac40-ff8bac48dd3b",
+            "id": "102f0461-604b-4e2a-8af3-867f91589481",
             "name": "B-FW",
             "type": "temperatureSensor",
             "attachedComponentId": null,
@@ -1806,11 +3262,14 @@
             "signalType": "AI",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "7ee5d0f7-b416-4a75-871b-5aae37bb13f4",
-            "funktion": "Frostschutzw\u00E4chter Wasser"
+            "ioEntryReferenceId": "837c755c-b98f-486f-a197-2135d1e25d67",
+            "funktion": "Frostschutzw\u00E4chter Wasser",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           },
           {
-            "id": "18391b0d-7c68-43b9-a32c-1b61583cf0bc",
+            "id": "250b6099-f937-45d4-8524-632b077956e3",
             "name": "A-FSM",
             "type": "fanFault",
             "attachedComponentId": null,
@@ -1819,11 +3278,14 @@
             "signalType": "DO",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "ac963268-79de-4c5c-abd7-cedaba0d0929",
-            "funktion": "Frostschutzst\u00F6rmeldung"
+            "ioEntryReferenceId": "d8e091b3-7292-4152-ae1e-c69639cf2a65",
+            "funktion": "Frostschutzst\u00F6rmeldung",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           },
           {
-            "id": "3c41aa2c-6986-432c-8ecc-ab1b5cbdbf74",
+            "id": "7a92ccde-4c2b-4f9f-9a84-81d1788789fe",
             "name": "A-FVL",
             "type": "fanEnable",
             "attachedComponentId": null,
@@ -1832,14 +3294,18 @@
             "signalType": "DO",
             "unit": "",
             "isRequiredForFunction": false,
-            "ioEntryReferenceId": "33a1539a-d1db-41ea-b009-d788e460ad1e",
-            "funktion": "Verriegelung Ventilator (Frost)"
+            "ioEntryReferenceId": "d179971f-0088-4edc-85fe-5567a2c3e00d",
+            "funktion": "Verriegelung Ventilator (Frost)",
+            "hasManualPosition": null,
+            "manualOffsetX": null,
+            "manualOffsetY": null
           }
         ],
         "deactivatedIoEntryTags": [],
         "ioPointOverrides": [],
         "manualIoEntries": [],
         "textBlockOverrides": [],
+        "manualTextBlocks": [],
         "controlConcept": {
           "operatingMode": {
             "aus": true,
@@ -1858,7 +3324,7 @@
             "abluftventilatorEnabled": true,
             "wrgEnabled": true,
             "wrgTyp": "plattenwaermetauscher",
-            "heizregisterEnabled": false,
+            "heizregisterEnabled": true,
             "kuehlregisterEnabled": false,
             "befeuchterEnabled": false,
             "entfeuchtungEnabled": false,
@@ -1878,7 +3344,8 @@
             "revisionsschalterEnabled": true,
             "ventilatorstoerungEnabled": true,
             "filteralarmEnabled": true,
-            "froststrategie": "ventilatorAus"
+            "froststrategie": "ventilatorAus",
+            "wrgFolMin_C": 3
           },
           "setpoints": {
             "sollZulufttemperaturHeizen": 20,
@@ -1901,11 +3368,20 @@
             "bypassEnabled": true,
             "bypassUmschaltpunkt_C": 18,
             "freigabeNachAussentemperatur": true,
-            "freigabeGrenzwert_C": 18,
-            "frostschutzIntegration": true,
-            "minAussentemperaturFrost_C": -5
+            "freigabeGrenzwert_C": 18
           },
-          "heaterSequence": null,
+          "heaterSequence": {
+            "medium": "wasser",
+            "sollwertZuluft_C": 20,
+            "kaskadenregelungEnabled": false,
+            "wrgVorrangEnabled": true,
+            "freigabeNachAussentemperatur": true,
+            "freigabeGrenzwert_C": 16,
+            "frostschutzEnabled": true,
+            "froststrategie": "ventilatorAus",
+            "frostGrenzwert_C": 5,
+            "vorlauftemperaturMax_C": 80
+          },
           "coolerSequence": null,
           "humidifierSequence": null,
           "safetySequence": {
@@ -1922,7 +3398,8 @@
             "nachlaufzeit_min": 15,
             "vorlaufEnabled": false,
             "vorlaufzeit_min": 5
-          }
+          },
+          "regelkreisSollwerte": []
         }
       },
       "anlageInfo": {
@@ -1934,7 +3411,11 @@
       "inbetriebnahme": null,
       "manualMaterialPositions": null,
       "importedMaterialPositions": null,
-      "tenderPositions": null
+      "tenderPositions": null,
+      "funktionsbeschriebFreitext": null,
+      "leitungsnetz": null,
+      "schaltschrank": null,
+      "wartungsdokument": null
     }
   ],
   "roomLinks": [],

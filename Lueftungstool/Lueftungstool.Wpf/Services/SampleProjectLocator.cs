@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Lueftungstool.Wpf.Services;
 
@@ -33,21 +35,57 @@ public static class SampleProjectLocator
     }
 
     /// <summary>
+    /// Fingerabdrücke der früher mitgelieferten Fassungen (SHA-256 des Textes ohne CR). Eine
+    /// Arbeitskopie mit einem dieser Inhalte hat der Anwender nie geändert.
+    /// Beim Ersetzen eines Beispiels den Fingerabdruck der bisherigen Fassung hier ergänzen.
+    /// </summary>
+    private static readonly HashSet<string> FruehereFassungen = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "07cddf3a08f87ebc14ee3e38f293f624e0984cfdb3d0a1942026cf3831297ed0",
+        "d92b173ccf8c96c550e771f957996d94fbc1c7379b0565c3995e4344faf9844f",
+        "ac84e2eda31fbcdee2193ae4e00480441b2f3cc4759c6ef149141e459be1e2a8",
+    };
+
+    /// <summary>
     /// Kopiert das Beispiel in einen beschreibbaren Benutzerordner und liefert
-    /// den Pfad der Arbeitskopie. Eine vorhandene Kopie wird nicht überschrieben
-    /// (der Benutzer könnte darin gearbeitet haben) — sie wird direkt geöffnet.
+    /// den Pfad der Arbeitskopie. Eine Kopie, in der der Benutzer gearbeitet hat, wird
+    /// nie überschrieben, sondern direkt geöffnet; eine unveränderte Kopie einer früheren
+    /// Fassung wird durch die aktuelle ersetzt.
     /// </summary>
     public static string PrepareWorkingCopy(SampleProject sample)
-    {
-        var targetDir = Path.Combine(
+        => PrepareWorkingCopy(sample, Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            "v-calc", "Beispiele");
+            "v-calc", "Beispiele"));
+
+    internal static string PrepareWorkingCopy(
+        SampleProject sample, string targetDir, IReadOnlySet<string>? fruehereFassungen = null)
+    {
         Directory.CreateDirectory(targetDir);
 
         var target = Path.Combine(targetDir, Path.GetFileName(sample.Path));
         if (!File.Exists(target))
             File.Copy(sample.Path, target);
+        else if (IstUnveraendert(target, fruehereFassungen ?? FruehereFassungen))
+            ErsetzeWennMoeglich(sample.Path, target);
         return target;
+    }
+
+    /// <summary>Fingerabdruck einer Beispieldatei, unabhängig von der Art der Zeilenenden.</summary>
+    internal static string Fingerabdruck(string pfad)
+        => Convert.ToHexString(SHA256.HashData(
+            Encoding.UTF8.GetBytes(File.ReadAllText(pfad).Replace("\r", ""))));
+
+    private static bool IstUnveraendert(string pfad, IReadOnlySet<string> fassungen)
+    {
+        try { return fassungen.Contains(Fingerabdruck(pfad)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    private static void ErsetzeWennMoeglich(string quelle, string ziel)
+    {
+        // Ist die Kopie gerade geöffnet oder schreibgeschützt, bleibt es bei der bisherigen Fassung.
+        try { File.Copy(quelle, ziel, overwrite: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     private static IEnumerable<string> CandidateBaseDirs()

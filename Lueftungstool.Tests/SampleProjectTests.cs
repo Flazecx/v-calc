@@ -1,5 +1,6 @@
 using Lueftungstool.Wpf.Models;
 using Lueftungstool.Wpf.Persistence;
+using Lueftungstool.Wpf.Services;
 using Lueftungstool.Wpf.ViewModels;
 using System.IO;
 using System.Linq;
@@ -83,6 +84,63 @@ public class SampleProjectTests
     }
 
     [Fact]
+    public void SampleProject_Buerogebaeude_HatJeLuftwegEinenVentilatorAufDerRichtigenSeite()
+    {
+        var dto = ProjectSerializer.Load(SamplePath());
+
+        Assert.All(dto.Anlagen, a =>
+        {
+            var vm = new SchemaViewModel();
+            vm.ApplySchemaDto(a.Schema!, recalc: false);
+
+            var ventilatoren = vm.Devices.Where(d => d.Typ == ApparatTyp.Ventilator).Select(d => d.Medium);
+            Assert.Equal([Medium.Zuluft, Medium.Abluft], ventilatoren);
+
+            Assert.All(vm.Devices, d => Assert.True(
+                d.Medium is Medium.Aussenluft or Medium.Fortluft ? d.X + d.Width <= vm.WrgX : d.X >= vm.WrgXRight,
+                $"{a.Name}: {d.Name} ({d.Medium}) steht auf der falschen Seite der Wärmerückgewinnung"));
+
+            // Die Datei passt zum heutigen Schema, beim Laden rückt nichts.
+            Assert.Equal(a.Schema!.Devices.Select(d => d.X), vm.Devices.Select(d => d.X));
+        });
+    }
+
+    [Fact]
+    public void Arbeitskopie_WirdNurErsetztWennSieUnveraendertIst()
+    {
+        var ordner = Directory.CreateTempSubdirectory("vcalc-beispiel").FullName;
+        try
+        {
+            var alt = Path.Combine(ordner, "alt", "Beispiel.vcalc");
+            var neu = Path.Combine(ordner, "neu", "Beispiel.vcalc");
+            var ziel = Path.Combine(ordner, "ziel");
+            Directory.CreateDirectory(Path.GetDirectoryName(alt)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(neu)!);
+            File.WriteAllText(alt, "{\r\n  \"stand\": 1\r\n}");
+            File.WriteAllText(neu, "{\r\n  \"stand\": 2\r\n}");
+            var frueher = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { SampleProjectLocator.Fingerabdruck(alt) };
+
+            // erste Kopie
+            var kopie = SampleProjectLocator.PrepareWorkingCopy(new SampleProject("Beispiel", alt), ziel, frueher);
+            Assert.Equal(File.ReadAllText(alt), File.ReadAllText(kopie));
+
+            // unverändert, auch mit anderen Zeilenenden: die neue Fassung kommt an
+            File.WriteAllText(kopie, File.ReadAllText(alt).Replace("\r", ""));
+            SampleProjectLocator.PrepareWorkingCopy(new SampleProject("Beispiel", neu), ziel, frueher);
+            Assert.Equal(File.ReadAllText(neu), File.ReadAllText(kopie));
+
+            // vom Anwender geändert: bleibt
+            File.WriteAllText(kopie, "{ \"stand\": 1, \"eigenes\": true }");
+            SampleProjectLocator.PrepareWorkingCopy(new SampleProject("Beispiel", neu), ziel, frueher);
+            Assert.Contains("eigenes", File.ReadAllText(kopie));
+        }
+        finally
+        {
+            Directory.Delete(ordner, recursive: true);
+        }
+    }
+
+    [Fact]
     public void SampleProject_Buerogebaeude_NeedsNoStoredUserValues()
     {
         // Das Beispiel muss auf einem frisch installierten Rechner rechnen, auf dem noch keine
@@ -152,10 +210,10 @@ public class SampleProjectTests
         var korridorOg = Room("Korridor OG",       "Verkehrsfläche", "1.OG", 40, 0,
                              laSoll: 40, ach: 1);
 
-        // Anlage 1: Büroflächen mit WRG + CO2-/WRG-/Frostschutz-Steuerung
-        var schemaBuero = BuildSchema(wrgEnabled: true, co2: true);
-        // Anlage 2: Gastro/Nebenräume (Cafeteria, WCs, Korridore)
-        var schemaNeben = BuildSchema(wrgEnabled: true, co2: false);
+        // Anlage 1: Büroflächen – Heizen und Kühlen, Luftmenge nach CO2
+        var schemaBuero = BuildSchema(kuehlen: true, co2: true);
+        // Anlage 2: Gastro/Nebenräume (Cafeteria, WCs, Korridore) – nur Heizen
+        var schemaNeben = BuildSchema(kuehlen: false, co2: false);
 
         return new ProjectDto
         {
@@ -219,24 +277,33 @@ public class SampleProjectTests
     }
 
     /// <summary>
-    /// Baut das Anlagen-Schema über das echte SchemaViewModel (Standard-Kette
-    /// AUL/ZUL/ABL/FOL-Ventilator mit Default-Parametern), damit Positionen und
-    /// Parameter exakt dem entsprechen, was die App selbst erzeugen würde.
+    /// Baut das Anlagen-Schema über den Schnellstart-Assistenten des echten SchemaViewModel, damit
+    /// Kette, Positionen und Parameter exakt dem entsprechen, was die App selbst erzeugt: je ein
+    /// Ventilator in Zu- und Abluft, Register in der Zuluft,
+    /// Schalldämpfer zu den Räumen und nach aussen.
     /// </summary>
-    private static SchemaDto BuildSchema(bool wrgEnabled, bool co2)
+    private static SchemaDto BuildSchema(bool kuehlen, bool co2)
     {
         var vm = new SchemaViewModel();
-        vm.AddAulCommand.Execute(null);
-        vm.AddZulCommand.Execute(null);
-        vm.AddAblCommand.Execute(null);
-        vm.AddFolCommand.Execute(null);
+        vm.ApplyAnlageTemplate(new AnlageTemplateOptions
+        {
+            Wrg = WrgTyp.Plattentauscher,
+            Heizen = true,
+            Kuehlen = kuehlen,
+            Frostschutz = true,
+            ReplaceExisting = true,
+        });
 
-        vm.WrgEnabled = wrgEnabled;
+        // Das Gitter hat keinen Startwert für den Druckverlust, im Beispiel soll er nicht fehlen.
+        foreach (var gitter in vm.Devices.Where(d => d.Typ == ApparatTyp.Wetterschutzgitter))
+            gitter.Params["dp_Pa"] = "20";
+
         vm.UseWinter = true;
-        vm.FrostschutzEnabled = true;
-        vm.ReglWrgSteuerung = wrgEnabled;
+        vm.ReglBetriebsart = "Betriebsprogramm";
+        vm.ReglWrgSteuerung = true;
         vm.ReglFrostschutzSteuerung = true;
         vm.ReglCo2Steuerung = co2;
+        vm.ReglVav = co2;
         vm.SoundGrenzwert = 35;
 
         return vm.ToSchemaDto();
