@@ -84,15 +84,12 @@
                     BorderThickness="0,0,0,1">
                 <DockPanel Height="42" LastChildFill="True">
 
-                    <!-- Marke: Ventilator-Symbol im CAD-Linienstil + Wortmarke -->
+                    <!-- Marke: dasselbe Zeichen wie Fenster- und Programmsymbol + Wortmarke -->
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
                                 VerticalAlignment="Center" Margin="14,0,0,0">
-                        <Grid Width="22" Height="22" VerticalAlignment="Center">
-                            <Ellipse Stroke="{DynamicResource ChromeText}" StrokeThickness="1.4"/>
-                            <Path Data="M 11,3.2 C 16,6.8 6,15.2 11,18.8"
-                                  Stroke="{DynamicResource AccentColor}" StrokeThickness="1.8"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                        </Grid>
+                        <Image Source="Assets/Icons/Logo.png" Height="21" VerticalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               AutomationProperties.Name="v-calc"/>
                         <TextBlock Text="v-calc" FontSize="15" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ChromeText}"
                                    VerticalAlignment="Center" Margin="9,0,0,0"/>

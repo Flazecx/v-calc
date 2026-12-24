@@ -21,6 +21,7 @@
     <None Remove="Assets\Icons\Befeuchter.png" />
     <None Remove="Assets\Icons\Filter.png" />
     <None Remove="Assets\Icons\LE.png" />
+    <None Remove="Assets\Icons\Logo.png" />
     <None Remove="Assets\Icons\Leerteil.png" />
     <None Remove="Assets\Icons\LK.png" />
     <None Remove="Assets\Icons\Paint projekt.paint" />
@@ -91,6 +92,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\Icons\AppIcon.ico" />
+    <Resource Include="Assets\Icons\Logo.png" />
     <Resource Include="Assets\Icons\Befeuchter.png" />
     <Resource Include="Assets\Icons\Filter.png" />
     <Resource Include="Assets\Icons\Gegenlaeufige Klappen.png" />

@@ -88,7 +88,7 @@ sollen dieselbe Sprache sprechen.
 
 ## Stand und offene Punkte
 
-Umgesetzt: Phase 1 (Chrome, Vektor-Marke, Mono-Statusbar, Graphit-Sidebar,
+Umgesetzt: Phase 1 (Chrome, Marke = Programmsymbol, Mono-Statusbar, Graphit-Sidebar,
 Signalorange-Unterstreichung) und die Zeichenbausteine oben, angewendet im
 Schaltschrank-Tab.
 
