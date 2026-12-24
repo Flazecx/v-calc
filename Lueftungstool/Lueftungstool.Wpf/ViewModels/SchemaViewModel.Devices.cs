@@ -26,10 +26,35 @@ public partial class SchemaViewModel
     [ObservableProperty] private bool showAblDevices = true;
     [ObservableProperty] private bool showZulDevices = true;
     [ObservableProperty] private bool showFolDevices = true;
-    [RelayCommand] private void AddAul() => AddDeviceInternal(Medium.Aussenluft, ApparatTyp.Ventilator);
-    [RelayCommand] private void AddAbl() => AddDeviceInternal(Medium.Abluft, ApparatTyp.Ventilator);
-    [RelayCommand] private void AddZul() => AddDeviceInternal(Medium.Zuluft, ApparatTyp.Ventilator);
-    [RelayCommand] private void AddFol() => AddDeviceInternal(Medium.Fortluft, ApparatTyp.Ventilator);
+    [RelayCommand] private void AddAul() => AddDeviceInternal(Medium.Aussenluft, VorschlagFuer(Medium.Aussenluft));
+    [RelayCommand] private void AddAbl() => AddDeviceInternal(Medium.Abluft, VorschlagFuer(Medium.Abluft));
+    [RelayCommand] private void AddZul() => AddDeviceInternal(Medium.Zuluft, VorschlagFuer(Medium.Zuluft));
+    [RelayCommand] private void AddFol() => AddDeviceInternal(Medium.Fortluft, VorschlagFuer(Medium.Fortluft));
+
+    /// <summary>
+    /// Vorschlag für den nächsten Apparat eines Luftwegs: der erste, der von der Grundkette noch
+    /// fehlt – von links nach rechts, weil neue Apparate rechts angefügt werden. Ein zweiter
+    /// Ventilator auf derselben Luftseite wird nie vorgeschlagen. Ist die Kette vollständig, bleibt
+    /// der Schalldämpfer bzw. in der Abluft der Filter; der Dialog bietet alle Typen zur Wahl an.
+    /// </summary>
+    internal ApparatTyp VorschlagFuer(Medium medium)
+    {
+        var luftseite = medium is Medium.Aussenluft or Medium.Zuluft
+            ? new[] { Medium.Aussenluft, Medium.Zuluft }
+            : new[] { Medium.Abluft, Medium.Fortluft };
+
+        bool Vorhanden(ApparatTyp typ) => Devices.Any(d => d.Typ == typ
+            && (typ == ApparatTyp.Ventilator ? luftseite.Contains(d.Medium) : d.Medium == medium));
+
+        var kette = Services.AnlageTemplateBuilder.Grundkette(medium);
+        var folge = FlowsLeftToRight(medium) ? kette : kette.Reverse();
+        foreach (var typ in folge)
+            if (!Vorhanden(typ))
+                return typ;
+
+        return medium == Medium.Abluft ? ApparatTyp.Filter : ApparatTyp.Schalldaempfer;
+    }
+
     private void AddDeviceInternal(Medium medium, ApparatTyp typ, string? regelTyp = null)
     {
         var id = _nextId++;

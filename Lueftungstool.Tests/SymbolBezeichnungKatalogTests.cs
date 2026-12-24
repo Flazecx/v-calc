@@ -13,6 +13,7 @@ public class SymbolBezeichnungKatalogTests
     [InlineData("Filter", ApparatTyp.Filter)]
     [InlineData("Schalldämpfer", ApparatTyp.Schalldaempfer)]
     [InlineData("Wetterschutzgitter", ApparatTyp.Wetterschutzgitter)]
+    [InlineData("Regenhut", ApparatTyp.Regenhut)]
     public void TypFor_KlassischeApparate_LiefertInternesMapping(string name, ApparatTyp erwartet)
     {
         Assert.Equal(erwartet, SymbolBezeichnungKatalog.TypFor(name));

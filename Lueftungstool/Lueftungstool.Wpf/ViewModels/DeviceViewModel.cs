@@ -221,6 +221,7 @@ public partial class DeviceViewModel : ObservableObject
         ApparatTyp.Schalldaempfer => "SD",
         ApparatTyp.Tropfenabscheider => "TA",
         ApparatTyp.Leerteil => "LT",
+        ApparatTyp.Regenhut => "RH",
 
         ApparatTyp.Filter => "Filter",
         ApparatTyp.Geraet => "Gerät",
@@ -275,6 +276,7 @@ public partial class DeviceViewModel : ObservableObject
 
         ApparatTyp.Schalldaempfer => $"Δp {PActive("dp_Pa")} Pa{DaempfungsZeile()}",
         ApparatTyp.Tropfenabscheider => $"Δp {PActive("dp_Pa")} Pa",
+        ApparatTyp.Regenhut => $"Δp {PActive("dp_Pa")} Pa",
         ApparatTyp.Leerteil => $"L {PActive("l_mm")} mm",
 
         ApparatTyp.Filter => $"Δp {PActive("dp_Pa")} Pa",
@@ -338,6 +340,7 @@ public partial class DeviceViewModel : ObservableObject
                 case ApparatTyp.Filter:
                 case ApparatTyp.Geraet:
                 case ApparatTyp.Tropfenabscheider:
+                case ApparatTyp.Regenhut:
                     AddLine(lines, "Druckverlust", PActive("dp_Pa"), "Pa");
                     break;
                 case ApparatTyp.Leerteil:

@@ -1321,13 +1321,18 @@ Zu einer ersten Apparatekette führen drei Wege. **Mit dem Assistenten:**
    «Kühlen (Luftkühler)», «Befeuchten», «Umluft (Abgriff + Mischbox)».
 4. Unter «Sicherheit» den «Frostschutz» wählen und mit «Anlage erstellen» abschliessen.
 
-Der Assistent legt immer an: in der Aussenluft Wetterschutzgitter und Filter, in der Zuluft
-Ventilator und Schalldämpfer, in der Abluft Filter und Ventilator, in der Fortluft ein
-Wetterschutzgitter. Die gewählten Register und der Befeuchter kommen in die Zuluft. Mit «Umluft
-(Abgriff + Mischbox)» setzt der Assistent ein verbundenes Paar: die Umluftklappe in der Zuluft vor
-die Register, den Umluft-Abgriff in der Abluft an dieselbe Stelle. Die Apparate stehen in jedem
-Luftweg in der genannten Reihenfolge in Luftrichtung: in der Abluft der Filter vor dem Ventilator,
-der Umluft-Abgriff danach.
+Der Assistent legt immer an, je Luftweg in Luftrichtung:
+
+- **Aussenluft:** Wetterschutzgitter, Schalldämpfer, Filter
+- **Zuluft:** Ventilator, Schalldämpfer
+- **Abluft:** Filter, Ventilator
+- **Fortluft:** Schalldämpfer, Regenhut
+
+Je Luftrichtung gibt es also einen Ventilator. Die gewählten Register und der Befeuchter kommen in
+der Zuluft zwischen Ventilator und Schalldämpfer; die Ventilatorwärme erwärmt die Luft damit schon
+vor dem Lufterhitzer und dem Luftkühler. Mit «Umluft (Abgriff + Mischbox)» setzt der Assistent ein
+verbundenes Paar: die Umluftklappe an den Anfang der Zuluft, vor den Ventilator, den Umluft-Abgriff
+in der Abluft an dieselbe Stelle, nach dem Ventilator.
 
 Sind schon Apparate vorhanden, fragt v-calc: «Ja» ersetzt die bestehende Kette, «Nein» hängt die
 neuen Apparate an, «Abbrechen» lässt alles, wie es ist.
@@ -1347,7 +1352,10 @@ solange auf dem wegfallenden Luftweg noch Apparate oder Raumanschlüsse liegen.
 
 1. Im Register «Bearbeiten», Gruppe «Geräte hinzufügen», den Luftweg wählen: «AUL +», «ABL +»,
    «ZUL +» oder «FOL +».
-2. Es öffnet sich «Apparat bearbeiten». Unter «Apparat-Typ» die Art wählen und die Felder ausfüllen.
+2. Es öffnet sich «Apparat bearbeiten». Vorgeschlagen ist der nächste Apparat, der auf diesem
+   Luftweg noch fehlt, zum Beispiel in der Aussenluft zuerst das Wetterschutzgitter, dann der
+   Schalldämpfer, dann der Filter. Unter «Apparat-Typ» lässt sich jede andere Art wählen; danach
+   die Felder ausfüllen.
 3. Mit «OK» bestätigen. «Abbrechen» verwirft den neuen Apparat wieder. Der Apparat erhält den
    nächsten freien Platz auf seinem Luftweg.
 
@@ -1373,7 +1381,7 @@ beides zurück.
 | «Lufterhitzer» | Erwärmung auf die Austrittstemperatur bei gleichem Feuchtegehalt; Leistung und Wasservolumenstrom. |
 | «Luftkühler» | Abkühlung gegen die Oberflächentemperatur, bei kalter Oberfläche mit Entfeuchtung; Leistung, Wasservolumenstrom, Kondensat. |
 | «Befeuchter» | Dampfbefeuchtung oder adiabate Befeuchtung, je nach «Bauart». |
-| «Filter», «Schalldämpfer», «Tropfenabscheider», «Leerteil», «Gerät» | Keine Zustandsänderung. Der Apparat bringt seinen Druckverlust ein. |
+| «Filter», «Schalldämpfer», «Tropfenabscheider», «Regenhut», «Leerteil», «Gerät» | Keine Zustandsänderung. Der Apparat bringt seinen Druckverlust ein. |
 | «Wetterschutzgitter» | Keine Zustandsänderung. Im Dialog wird die Gitterfläche ausgelegt. |
 | «Umluftklappe» | Mischt der Zuluft Umluft bei. Wird als Paar angelegt: über «UML +» oder im Assistenten. |
 | «Umluft-Abgriff» | Entnahmestelle der Umluft in der Abluft. Wird als Paar angelegt: über «UML +» oder im Assistenten. |

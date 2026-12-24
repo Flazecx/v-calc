@@ -25,6 +25,7 @@ All tests must pass before proceeding to the manual steps below.
 | Filter | `Filter` | Sawtooth zigzag polyline |
 | Schalldämpfer | `Schalldaempfer` | Wide rect + 3 vertical dividers |
 | Wetterschutzgitter | `Wetterschutzgitter` | Angled louver slats |
+| Regenhut | `Regenhut` | Box with duct stub and detached roof |
 | Umluftklappe (Mischbox) | `Mischbox` | Single diagonal damper blade |
 | Tropfenabscheider | `Tropfenabscheider` | Three chevron polylines |
 | Gerät | `Geraet` | Box + X cross |
@@ -54,6 +55,7 @@ Open the application, create a new schema, and add one device of each canonical 
 | Filter | Continuous sawtooth zigzag running left-to-right, three teeth, no outer frame | [ ] |
 | Schalldämpfer | Wide rect divided into 4 equal vertical sections by 3 divider lines | [ ] |
 | Wetterschutzgitter | Four slightly-angled horizontal slats (louver effect), no outer frame | [ ] |
+| Regenhut | Tall rect; duct stub rising from the lower edge, triangular roof above it | [ ] |
 | Umluftklappe (Mischbox) | Single diagonal line representing a damper blade, no outer frame | [ ] |
 | Tropfenabscheider | Three chevron (V-shaped) polylines pointing right, no outer frame | [ ] |
 | Gerät | Full outer box with X cross corner-to-corner | [ ] |
@@ -91,6 +93,7 @@ Open the application, create a new schema, and add one device of each canonical 
 | Filter | DxfLines (polyline expanded to segments) — 5 segments | [ ] |
 | Schalldämpfer | 3 DxfLines (dividers) | [ ] |
 | Wetterschutzgitter | 4 DxfLines (slats) | [ ] |
+| Regenhut | 4 DxfLines (box) + 3 (roof) + 3 (stub) = 10 DxfLines | [ ] |
 | Umluftklappe (Mischbox) | 1 DxfLine | [ ] |
 | Tropfenabscheider | DxfLines (3 chevrons × 2 segments = 6 DxfLines) | [ ] |
 | Gerät | 4 DxfLines (box) + 2 DxfLines (cross) = 6 DxfLines | [ ] |

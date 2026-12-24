@@ -28,6 +28,7 @@ public static class ApparatUtilities
         ApparatTyp.Tropfenabscheider => "Tropfenabscheider",
         ApparatTyp.Leerteil => "Leerteil",
         ApparatTyp.Wetterschutzgitter => "Wetterschutzgitter",
+        ApparatTyp.Regenhut => "Regenhut",
         ApparatTyp.Einstellklappe => "Einstellklappe",
         ApparatTyp.Jalousieklappe => "Jalousieklappe",
         ApparatTyp.GliederklappeGleichlauf => "Gliederklappe gleichläufig",

@@ -94,6 +94,20 @@ public static class HvacSchemaSymbols
         return Apparat(w, h, z);
     }
 
+    /// <summary>Regenhut: Rahmen, darin ein Rohrstutzen mit abgesetztem Dach.</summary>
+    public static HvacSymbolData Regenhut()
+    {
+        const double w = M / 2, h = M, mitte = w / 2;
+        const double traufe = 15.0, first = 7.5;    // Dach
+        const double stutzen = 3.5, rand = 20.5;    // halbe Rohrbreite, Oberkante Rohr
+        var z = new Zeichnung().Rahmen(0, 0, w, h)
+            .Linie(2, traufe, mitte, first).Linie(mitte, first, w - 2, traufe).Linie(2, traufe, w - 2, traufe)
+            .Linie(mitte - stutzen, traufe, mitte - stutzen, h)
+            .Linie(mitte + stutzen, traufe, mitte + stutzen, h)
+            .Linie(mitte - stutzen, rand, mitte + stutzen, rand);
+        return Apparat(w, h, z);
+    }
+
     /// <summary>
     /// Mischkammer: Quadrat mit Klappenstreifen oben und links (je zwei gegenläufige Klappen)
     /// und Strömungspfeilen in die Kammer.

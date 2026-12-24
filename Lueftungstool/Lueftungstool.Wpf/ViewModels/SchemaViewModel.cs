@@ -316,6 +316,11 @@ public partial class SchemaViewModel : ObservableObject
                 new FeldDef("dp_Pa", "Δp [Pa]", FeldArt.Zahl, "10"),
             },
 
+            [ApparatTyp.Regenhut] = new List<FeldDef>
+            {
+                new FeldDef("dp_Pa", "Δp [Pa]", FeldArt.Zahl, "20"),
+            },
+
             [ApparatTyp.Wetterschutzgitter] = new List<FeldDef>
             {
                 // leer = der Volumenstrom, den die Anlage an dieser Stelle führt

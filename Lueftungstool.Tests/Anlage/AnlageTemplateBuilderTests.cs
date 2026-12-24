@@ -20,12 +20,14 @@ public class AnlageTemplateBuilderTests
             new[]
             {
                 (Medium.Aussenluft, ApparatTyp.Wetterschutzgitter),
+                (Medium.Aussenluft, ApparatTyp.Schalldaempfer),
                 (Medium.Aussenluft, ApparatTyp.Filter),
                 (Medium.Zuluft,     ApparatTyp.Ventilator),
                 (Medium.Zuluft,     ApparatTyp.Schalldaempfer),
                 (Medium.Abluft,     ApparatTyp.Filter),
                 (Medium.Abluft,     ApparatTyp.Ventilator),
-                (Medium.Fortluft,   ApparatTyp.Wetterschutzgitter),
+                (Medium.Fortluft,   ApparatTyp.Schalldaempfer),
+                (Medium.Fortluft,   ApparatTyp.Regenhut),
             },
             plan.Devices.Select(d => (d.Medium, d.Typ)).ToArray());
 
@@ -74,7 +76,7 @@ public class AnlageTemplateBuilderTests
     }
 
     [Fact]
-    public void AllRegisters_KeepSupplyOrder_HeaterCoolerHumidifierSilencerFan()
+    public void AllRegisters_KeepSupplyOrder_FanHeaterCoolerHumidifierSilencer()
     {
         var plan = AnlageTemplateBuilder.Build(new AnlageTemplateOptions
         {
@@ -91,10 +93,10 @@ public class AnlageTemplateBuilderTests
         Assert.Equal(
             new[]
             {
+                ApparatTyp.Ventilator,
                 ApparatTyp.Lufterhitzer,
                 ApparatTyp.Luftkuehler,
                 ApparatTyp.Befeuchter,
-                ApparatTyp.Ventilator,
                 ApparatTyp.Schalldaempfer,
             },
             zuluftChain);
@@ -155,10 +157,10 @@ public class AnlageTemplateBuilderTests
             new[]
             {
                 ApparatTyp.Mischbox,
+                ApparatTyp.Ventilator,
                 ApparatTyp.Lufterhitzer,
                 ApparatTyp.Luftkuehler,
                 ApparatTyp.Befeuchter,
-                ApparatTyp.Ventilator,
                 ApparatTyp.Schalldaempfer,
             },
             plan.Devices.Where(d => d.Medium == Medium.Zuluft).Select(d => d.Typ).ToArray());

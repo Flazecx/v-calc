@@ -710,6 +710,7 @@ public partial class MaintenanceDocumentViewModel : ObservableObject
             PlantComponentType.Befeuchter           => ApparatTyp.Befeuchter,
             PlantComponentType.Tropfenabscheider    => ApparatTyp.Tropfenabscheider,
             PlantComponentType.Schalldaempfer       => ApparatTyp.Schalldaempfer,
+            PlantComponentType.Regenhut             => ApparatTyp.Regenhut,
             PlantComponentType.Brandschutzklappe    => ApparatTyp.Mischbox,
             PlantComponentType.Regelklappe          => ApparatTyp.Mischbox,
             _                                       => ApparatTyp.Geraet,

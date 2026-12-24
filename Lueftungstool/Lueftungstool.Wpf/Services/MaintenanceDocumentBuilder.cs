@@ -500,6 +500,7 @@ public static class MaintenanceDocumentBuilder
             ApparatTyp.Luftkuehler      => "Jährlich / Vor Kühlsaison",
             ApparatTyp.Befeuchter       => "Monatlich (Hygiene) / Quartalsweise (vollständig)",
             ApparatTyp.Schalldaempfer   => "Jährlich",
+            ApparatTyp.Regenhut         => "Jährlich",
             ApparatTyp.Tropfenabscheider => "Monatlich / Bei Bedarf",
             ApparatTyp.Mischbox         => "Halbjährlich",
             ApparatTyp.Geraet           => "Halbjährlich / Jährlich",

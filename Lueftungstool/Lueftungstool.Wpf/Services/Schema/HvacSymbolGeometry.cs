@@ -23,6 +23,7 @@ public static class HvacSymbolGeometry
         ApparatTyp.Mischbox => HvacSchemaSymbols.Mischbox(),
         ApparatTyp.UmluftAbgriff => UmluftAbgriff(),         // einfaches Kastensymbol
         ApparatTyp.Wetterschutzgitter => HvacSchemaSymbols.Wetterschutzgitter(),
+        ApparatTyp.Regenhut => HvacSchemaSymbols.Regenhut(),
         ApparatTyp.Einstellklappe => HvacSchemaSymbols.Einstellklappe(),
         ApparatTyp.Jalousieklappe => HvacSchemaSymbols.Jalousieklappe(),
         ApparatTyp.GliederklappeGleichlauf => HvacSchemaSymbols.GliederklappeGleichlauf(),

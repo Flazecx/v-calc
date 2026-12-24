@@ -346,8 +346,9 @@ public partial class DeviceEditViewModel : ObservableObject
         ApparatTypChoices.Add(new(ApparatTyp.Leerteil, "Leerteil"));
         ApparatTypChoices.Add(new(ApparatTyp.Geraet, "Gerät"));
 
-        // Wetterschutzgitter
+        // Aussen- und Fortluft
         ApparatTypChoices.Add(new(ApparatTyp.Wetterschutzgitter, "Wetterschutzgitter"));
+        ApparatTypChoices.Add(new(ApparatTyp.Regenhut, "Regenhut"));
 
         // Umluft-Typen nur anbieten, wenn das aktuelle Device bereits Teil der Umluft ist
         if (_device.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff)

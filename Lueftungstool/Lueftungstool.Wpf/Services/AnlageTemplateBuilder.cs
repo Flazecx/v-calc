@@ -28,42 +28,62 @@ public sealed class AnlageTemplatePlan
 /// </summary>
 public static class AnlageTemplateBuilder
 {
+    /// <summary>
+    /// Was in jeder Anlage steht, je Luftweg in Luftrichtung. Je Luftrichtung gibt es genau einen
+    /// Ventilator: in der Zuluft gleich nach der Wärmerückgewinnung, in der Abluft zwischen Filter
+    /// und Wärmerückgewinnung. Filter schützen die Wärmerückgewinnung auf beiden Eintrittsseiten,
+    /// also in der Aussen- und in der Abluft; die Fortluft braucht keinen. Schalldämpfer sitzen am
+    /// Ende der Zuluft und nach aussen, jeweils gleich bei der Öffnung ins Freie.
+    /// </summary>
+    public static IReadOnlyList<ApparatTyp> Grundkette(Medium medium) => medium switch
+    {
+        Medium.Aussenluft => [ApparatTyp.Wetterschutzgitter, ApparatTyp.Schalldaempfer, ApparatTyp.Filter],
+        Medium.Zuluft     => [ApparatTyp.Ventilator, ApparatTyp.Schalldaempfer],
+        Medium.Abluft     => [ApparatTyp.Filter, ApparatTyp.Ventilator],
+        _                 => [ApparatTyp.Schalldaempfer, ApparatTyp.Regenhut],
+    };
+
     public static AnlageTemplatePlan Build(AnlageTemplateOptions options)
     {
         var devices = new List<DeviceSpec>();
+        void Grund(Medium medium)
+        {
+            foreach (var typ in Grundkette(medium))
+                devices.Add(Spec(medium, typ));
+        }
 
         // ── Zuluftpfad: Aussenluft → Zuluft ──────────────────────────────────
-        devices.Add(Spec(Medium.Aussenluft, ApparatTyp.Wetterschutzgitter));
-        devices.Add(Spec(Medium.Aussenluft, ApparatTyp.Filter));
+        Grund(Medium.Aussenluft);
 
-        // Umluft: Die Umluftklappe sitzt direkt nach der Wärmerückgewinnung, vor den Registern –
-        // Erhitzer und Kühler behandeln die gemischte Luft.
+        // Umluft: Die Umluftklappe sitzt direkt nach der Wärmerückgewinnung, vor Ventilator und
+        // Registern – der Ventilator saugt die gemischte Luft an, Erhitzer und Kühler behandeln sie.
         if (options.Umluft)
             devices.Add(Spec(Medium.Zuluft, ApparatTyp.Mischbox));
 
-        if (options.Heizen)
-            devices.Add(Spec(Medium.Zuluft, ApparatTyp.Lufterhitzer));
-        if (options.Kuehlen)
-            devices.Add(Spec(Medium.Zuluft, ApparatTyp.Luftkuehler));
-        if (options.Befeuchten)
-            devices.Add(Spec(Medium.Zuluft, ApparatTyp.Befeuchter));
+        foreach (var typ in Grundkette(Medium.Zuluft))
+        {
+            devices.Add(Spec(Medium.Zuluft, typ));
+            if (typ != ApparatTyp.Ventilator)
+                continue;
 
-        // Der Schalldämpfer sitzt zwischen Ventilator und Räumen – nur dort dämpft er, was der
-        // Ventilator in die Zuluft abstrahlt.
-        devices.Add(Spec(Medium.Zuluft, ApparatTyp.Ventilator));
-        devices.Add(Spec(Medium.Zuluft, ApparatTyp.Schalldaempfer));
+            // Der Ventilator drückt die Luft durch die Register.
+            if (options.Heizen)
+                devices.Add(Spec(Medium.Zuluft, ApparatTyp.Lufterhitzer));
+            if (options.Kuehlen)
+                devices.Add(Spec(Medium.Zuluft, ApparatTyp.Luftkuehler));
+            if (options.Befeuchten)
+                devices.Add(Spec(Medium.Zuluft, ApparatTyp.Befeuchter));
+        }
 
         // ── Abluftpfad: Abluft → Fortluft ────────────────────────────────────
-        // In Luftrichtung: Der Filter steht vor dem Ventilator.
-        devices.Add(Spec(Medium.Abluft, ApparatTyp.Filter));
-        devices.Add(Spec(Medium.Abluft, ApparatTyp.Ventilator));
+        Grund(Medium.Abluft);
 
         // Umluft: Der Abgriff ist der letzte Apparat der Abluft vor der Wärmerückgewinnung – im
         // Schema derselbe Platz wie die Umluftklappe in der Zuluft, nach Filter und Ventilator.
         if (options.Umluft)
             devices.Add(Spec(Medium.Abluft, ApparatTyp.UmluftAbgriff));
 
-        devices.Add(Spec(Medium.Fortluft, ApparatTyp.Wetterschutzgitter));
+        Grund(Medium.Fortluft);
 
         var wrgEnabled = options.Wrg is not null;
 

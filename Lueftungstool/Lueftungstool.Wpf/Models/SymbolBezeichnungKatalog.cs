@@ -26,6 +26,7 @@ public static class SymbolBezeichnungKatalog
         new("Schalldämpfer", ApparatTyp.Schalldaempfer),
         new("Tropfenabscheider", ApparatTyp.Tropfenabscheider),
         new("Wetterschutzgitter", ApparatTyp.Wetterschutzgitter),
+        new("Regenhut", ApparatTyp.Regenhut),
         new("Umluftklappe", ApparatTyp.Mischbox),
         new("Umluft-Abgriff", ApparatTyp.UmluftAbgriff),
         new("Kreuzstrom WRG", ApparatTyp.Geraet),

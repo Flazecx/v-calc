@@ -77,6 +77,7 @@ public static class SchemaToPlantComponentsMapper
         ApparatTyp.Filter           => PlantComponentType.Filter,
         ApparatTyp.Tropfenabscheider => PlantComponentType.Tropfenabscheider,
         ApparatTyp.Schalldaempfer   => PlantComponentType.Schalldaempfer,
+        ApparatTyp.Regenhut         => PlantComponentType.Regenhut,
         ApparatTyp.Mischbox         => PlantComponentType.Regelklappe,
         ApparatTyp.UmluftAbgriff    => PlantComponentType.Regelklappe,
         _                           => null,

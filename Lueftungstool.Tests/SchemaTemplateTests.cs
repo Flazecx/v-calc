@@ -46,18 +46,20 @@ public class SchemaTemplateTests : IDisposable
         Assert.True(basic.WrgEnabled);
         Assert.True(basic.FrostschutzEnabled);
 
-        // Standardkette des Assistenten: WSG, Filter, LE, Vent, SD | Filter, Vent | WSG
+        // Standardkette des Assistenten: WSG, SD, Filter | Vent, LE, SD | Filter, Vent | SD, Regenhut
         var typen = basic.Devices.Select(d => d.Typ).ToList();
         Assert.Equal(new[]
         {
             ApparatTyp.Wetterschutzgitter,
-            ApparatTyp.Filter,
-            ApparatTyp.Lufterhitzer,
-            ApparatTyp.Ventilator,
             ApparatTyp.Schalldaempfer,
             ApparatTyp.Filter,
             ApparatTyp.Ventilator,
-            ApparatTyp.Wetterschutzgitter,
+            ApparatTyp.Lufterhitzer,
+            ApparatTyp.Schalldaempfer,
+            ApparatTyp.Filter,
+            ApparatTyp.Ventilator,
+            ApparatTyp.Schalldaempfer,
+            ApparatTyp.Regenhut,
         }, typen);
     }
 

@@ -29,5 +29,8 @@ public enum ApparatTyp
     Jalousieklappe,
     GliederklappeGleichlauf,
     GliederklappeGegenlauf,
-    Brandschutzklappe
+    Brandschutzklappe,
+
+    // Fortluft
+    Regenhut
 }

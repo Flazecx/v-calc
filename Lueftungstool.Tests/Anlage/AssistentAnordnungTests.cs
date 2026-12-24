@@ -1,7 +1,9 @@
 ﻿using System.Linq;
+using Lueftungstool.Core.Psychrometrics;
 using Lueftungstool.Wpf.Config;
 using Lueftungstool.Wpf.Models;
 using Lueftungstool.Wpf.Persistence;
+using Lueftungstool.Wpf.Services;
 using Lueftungstool.Wpf.Services.Schema;
 using Lueftungstool.Wpf.ViewModels;
 
@@ -57,16 +59,21 @@ public class AssistentAnordnungTests
         var vm = Anlage(wrg);
 
         Assert.Equal(
-            new[] { ApparatTyp.Wetterschutzgitter, ApparatTyp.Filter },
+            new[] { ApparatTyp.Wetterschutzgitter, ApparatTyp.Schalldaempfer, ApparatTyp.Filter },
             InLuftrichtung(vm, Medium.Aussenluft));
+
+        // Fortluft: Der Regenhut ist der Austritt ins Freie, also der letzte Apparat.
+        Assert.Equal(
+            new[] { ApparatTyp.Schalldaempfer, ApparatTyp.Regenhut },
+            InLuftrichtung(vm, Medium.Fortluft));
 
         Assert.Equal(
             new[]
             {
                 ApparatTyp.Mischbox,
+                ApparatTyp.Ventilator,
                 ApparatTyp.Lufterhitzer,
                 ApparatTyp.Luftkuehler,
-                ApparatTyp.Ventilator,
                 ApparatTyp.Schalldaempfer,
             },
             InLuftrichtung(vm, Medium.Zuluft));
@@ -106,6 +113,99 @@ public class AssistentAnordnungTests
                         $"Δp ({dp.CanvasTop:0}) ragt in den oberen Ventilator (bis {anderer.Y + anderer.Height:0})");
             }
         }
+    }
+
+    // ── «AUL +», «ZUL +», «ABL +», «FOL +» ─────────────────────────────────────────────────
+
+    /// <summary>
+    /// Die Knöpfe schlagen den nächsten fehlenden Apparat der Grundkette vor. Wer sie der Reihe
+    /// nach drückt, bekommt dieselbe Anlage wie vom Assistenten – mit einem Ventilator je Luftseite.
+    /// </summary>
+    [Theory]
+    [InlineData(AnlagenArt.ZuUndAbluft)]
+    [InlineData(AnlagenArt.NurZuluft)]
+    [InlineData(AnlagenArt.NurAbluft)]
+    public void HinzufuegenKnoepfe_BauenDieGrundketteInLuftrichtungAuf(AnlagenArt art)
+    {
+        var vm = new SchemaViewModel();
+        Assert.True(vm.ApplyAnlagenArt(art));
+
+        var knoepfe = new[]
+        {
+            (Medium.Aussenluft, vm.AddAulCommand),
+            (Medium.Zuluft,     vm.AddZulCommand),
+            (Medium.Abluft,     vm.AddAblCommand),
+            (Medium.Fortluft,   vm.AddFolCommand),
+        };
+        foreach (var (medium, knopf) in knoepfe)
+        {
+            bool zuluftseite = medium is Medium.Aussenluft or Medium.Zuluft;
+            if (art == AnlagenArt.NurZuluft && !zuluftseite || art == AnlagenArt.NurAbluft && zuluftseite)
+                continue;
+
+            var kette = AnlageTemplateBuilder.Grundkette(medium);
+            foreach (var _ in kette)
+                knopf.Execute(null);
+
+            Assert.Equal(kette, InLuftrichtung(vm, medium));
+        }
+
+        AssertKeineUeberdeckung(vm);
+    }
+
+    [Fact]
+    public void HinzufuegenKnoepfe_SchlagenNieEinenZweitenVentilatorVor()
+    {
+        var vm = new SchemaViewModel();
+
+        for (int i = 0; i < 4; i++)
+        {
+            vm.AddAulCommand.Execute(null);
+            vm.AddZulCommand.Execute(null);
+            vm.AddAblCommand.Execute(null);
+            vm.AddFolCommand.Execute(null);
+        }
+
+        Assert.Equal(
+            new[] { Medium.Zuluft, Medium.Abluft },
+            vm.Devices.Where(d => d.Typ == ApparatTyp.Ventilator).Select(d => d.Medium));
+    }
+
+    /// <summary>Steht der Zuluftventilator in der Aussenluft, braucht die Zuluft keinen weiteren.</summary>
+    [Fact]
+    public void HinzufuegenKnoepfe_ZaehlenDenVentilatorDerGanzenLuftseite()
+    {
+        var vm = new SchemaViewModel();
+        vm.AddAulCommand.Execute(null);
+        vm.Devices.Single().Typ = ApparatTyp.Ventilator;
+
+        Assert.Equal(ApparatTyp.Schalldaempfer, vm.VorschlagFuer(Medium.Zuluft));
+        Assert.Equal(ApparatTyp.Ventilator, vm.VorschlagFuer(Medium.Abluft));
+    }
+
+    /// <summary>
+    /// Der Regenhut ändert den Luftzustand nicht, sein Druckverlust zählt zur Abluftseite, und in
+    /// der Komponentenliste steht er einmal – nicht zusätzlich als abgeleiteter Eintrag.
+    /// </summary>
+    [Fact]
+    public void Regenhut_ZaehltImDruckUndStehtEinmalInDerKomponentenliste()
+    {
+        var vm = AnlageOhneUmluft(WrgTyp.Plattentauscher);
+        vm.StartAussenluft = Psychrometrics.StateFromTRh(-8, 90, 400);
+        vm.StartAbluft = Psychrometrics.StateFromTRh(22, 30, 400);
+        var hut = Assert.Single(vm.Devices, d => d.Typ == ApparatTyp.Regenhut);
+        vm.Recalculate();
+
+        Assert.NotNull(hut.InletState);
+        Assert.Equal(hut.InletState, hut.OutletState);
+        var vorher = vm.DuctLoss.TotalExhaustPa;
+        hut.Params["dp_Pa"] = "50";
+        vm.Recalculate();
+        Assert.Equal(30, vm.DuctLoss.TotalExhaustPa - vorher, 3);
+
+        var liste = PlantComponentRegistryBuilder.Build(vm.Devices, vm.DerivedControlConcept);
+        var eintrag = Assert.Single(liste, e => e.Typ == PlantComponentType.Regenhut);
+        Assert.Equal("FOL", eintrag.Luftstrang);
     }
 
     // ── «UML +» ───────────────────────────────────────────────────────────────────────────
@@ -156,9 +256,9 @@ public class AssistentAnordnungTests
             new[]
             {
                 ApparatTyp.Mischbox,
+                ApparatTyp.Ventilator,
                 ApparatTyp.Lufterhitzer,
                 ApparatTyp.Luftkuehler,
-                ApparatTyp.Ventilator,
                 ApparatTyp.Schalldaempfer,
             },
             InLuftrichtung(vm, Medium.Zuluft));
@@ -230,9 +330,9 @@ public class AssistentAnordnungTests
         Assert.NotEqual(erste.LinkId, zweite.LinkId);
         Assert.Equal(zweite.X + zweite.Width / 2, zweiterAbgriff.X + zweiterAbgriff.Width / 2, 1.5);
 
-        // Die Register stehen weiter hinter beiden Klappen.
+        // Ventilator und Register stehen weiter hinter beiden Klappen.
         Assert.Equal(
-            new[] { ApparatTyp.Mischbox, ApparatTyp.Mischbox, ApparatTyp.Lufterhitzer },
+            new[] { ApparatTyp.Mischbox, ApparatTyp.Mischbox, ApparatTyp.Ventilator },
             InLuftrichtung(vm, Medium.Zuluft).Take(3).ToArray());
 
         AssertKeineUeberdeckung(vm);
