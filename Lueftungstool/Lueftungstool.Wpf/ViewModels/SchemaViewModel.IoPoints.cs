@@ -288,6 +288,7 @@ public partial class SchemaViewModel
     /// Gerät-Gehäuses (Housing) auf der Seite, auf der ihr Kanal liegt, je Spur gestapelt.
     /// Unabhängig von der Apparat-Position (folgt dem Apparat NICHT). Gerätelose Fühler (z. B.
     /// Frostschutzthermostat) haben ihren festen Luftweg (<see cref="LuftwegDesFuehlers"/>).
+    /// Vom Gerät weg gilt die Reihenfolge der I/O-Liste; von Hand angefügte Symbole folgen danach.
     /// </summary>
     internal void RebuildSensorPositions()
     {
@@ -300,6 +301,10 @@ public partial class SchemaViewModel
         double hRight = hasHousing ? GeraetX + GeraetWidth : (WrgEnabled && WrgWidth > 0 ? WrgX + WrgWidth : 700);
 
         const double d = IoPointViewModel.SensorDiameter;
+
+        var liste = IoList.Select((e, i) => (e.Id, i)).ToLookup(x => x.Id, x => x.i);
+        int PlatzInDerListe(IoPointViewModel p)
+            => p.IoEntryReferenceId is { } id && liste.Contains(id) ? liste[id].First() : int.MaxValue;
 
         (bool Left, double TrackY) KeyFor(IoPointViewModel p)
         {
@@ -314,7 +319,7 @@ public partial class SchemaViewModel
             bool left = grp.Key.Left;
             double trackY = grp.Key.TrackY;
             int idx = 0;
-            foreach (var p in grp.OrderBy(x => x.Id))
+            foreach (var p in grp.OrderBy(PlatzInDerListe).ThenBy(x => x.Name, StringComparer.Ordinal).ThenBy(x => x.Id))
             {
                 double cx = left
                     ? hLeft - SensorDuctMargin - idx * SensorDuctSpacing

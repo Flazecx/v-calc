@@ -252,6 +252,47 @@ public class RegelkreisLageTests
             Assert.All(vm.IoPoints.Where(p => p.Type == IoPointType.PressureSensor), p => Assert.True(p.CanvasLeft < vm.GeraetX));
     }
 
+    /// <summary>Gleiche Anlagen sehen gleich aus: Die Fühler stehen vom Gerät weg in der Reihenfolge der I/O-Liste.</summary>
+    [Theory]
+    [MemberData(nameof(Faelle))]
+    public void Kanalfuehler_StehenInDerReihenfolgeDerListe(string fall)
+    {
+        static void Pruefe(SchemaViewModel vm)
+        {
+            var platz = vm.IoList.Select((e, i) => (e.Id, i)).ToDictionary(x => x.Id, x => x.i);
+            double mitte = vm.GeraetX + vm.GeraetWidth / 2;
+            foreach (var spur in vm.IoPoints.Where(p => p.IsDuctSensor)
+                         .GroupBy(p => (Y: Math.Round(p.CanvasTop + p.RenderHeight), Links: p.CanvasLeft < mitte)))
+            {
+                var vomGeraetWeg = spur.OrderBy(p => Math.Abs(p.CanvasLeft + p.RenderWidth / 2 - mitte))
+                    .Select(p => platz[p.IoEntryReferenceId!.Value]).ToList();
+                Assert.Equal(vomGeraetWeg.Order(), vomGeraetWeg);
+            }
+        }
+
+        var anlage = Anlage(fall);
+        Pruefe(anlage);
+
+        var geladen = new SchemaViewModel();
+        geladen.ApplySchemaDto(anlage.ToSchemaDto());
+        Pruefe(geladen);
+        Assert.Equal(
+            anlage.IoPoints.Where(p => p.IsDuctSensor).Select(p => (p.Name, Math.Round(p.CanvasLeft, 1))).Order(),
+            geladen.IoPoints.Where(p => p.IsDuctSensor).Select(p => (p.Name, Math.Round(p.CanvasLeft, 1))).Order());
+    }
+
+    [Fact]
+    public void Kanalfuehler_VonHandAngefuegt_StehtAmEnde()
+    {
+        var vm = Anlage("Rotor");
+        var erhitzer = vm.Devices.Single(d => d.Typ == ApparatTyp.Lufterhitzer);
+
+        var eigener = vm.AddIoPoint(erhitzer.Id, IoPointType.TemperatureSensor, IoPlacement.AfterDevice, "A-eigener");
+
+        Assert.All(vm.IoPoints.Where(p => p.IsDuctSensor && p != eigener && p.CanvasTop + p.RenderHeight < 60),
+            p => Assert.True(p.CanvasLeft < eigener.CanvasLeft, p.Name));
+    }
+
     [Fact]
     public void Vereisungsschutz_MisstDieFortluftNachDerWrg()
     {

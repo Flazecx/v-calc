@@ -2852,7 +2852,8 @@ Geräts. Der Fühler für den Kanaldruck sitzt im Kanal seines Ventilators, der 
 Luftqualität («Q») in der Abluft. Bei der Wärmerückgewinnung sitzt der Antrieb der Bypassklappe
 oder des Rotors auf dem Tauscher und das Regelventil des Kreislaufverbundsystems am Zwischenkreis.
 Der Druckwächter für den Vereisungsschutz greift links an der Fortluft und rechts an der Abluft ab;
-der Fühler für «FOL min» sitzt in der Fortluft nach dem Gerät.
+der Fühler für «FOL min» sitzt in der Fortluft nach dem Gerät. Mehrere Fühler im selben Kanal stehen
+vom Gerät weg in der Reihenfolge der I/O-Liste.
 
 - Ein Symbol verschieben: mit der Maus ziehen. Rechtsklick, «Auto-Position» setzt es zurück.
   Druckwächter, die einen Apparat mit zwei Schenkeln überspannen, sind fest.
