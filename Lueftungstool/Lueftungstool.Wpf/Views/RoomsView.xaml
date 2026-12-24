@@ -207,17 +207,34 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
-            <!-- Normale Toolbar (außerhalb des Auswahl-Modus) -->
-            <StackPanel Orientation="Horizontal">
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
+            <!-- Suche: vor den Werkzeugen angedockt, damit sie in schmalen Fenstern ihren Platz behält -->
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0">
+                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                           VerticalAlignment="Center" Margin="0,0,4,0"
+                           Foreground="{DynamicResource TextSecondary}"/>
+                <TextBox Text="{Binding RoomSearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="220"
+                         ToolTip="Raum oder Nutzung suchen..."
+                         TabIndex="4"/>
+                <Button Command="{Binding ClearRoomSearchCommand}"
+                        Margin="4,0,0,0" Width="26" Padding="0" ToolTip="Filter zurücksetzen"
+                        Visibility="{Binding RoomSearchText, Converter={StaticResource StringToVisibilityConverter}}"
+                        TabIndex="5">
+                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Button>
+            </StackPanel>
+
+            <!-- Normale Toolbar (außerhalb des Auswahl-Modus); bricht in schmalen Fenstern um -->
+            <WrapPanel>
+                <WrapPanel.Style>
+                    <Style TargetType="WrapPanel">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsSelectionMode}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </StackPanel.Style>
+                </WrapPanel.Style>
                 <Button Content="Raum hinzufügen" Command="{Binding AddRoomCommand}" Margin="0,0,12,0" Style="{StaticResource ToolbarButtonStyle}" ToolTip="Neuen Raum ins Raumbuch aufnehmen" TabIndex="0"/>
                 <Button Content="Auswahl" Command="{Binding EnterSelectionModeCommand}" Style="{StaticResource ToolbarButtonStyle}" ToolTip="Auswahl-Modus: Kästchen zum Anhaken mehrerer Räume einblenden" TabIndex="1"/>
                 <Button Click="ExcelLink_Click" Style="{StaticResource ToolbarButtonStyle}" Margin="12,0,0,0"
@@ -276,12 +293,12 @@
                           VerticalAlignment="Center" Margin="10,0,0,0"
                           Foreground="{DynamicResource TextPrimary}"
                           ToolTip="Berechnungsspalten ein-/ausblenden (V̇ gewählt bleibt immer sichtbar)"/>
-            </StackPanel>
+            </WrapPanel>
 
             <!-- Kontext-Aktionen im Auswahl-Modus (ersetzen die normale Toolbar) -->
-            <StackPanel Orientation="Horizontal">
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
+            <WrapPanel>
+                <WrapPanel.Style>
+                    <Style TargetType="WrapPanel">
                         <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsSelectionMode}" Value="True">
@@ -289,7 +306,7 @@
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </StackPanel.Style>
+                </WrapPanel.Style>
                 <TextBlock Text="{Binding CheckedCount, StringFormat={}{0} ausgewählt}"
                            FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,16,0"
                            Foreground="{DynamicResource TextPrimary}"/>
@@ -305,23 +322,8 @@
                         Style="{StaticResource ToolbarButtonStyle}" ToolTip="Nutzung/Geschoss/Bereich auf die angehakten Räume anwenden"/>
                 <Button Content="Auswahl aufheben" Command="{Binding ExitSelectionModeCommand}" Margin="16,0,0,0"
                         Style="{StaticResource ToolbarButtonStyle}" ToolTip="Alle Häkchen entfernen und Auswahl-Modus beenden"/>
-            </StackPanel>
+            </WrapPanel>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" VerticalAlignment="Center">
-                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13"
-                           VerticalAlignment="Center" Margin="0,0,4,0"
-                           Foreground="{DynamicResource TextSecondary}"/>
-                <TextBox Text="{Binding RoomSearchText, UpdateSourceTrigger=PropertyChanged}"
-                         Width="220"
-                         ToolTip="Raum oder Nutzung suchen..."
-                         TabIndex="4"/>
-                <Button Command="{Binding ClearRoomSearchCommand}"
-                        Margin="4,0,0,0" Width="26" ToolTip="Filter zurücksetzen"
-                        Visibility="{Binding RoomSearchText, Converter={StaticResource StringToVisibilityConverter}}"
-                        TabIndex="5">
-                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                </Button>
-            </StackPanel>
         </DockPanel>
 
         <!-- Empty-State: sichtbar solange das Raumbuch leer ist -->
@@ -648,7 +650,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Personenanzahl (inline editierbar) -->
-                <DataGridTemplateColumn Width="95" SortMemberPath="Persons"
+                <DataGridTemplateColumn Width="108" SortMemberPath="Persons"
                     CellStyle="{StaticResource InputCellStyle}"
                     HeaderTemplate="{StaticResource TwoLineHeaderTemplate}"
                     Visibility="{Binding Data.ShowInputColumns, Source={StaticResource RoomsProxy}, Converter={StaticResource BoolToVisibilityConverter}}">

@@ -17,7 +17,7 @@
         <!-- Toolbar -->
         <Border DockPanel.Dock="Top" Padding="12,8" Background="{DynamicResource BackgroundColor}"
                 BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal">
+            <WrapPanel>
                 <Button Content="Grundriss importieren" Command="{Binding ImportDxfCommand}"
                         ToolTip="DXF- oder PDF-Grundriss importieren"
                         Padding="12,5" Margin="0,0,8,0"/>
@@ -139,7 +139,7 @@
                         </Style>
                     </Button.Style>
                 </Button>
-            </StackPanel>
+            </WrapPanel>
         </Border>
 
         <!-- Main Content -->

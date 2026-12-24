@@ -124,7 +124,7 @@
 
                     <DataGridTextColumn Header="ΔT Zuluft–Raum [K]"
                         Binding="{Binding DeltaT_SupIda_K}"
-                        Width="95"
+                        Width="112"
                         ElementStyle="{StaticResource RightTextStyle}"/>
 
                     <DataGridTextColumn Header="Bem."

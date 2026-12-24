@@ -79,7 +79,7 @@
 
                 <DataGridTextColumn Header="Sens. Wärmelast [W/Pers]"
                                     Binding="{Binding WaermelastSens_W}"
-                                    Width="130"
+                                    Width="144"
                                     HeaderStyle="{StaticResource GroupStartHeaderStyle}"
                                     CellStyle="{StaticResource GroupStartCellStyle}"
                                     ElementStyle="{StaticResource RightTextStyle}"/>

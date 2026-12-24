@@ -17,7 +17,7 @@
         <DockPanel Grid.Column="0">
 
             <!-- Werkzeugleiste -->
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                 <RadioButton Content="Auswahl" Style="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}"
                              IsChecked="True" Checked="Tool_Checked" Tag="Auswahl"
                              Padding="10,4" Margin="0,0,4,0"/>
@@ -67,7 +67,7 @@
                 <CheckBox Content="Beschriftung" IsChecked="{Binding ShowLabels}"
                           VerticalAlignment="Center" Margin="10,0,0,0" FontSize="11"
                           ToolTip="Dimension und Volumenstrom an den Teilstrecken anzeigen."/>
-            </StackPanel>
+            </WrapPanel>
 
             <!-- Statuszeile -->
             <TextBlock DockPanel.Dock="Top" Text="{Binding StatusText}" FontSize="11"
