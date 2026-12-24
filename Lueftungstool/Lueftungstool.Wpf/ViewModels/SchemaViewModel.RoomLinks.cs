@@ -89,7 +89,9 @@ public partial class SchemaViewModel
             {
                 RoomId = dto.RoomId ?? "",
                 Medium = dto.Medium,
-                X      = dto.X,
+                // Ältere Stände: dieselbe Umrechnung wie bei den Apparaten
+                X      = dto.Medium is Medium.Zuluft or Medium.Abluft && _umrechnungAlterLagen is { } neu
+                             ? neu(dto.X) : dto.X,
                 Y      = GetRoomLinkYLine(dto.Medium),
             };
             RoomLinks.Add(vm);

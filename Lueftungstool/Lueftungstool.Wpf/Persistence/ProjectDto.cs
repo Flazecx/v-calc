@@ -774,6 +774,8 @@ public sealed class SchemaDto
     public bool ReglFrostschutzSteuerung { get; set; }
     public bool ReglBedarfsgefuehrt { get; set; }
     public bool ReglAnwesenheit { get; set; }
+    /// <summary>Betriebsart der Anlage; <c>null</c> = nicht gewählt (auch bei Dateien ohne diese Angabe).</summary>
+    public string? ReglBetriebsart { get; set; }
     public bool ReglBrandfall { get; set; }
     public bool ReglFreigabeNachlauf { get; set; }
     /// <summary>Room link connections displayed in the schema for this Anlage.</summary>

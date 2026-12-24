@@ -207,6 +207,64 @@ public partial class SchemaViewModel
         return right > wrgLeft && left < wrgRight;
     }
 
+    /// <summary>So weit rückten die Spuren rechts des Geräts, als das Schema breiter wurde.</summary>
+    private const double VersatzBreiteresSchema = 270;
+
+    /// <summary>
+    /// Projekte älterer Stände: Das Schema war schmaler, die Spuren rechts des Geräts (Zu- und
+    /// Abluft) begannen weiter links. Mit den gespeicherten Lagen stünden ihre Apparate heute links
+    /// der Wärmerückgewinnung, auf den Spuren von Aussen- und Fortluft.
+    /// <para>
+    /// Die Umrechnung gilt für beide Spuren gemeinsam, samt Raumanschlüssen: Reihenfolge und
+    /// Umluft-Paare bleiben, wie sie sind, die Rechnung ändert sich nicht.
+    /// </para>
+    /// </summary>
+    /// <param name="lagen">Linke Kante und Breite von allem, was auf den beiden Spuren steht.</param>
+    /// <returns>Umrechnung alt → neu oder <c>null</c>, wenn die Lagen zum heutigen Schema passen.</returns>
+    private Func<double, double>? UmrechnungAlterLagen(IReadOnlyCollection<(double Links, double Breite)> lagen)
+    {
+        var spur = _baseLimits[Medium.Zuluft];
+
+        // Reine Zu- oder Abluftanlagen gibt es erst seit dem breiteren Schema. Heute lässt sich
+        // nichts vor den Anfang der Spur schieben – was davor liegt, ist eine alte Lage.
+        if (AnlagenArt != AnlagenArt.ZuUndAbluft || lagen.Count == 0 || lagen.Min(l => l.Links) >= spur.XMin)
+            return null;
+
+        double anfang = lagen.Min(l => l.Links);
+        if (anfang + VersatzBreiteresSchema >= spur.XMin
+            && lagen.Max(l => l.Links + l.Breite) + VersatzBreiteresSchema <= spur.XMax)
+            return x => x + VersatzBreiteresSchema;
+
+        // Alte und neue Lagen gemischt (altes Projekt, später ergänzt): auf die Spur zusammenrücken.
+        var gap = Config.SchemaLayout.DeviceGap;
+        double neuerAnfang = spur.XMin + gap;
+        double platz = spur.XMax - gap - lagen.Max(l => l.Breite) - neuerAnfang;
+        double spanne = lagen.Max(l => l.Links) - anfang;
+        double mass = spanne > platz ? platz / spanne : 1.0;
+        return x => Math.Round(neuerAnfang + (x - anfang) * mass);
+    }
+
+    /// <summary>
+    /// Rechnet die Apparate alter Projekte auf das breitere Schema um und merkt sich die Umrechnung
+    /// für die Raumanschlüsse, die erst danach geladen werden.
+    /// </summary>
+    private void RueckeAlteLagenNachRechts(IEnumerable<Persistence.RoomLinkDto>? raumanschluesse)
+    {
+        var apparate = Devices.Where(d => d.Medium is Medium.Zuluft or Medium.Abluft).ToList();
+        var lagen = apparate.Select(d => (d.X, d.Width))
+            .Concat((raumanschluesse ?? [])
+                .Where(l => l.Medium is Medium.Zuluft or Medium.Abluft)
+                .Select(l => (l.X, RoomLinkWidth)))
+            .ToList();
+
+        _umrechnungAlterLagen = UmrechnungAlterLagen(lagen);
+        if (_umrechnungAlterLagen is not { } neu)
+            return;
+
+        foreach (var apparat in apparate)
+            apparat.X = neu(apparat.X);
+    }
+
     /// <summary>
     /// Projekte älterer Stände: Der Schalldämpfer hatte im Schema keine Grösse. Er war unsichtbar,
     /// und sein Platz wurde ohne Breite vergeben – er liegt deshalb auf dem Apparat links von ihm.

@@ -12,6 +12,12 @@ namespace Lueftungstool.Wpf.ViewModels;
 public partial class SchemaViewModel
 {
     /// <summary>
+    /// Umrechnung der zuletzt geladenen Lagen aus dem früheren, schmaleren Schema;
+    /// <c>null</c>, wenn sie zum heutigen Schema passen.
+    /// </summary>
+    private Func<double, double>? _umrechnungAlterLagen;
+
+    /// <summary>
     /// Serialises only the schema-specific fields into a <see cref="SchemaDto"/>
     /// suitable for per-anlage persistence.
     /// </summary>
@@ -66,6 +72,7 @@ public partial class SchemaViewModel
             ReglFrostschutzSteuerung = p.ReglFrostschutzSteuerung,
             ReglBedarfsgefuehrt = p.ReglBedarfsgefuehrt,
             ReglAnwesenheit = p.ReglAnwesenheit,
+            ReglBetriebsart = p.ReglBetriebsart,
             ReglBrandfall = p.ReglBrandfall,
             ReglFreigabeNachlauf = p.ReglFreigabeNachlauf,
             RoomLinks = RoomLinksToDto(),
@@ -172,6 +179,7 @@ public partial class SchemaViewModel
             SoundRoom = dto.SoundRoom,
             SoundOrder = dto.SoundOrder,
             DuctLoss = dto.DuctLoss,
+            RoomLinks = dto.RoomLinks ?? new(),
             ReglNachtAuskuehlung = dto.ReglNachtAuskuehlung,
             ReglCo2Steuerung = dto.ReglCo2Steuerung,
             ReglVav = dto.ReglVav,
@@ -180,6 +188,7 @@ public partial class SchemaViewModel
             ReglFrostschutzSteuerung = dto.ReglFrostschutzSteuerung,
             ReglBedarfsgefuehrt = dto.ReglBedarfsgefuehrt,
             ReglAnwesenheit = dto.ReglAnwesenheit,
+            ReglBetriebsart = dto.ReglBetriebsart,
             ReglBrandfall = dto.ReglBrandfall,
             ReglFreigabeNachlauf = dto.ReglFreigabeNachlauf,
         }, recalc: recalc);
@@ -201,8 +210,9 @@ public partial class SchemaViewModel
 
         // Restore Gehäuse-Rechteck (Luftaufbereitungsgerät). ApplyProjectDto hat oben bereits
         // RequestSnap → InitGeraetRahmenDefault aufgerufen; ein gespeicherter Rahmen (Width>0)
-        // überschreibt das Default, ältere Projekte (Width==0) behalten den Auto-Fit.
-        if (dto.GeraetWidth > 0)
+        // überschreibt das Default, ältere Projekte (Width==0) behalten den Auto-Fit. Wurden alte
+        // Lagen umgerechnet, passt auch ein gespeicherter Rahmen nicht mehr.
+        if (dto.GeraetWidth > 0 && _umrechnungAlterLagen is null)
         {
             GeraetRahmenVisible = dto.GeraetRahmenVisible;
             GeraetX = dto.GeraetX;
@@ -825,6 +835,9 @@ public partial class SchemaViewModel
                     Devices.Add(dev);
                 }
             }
+            // Ältere Stände: Das Schema war schmaler, Zu- und Abluft stünden links des Geräts.
+            RueckeAlteLagenNachRechts(dto.RoomLinks);
+
             // Ältere Stände: Der Schalldämpfer war ohne Grösse und liegt auf seinem Nachbarn.
             EntzerreVerdeckteSchalldaempfer();
 
