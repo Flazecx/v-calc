@@ -288,6 +288,7 @@ public partial class SchemaViewModel
                 // jetzt dazukommt (neu angelegt, geladen, aus einer Vorlage). Vor dem Anhängen
                 // des Hörers, damit das Setzen keine Neuberechnung auslöst.
                 dev.UseWinterContext = UseWinter;
+                dev.IsFlowReversed = !FlowsLeftToRight(dev.Medium);
                 dev.PropertyChanged += Device_PropertyChanged;
             }
 

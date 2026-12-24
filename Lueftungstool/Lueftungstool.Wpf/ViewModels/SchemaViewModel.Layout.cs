@@ -120,8 +120,8 @@ public partial class SchemaViewModel
     {
         foreach (var d in Devices)
         {
-            var yLine = ResolveYLine(d);
-            d.Y = Math.Round(yLine - d.Height / 2.0);
+            SnapDeviceToTrack(d);
+            d.IsFlowReversed = !FlowsLeftToRight(d.Medium);
         }
 
         SnapRoomLinksToTracks();

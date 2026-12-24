@@ -6,7 +6,8 @@ using Lueftungstool.Wpf.ViewModels;
 namespace Lueftungstool.Tests.Anlage;
 
 /// <summary>
-/// «nur Zuluft» und «nur Abluft»: Der Assistent legt nur an, was die Anlagenart hergibt.
+/// «nur Zuluft» und «nur Abluft»: Der Assistent legt nur an, was die Anlagenart hergibt, und die
+/// Symbole zeigen in Luftrichtung.
 /// </summary>
 public class AssistentAnlagenartTests
 {
@@ -84,6 +85,41 @@ public class AssistentAnlagenartTests
         Assert.Equal(WrgTyp.KVS, plan.WrgTyp);
         Assert.Contains(plan.Devices, d => d.Typ == ApparatTyp.Mischbox);
         Assert.Contains(plan.Devices, d => d.Typ == ApparatTyp.UmluftAbgriff);
+    }
+
+    // ── Luftrichtung der Symbole ─────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(AnlagenArt.ZuUndAbluft)]
+    [InlineData(AnlagenArt.NurZuluft)]
+    [InlineData(AnlagenArt.NurAbluft)]
+    public void Symbole_ZeigenInLuftrichtung(AnlagenArt art)
+    {
+        var vm = Anlage(art);
+
+        Assert.All(vm.Devices, d => Assert.Equal(!vm.FlowsLeftToRight(d.Medium), d.IsFlowReversed));
+        // Nur die Abluftseite einer Zu-/Abluftanlage strömt nach links.
+        Assert.All(vm.Devices, d => Assert.Equal(
+            art == AnlagenArt.ZuUndAbluft && d.Medium is (Medium.Abluft or Medium.Fortluft),
+            d.IsFlowReversed));
+
+        var geladen = new SchemaViewModel();
+        geladen.ApplySchemaDto(vm.ToSchemaDto());
+        Assert.Equal(vm.Devices.Select(d => (d.Id, d.IsFlowReversed)), geladen.Devices.Select(d => (d.Id, d.IsFlowReversed)));
+    }
+
+    [Fact]
+    public void Symbole_DrehenBeimWechselDerAnlagenart()
+    {
+        var vm = Anlage(AnlagenArt.NurAbluft);
+        var ventilator = vm.Devices.Single(d => d.Typ == ApparatTyp.Ventilator);
+        Assert.False(ventilator.IsFlowReversed);
+
+        vm.AnlagenArt = AnlagenArt.ZuUndAbluft;
+        Assert.True(ventilator.IsFlowReversed);
+
+        Assert.True(vm.ApplyAnlagenArt(AnlagenArt.NurAbluft));
+        Assert.False(ventilator.IsFlowReversed);
     }
 
     /// <summary>Filter und Ventilator stehen in der Abluftanlage nebeneinander: Jeder Δp-Bügel umfasst seinen Apparat.</summary>

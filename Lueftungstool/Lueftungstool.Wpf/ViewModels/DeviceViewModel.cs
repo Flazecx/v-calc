@@ -173,6 +173,7 @@ public partial class DeviceViewModel : ObservableObject
     {
         Id = id;
         Medium = medium;
+        _isFlowReversed = medium is Medium.Abluft or Medium.Fortluft;
 
         this.name = name;
         this.x = x;
@@ -191,7 +192,18 @@ public partial class DeviceViewModel : ObservableObject
         _ => "?"
     };
 
-    public bool IsFlowReversed => Medium is Medium.Abluft or Medium.Fortluft;
+    private bool _isFlowReversed;
+
+    /// <summary>
+    /// Die Luft strömt im Schema von rechts nach links; das Symbol ist dann gespiegelt. Startwert
+    /// ist die Zu-/Abluftanlage. Das Schema führt den Wert nach der Anlagenart nach: Eine reine
+    /// Abluftanlage zeichnet Abluft und Fortluft von links nach rechts.
+    /// </summary>
+    public bool IsFlowReversed
+    {
+        get => _isFlowReversed;
+        internal set => SetProperty(ref _isFlowReversed, value);
+    }
 
     /// <summary>
     /// Bauart-Untertyp (z. B. Befeuchter: Luftwäscher/Dampf, Filter: Elektro/Feinstaub/Fett).
