@@ -204,7 +204,8 @@ Die Postleitzahl bewirkt zweierlei:
 
 Hinweis: Liegt dort schon eine Kopie mit demselben Namen, öffnet v-calc diese – samt allen früheren
 Änderungen. Für einen frischen Stand die alte Kopie vorher löschen oder umbenennen. Eine Kopie, in
-der nie etwas geändert wurde, ersetzt v-calc nach einem Update selbst durch das neue Beispiel.
+der nie etwas geändert wurde, ersetzt v-calc nach einem Update selbst durch das neue Beispiel, auch
+wenn sie über «Zuletzt geöffnet» geöffnet wird.
 
 ## 4 Aufbau der Oberfläche
 

@@ -54,9 +54,31 @@ public static class SampleProjectLocator
     /// Fassung wird durch die aktuelle ersetzt.
     /// </summary>
     public static string PrepareWorkingCopy(SampleProject sample)
-        => PrepareWorkingCopy(sample, Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            "v-calc", "Beispiele"));
+        => PrepareWorkingCopy(sample, OrdnerDerArbeitskopien);
+
+    private static string OrdnerDerArbeitskopien => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "v-calc", "Beispiele");
+
+    /// <summary>
+    /// Bringt eine nie geänderte Arbeitskopie auf die aktuelle Fassung, wenn sie als gewöhnliches
+    /// Projekt geöffnet wird («Zuletzt geöffnet», «Projekt öffnen…», Doppelklick). Jede andere
+    /// Datei bleibt unberührt.
+    /// </summary>
+    public static void AktualisiereArbeitskopie(string projektPfad)
+        => AktualisiereArbeitskopie(projektPfad, FindSamples(), OrdnerDerArbeitskopien);
+
+    internal static void AktualisiereArbeitskopie(
+        string projektPfad, IReadOnlyList<SampleProject> samples, string ordner,
+        IReadOnlySet<string>? fruehereFassungen = null)
+    {
+        var pfad = Path.GetFullPath(projektPfad);
+        var sample = samples.FirstOrDefault(s => string.Equals(
+            Path.GetFullPath(Path.Combine(ordner, Path.GetFileName(s.Path))), pfad,
+            StringComparison.OrdinalIgnoreCase));
+
+        if (sample is not null && IstUnveraendert(pfad, fruehereFassungen ?? FruehereFassungen))
+            ErsetzeWennMoeglich(sample.Path, pfad);
+    }
 
     internal static string PrepareWorkingCopy(
         SampleProject sample, string targetDir, IReadOnlySet<string>? fruehereFassungen = null)

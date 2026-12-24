@@ -141,6 +141,43 @@ public class SampleProjectTests
     }
 
     [Fact]
+    public void Arbeitskopie_WirdAuchBeimGewoehnlichenOeffnenErneuert()
+    {
+        var ordner = Directory.CreateTempSubdirectory("vcalc-beispiel").FullName;
+        try
+        {
+            var quelle = Path.Combine(ordner, "neu", "Beispiel.vcalc");
+            var kopien = Path.Combine(ordner, "kopien");
+            var kopie = Path.Combine(kopien, "Beispiel.vcalc");
+            var anderswo = Path.Combine(ordner, "Beispiel.vcalc");
+            Directory.CreateDirectory(Path.GetDirectoryName(quelle)!);
+            Directory.CreateDirectory(kopien);
+            File.WriteAllText(quelle, "neu");
+            File.WriteAllText(kopie, "alt");
+            File.WriteAllText(anderswo, "alt");
+            var samples = new[] { new SampleProject("Beispiel", quelle) };
+            var frueher = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { SampleProjectLocator.Fingerabdruck(kopie) };
+
+            // Gleicher Name und Inhalt, aber nicht im Ordner der Arbeitskopien: gehört dem Anwender.
+            SampleProjectLocator.AktualisiereArbeitskopie(anderswo, samples, kopien, frueher);
+            Assert.Equal("alt", File.ReadAllText(anderswo));
+
+            // «Zuletzt geöffnet» öffnet die Arbeitskopie unmittelbar.
+            SampleProjectLocator.AktualisiereArbeitskopie(kopie, samples, kopien, frueher);
+            Assert.Equal("neu", File.ReadAllText(kopie));
+
+            // vom Anwender geändert: bleibt
+            File.WriteAllText(kopie, "eigenes");
+            SampleProjectLocator.AktualisiereArbeitskopie(kopie, samples, kopien, frueher);
+            Assert.Equal("eigenes", File.ReadAllText(kopie));
+        }
+        finally
+        {
+            Directory.Delete(ordner, recursive: true);
+        }
+    }
+
+    [Fact]
     public void SampleProject_Buerogebaeude_NeedsNoStoredUserValues()
     {
         // Das Beispiel muss auf einem frisch installierten Rechner rechnen, auf dem noch keine

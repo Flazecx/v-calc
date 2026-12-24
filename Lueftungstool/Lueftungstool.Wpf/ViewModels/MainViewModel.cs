@@ -1542,6 +1542,11 @@ public partial class MainViewModel : ObservableObject
                     "Projekt bereits geöffnet");
                 if (!trotzdem) return;
             }
+            else
+            {
+                // Beispiel aus einer früheren Version, in dem nie gearbeitet wurde: neue Fassung öffnen.
+                SampleProjectLocator.AktualisiereArbeitskopie(fileName);
+            }
 
             var dto = _projectService.Load(fileName);
 
