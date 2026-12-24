@@ -317,6 +317,8 @@ public partial class IoPointViewModel : ObservableObject
         IoPointType.TimeSwitch                  => "Uhr",
         IoPointType.RepairSwitch                => "REV",
         IoPointType.PresenceDetector            => "PM",
+        IoPointType.SmokeDetector               => "RM",
+        IoPointType.EcDriveSetpoint             => "EC",
         _                                       => "?"
     };
 

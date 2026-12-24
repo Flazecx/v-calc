@@ -130,4 +130,12 @@ public class SchemaNachfuehrungTests
         vm.ResetIoPointPosition(fuehler);
         Assert.Equal((x, y), (fuehler.CanvasLeft, fuehler.CanvasTop));
     }
+
+    // ── Kürzel ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public void JederDatenpunktTyp_HatEinKuerzel()
+    {
+        Assert.All(Enum.GetValues<IoPointType>(), typ => Assert.NotEqual("?", IoPointViewModel.GetSymbol(typ)));
+    }
 }
