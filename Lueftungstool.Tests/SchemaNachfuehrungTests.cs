@@ -116,14 +116,46 @@ public class SchemaNachfuehrungTests
         Assert.Equal(fuehler.CanvasTop, Wasserfuehler(geladen).CanvasTop, 1);
     }
 
+    /// <summary>Ohne Lufterhitzer gibt es keinen Rücklauf: Der Wächter entfällt, der übrige Frostschutz bleibt.</summary>
     [Fact]
-    public void Wasserfuehler_OhneLufterhitzer_BleibtImKanal()
+    public void Wasserfuehler_OhneLufterhitzer_Entfaellt()
     {
         var vm = Anlage(heizen: false);
-        var fuehler = Wasserfuehler(vm);
 
-        Assert.False(fuehler.AmApparat);
-        Assert.Equal(vm.GetLimit(Medium.Zuluft).YLine, fuehler.CanvasTop + fuehler.RenderHeight, 1);
+        Assert.DoesNotContain(vm.IoList, e => e.Tag == IoListGenerator.FrostwaechterWasser);
+        Assert.DoesNotContain(vm.IoPoints, p => p.Name == IoListGenerator.FrostwaechterWasser);
+        foreach (var kennung in new[] { "B-FT", "A-FSM", "A-FVL" })
+            Assert.Contains(vm.IoList, e => e.Tag == kennung);
+    }
+
+    /// <summary>Ein Elektro-Lufterhitzer führt kein Wasser; mit Wasser kommt der Wächter zurück.</summary>
+    [Fact]
+    public void Wasserfuehler_FolgtDemMediumDesLufterhitzers()
+    {
+        var vm = Anlage();
+        Assert.Contains(vm.IoList, e => e.Tag == IoListGenerator.FrostwaechterWasser);
+
+        vm.HeaterSeqMedium = "Elektrisch";
+        Assert.DoesNotContain(vm.IoList, e => e.Tag == IoListGenerator.FrostwaechterWasser);
+        Assert.DoesNotContain(vm.IoPoints, p => p.Name == IoListGenerator.FrostwaechterWasser);
+        Assert.Contains(vm.IoList, e => e.Tag == "B-FT");
+
+        vm.HeaterSeqMedium = "Wasser";
+        Assert.True(Wasserfuehler(vm).AmApparat);
+    }
+
+    /// <summary>Der Wächter kommt und geht mit dem Lufterhitzer im Schema.</summary>
+    [Fact]
+    public void Wasserfuehler_VerschwindetMitDemLufterhitzer()
+    {
+        var vm = Anlage();
+        var erhitzer = vm.Devices.Single(d => d.Typ == ApparatTyp.Lufterhitzer);
+
+        vm.Devices.Remove(erhitzer);
+        vm.UpdateIoList();
+
+        Assert.DoesNotContain(vm.IoList, e => e.Tag == IoListGenerator.FrostwaechterWasser);
+        Assert.DoesNotContain(vm.IoPoints, p => p.Name == IoListGenerator.FrostwaechterWasser);
     }
 
     [Theory]

@@ -843,7 +843,8 @@ public partial class SchemaViewModel
             hasAnwesenheit: ReglAnwesenheit,
             hasWrgSteuerung: WrgEnabled && ReglWrgSteuerung,
             wrgTyp: SelectedWrgTyp,
-            hasFortluftBegrenzung: WrgFolMinWirksam);
+            hasFortluftBegrenzung: WrgFolMinWirksam,
+            hatWasserErhitzer: Devices.Any(d => d.Typ == ApparatTyp.Lufterhitzer) && HeaterSeqKannEinfrieren);
 
         // Doppelte Mess-Fühler (Temperatur/Feuchte) im GLEICHEN Medium zu EINEM gemeinsamen Fühler
         // zusammenführen — z. B. der von Lufterhitzer UND Luftkühler erzeugte Zulufttemperaturfühler.

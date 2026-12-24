@@ -2575,7 +2575,7 @@ Liste.
 | «Bedarfsgeführte Lüftung» | Keine I/O-Punkte. Mit einem Ventilator im Schema entsteht ein Stufenprogramm für das Register «Sequenzen». | – |
 | «Anwesenheitserkennung» | Erzeugt den Präsenzmelder (DI) und das Kapitel «Anwesenheitssteuerung». | – |
 | «WRG-Steuerung» | Nur wählbar mit Wärmerückgewinnung im Schema. Erzeugt die I/O-Punkte der Wärmerückgewinnung je nach Bauart. Beim Plattenwärmetauscher mit Häkchen «Frostschutz» im Schema gehört ein Fortlufttemperaturfühler (AI) dazu, der «FOL min» überwacht. Das Kapitel «Wärmerückgewinnung» entsteht unabhängig davon. | – |
-| «Frostschutzsteuerung» | Erzeugt vier I/O-Punkte. Das Kapitel «Frostschutz» hängt am Häkchen «Frostschutz» im Schema, siehe unten. | – |
+| «Frostschutzsteuerung» | Erzeugt vier I/O-Punkte. Den «Frostschutzwächter Wasser» gibt es nur mit einem Lufterhitzer, der Wasser oder Dampf führt; sonst sind es drei. Das Kapitel «Frostschutz» hängt am Häkchen «Frostschutz» im Schema, siehe unten. | – |
 | «Brandfallsteuerung» | Erzeugt vier I/O-Punkte, das Kapitel «Brandfallsteuerung» und die Brandfall-Sequenz. Derselbe Schalter wie «Brandfallsteuerung aktiv» im Editor «Sicherheit». | – |
 | «Freigabe / Nachlauf» | Erzeugt zwei I/O-Punkte. Das Kapitel «Freigabe / Nachlauf» entsteht unabhängig davon. | – |
 
@@ -2856,7 +2856,8 @@ Der Druckwächter für den Vereisungsschutz greift links an der Fortluft und rec
 der Fühler für «FOL min» sitzt in der Fortluft nach dem Gerät. Mehrere Fühler im selben Kanal stehen
 vom Gerät weg in der Reihenfolge der I/O-Liste. Der «Frostschutzwächter Wasser» misst den Rücklauf
 des Lufterhitzers, nicht die Luft. Er sitzt darum am Lufterhitzer: darunter, oder darüber neben dem
-Ventilantrieb, wenn unter dem Erhitzer die Abluft liegt.
+Ventilantrieb, wenn unter dem Erhitzer die Abluft liegt. Ohne Lufterhitzer mit Wasser oder Dampf
+gibt es ihn nicht.
 
 - Ein Symbol verschieben: mit der Maus ziehen. Rechtsklick, «Auto-Position» setzt es zurück.
   Druckwächter, die einen Apparat mit zwei Schenkeln überspannen, sind fest.

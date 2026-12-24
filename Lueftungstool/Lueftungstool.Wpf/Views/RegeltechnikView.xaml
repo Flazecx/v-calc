@@ -731,12 +731,12 @@
                                           IsChecked="{Binding ReglFrostschutzSteuerung, Mode=TwoWay}"
                                           VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1"
-                                           Text="+4 I/O (Thermostat, Wächter, Alarm, Verr.)"
+                                           Text="+3 bis 4 I/O (Thermostat, Wächter, Alarm, Verr.)"
                                            FontSize="10" Foreground="{DynamicResource TextSecondary}"
                                            VerticalAlignment="Center"
                                            HorizontalAlignment="Right"/>
                             </Grid>
-                            <TextBlock Text="Schutz vor Einfrieren von WRG und Heizregistern. Erzeugt 4 I/O-Punkte."
+                            <TextBlock Text="Schutz vor Einfrieren von WRG und Heizregistern. Erzeugt 4 I/O-Punkte; ohne Lufterhitzer mit Wasser oder Dampf entfällt der Wächter am Rücklauf."
                                        FontSize="10" Foreground="{DynamicResource TextSecondary}"
                                        TextWrapping="Wrap" Margin="18,0,0,4"/>
 

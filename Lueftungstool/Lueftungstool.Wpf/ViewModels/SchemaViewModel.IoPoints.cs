@@ -339,8 +339,9 @@ public partial class SchemaViewModel
     /// Wasserseitiger Frostschutzfühler: Er misst den Rücklauf des Lufterhitzers, nicht die Luft,
     /// und sitzt darum am ersten Lufterhitzer in Luftrichtung statt im Zuluftkanal – auf der
     /// Seite, die frei ist: unter dem Erhitzer, oder darüber neben dem Ventilantrieb, wenn
-    /// darunter ein anderer Luftweg liegt. Ohne Lufterhitzer – oder von Hand einem Apparat
-    /// zugeordnet – bleibt er ein Kanalfühler.
+    /// darunter ein anderer Luftweg liegt. Die I/O-Liste führt ihn nur mit einem Lufterhitzer, der
+    /// Wasser oder Dampf führt. Ein von Hand angelegter Fühler ohne Lufterhitzer – oder einer, der
+    /// einem Apparat zugeordnet ist – bleibt ein Kanalfühler.
     /// </summary>
     /// <returns>Der gesetzte Fühler oder <c>null</c>.</returns>
     private const double WasserfuehlerEinzug = 3.0; // Stiel so weit innerhalb der linken Erhitzerkante

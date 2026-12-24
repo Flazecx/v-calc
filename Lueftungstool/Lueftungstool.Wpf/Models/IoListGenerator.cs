@@ -63,7 +63,8 @@ public static class IoListGenerator
         bool hasAnwesenheit,
         bool hasWrgSteuerung = false,
         WrgTyp? wrgTyp = null,
-        bool hasFortluftBegrenzung = false)
+        bool hasFortluftBegrenzung = false,
+        bool hatWasserErhitzer = true)
     {
         var entries = new List<IoEntry>();
         int nr = 1;
@@ -163,7 +164,7 @@ public static class IoListGenerator
         if (hasWrgSteuerung && wrgTyp is not null)
             AddWrgIo(wrgTyp.Value, hasFortluftBegrenzung, Add);
         if (hasFrostschutz)
-            AddFrostschutzIo(Add);
+            AddFrostschutzIo(Add, hatWasserErhitzer);
         if (hasBrandfall)
             AddBrandfallIo(Add);
         if (hasFreigabeNachlauf)
@@ -472,11 +473,16 @@ public static class IoListGenerator
     /// <summary>Kennung des wasserseitigen Frostschutzfühlers (Rücklauf des Lufterhitzers).</summary>
     public const string FrostwaechterWasser = "B-FW";
 
-    private static void AddFrostschutzIo(AddFunc add)
+    /// <param name="hatWasserErhitzer">
+    /// Die Anlage hat einen Lufterhitzer, der Wasser oder Dampf führt. Nur dann gibt es einen
+    /// Rücklauf, den der wasserseitige Wächter messen kann.
+    /// </param>
+    private static void AddFrostschutzIo(AddFunc add, bool hatWasserErhitzer)
     {
         const string src = "Frostschutzsteuerung (global)";
         add("B-FT", "Frostschutzthermostat", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "WRG / LE", "Auslösetemperatur einstellen", SensorSubtype.Frost, src);
-        add(FrostwaechterWasser, "Frostschutzwächter Wasser", IoRichtung.Eingang, IoSignalTyp.Analog, IoKategorie.Sensor, "WRG / LE", "Rücklauftemperatur WRG / LE", SensorSubtype.Temperature, src);
+        if (hatWasserErhitzer)
+            add(FrostwaechterWasser, "Frostschutzwächter Wasser", IoRichtung.Eingang, IoSignalTyp.Analog, IoKategorie.Sensor, "LE", "Rücklauftemperatur Lufterhitzer", SensorSubtype.Temperature, src);
         add("A-FSM", "Frostschutzstörmeldung", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Stoerung, "DDC", "Alarm Frostschutz ausgelöst", sourceDescription: src);
         add("A-FVL", "Verriegelung Ventilator (Frost)", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Verriegelung, "DDC", "Ventilator bei Frost sperren", sourceDescription: src);
     }

@@ -125,6 +125,8 @@ public partial class SchemaViewModel
         PersistHeaterToModel();
         // führt der Lufterhitzer neu Wasser oder Dampf, gilt der Frostschutz der Sicherheit auch für ihn
         GleicheFrostEingabeAb(vomErhitzer: false);
+        // der wasserseitige Frostschutzwächter gehört nur zu einem Erhitzer mit Wasser oder Dampf
+        if (ReglFrostschutzSteuerung) UpdateIoList();
     }
     partial void OnHeaterSeqSollwertChanged(double value)
     {
