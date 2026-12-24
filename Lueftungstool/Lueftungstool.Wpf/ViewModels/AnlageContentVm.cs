@@ -216,7 +216,7 @@ public partial class AnlageContentVm : ObservableObject, IDisposable
         var temp   = new SidebarItemVm("Temperaturen", "", "Grundlagen", 1);
         var schema = new SidebarItemVm("Schema",       "", "Berechnung", 2);
         var hx     = new SidebarItemVm("HX (T-x)",    "", "Berechnung", 3);
-        var druck  = new SidebarItemVm("Druckverlust", "", "Berechnung", 4);
+        var druck  = new SidebarItemVm("Druckverlust", "\uEC4A", "Berechnung", 4);
         var schall = new SidebarItemVm("Schall",       "", "Berechnung", 5);
         var fr     = new SidebarItemVm("Funktion & Regelung", "", "Dokumentation", 6);
         var wart   = new SidebarItemVm("Wartungsdokument", "", "Dokumentation", 7);
@@ -230,7 +230,7 @@ public partial class AnlageContentVm : ObservableObject, IDisposable
         // Tab-Index 12 (am Ende angehaengt), Sidebar bei "Dokumentation" neben
         // "Funktion & Regelung" — das Board leitet sich aus derselben MSRL-Datenbasis
         // ab.
-        var schrank = new SidebarItemVm("Schaltschrank", "", "Dokumentation", 12);
+        var schrank = new SidebarItemVm("Schaltschrank", "\uE9E9", "Dokumentation", 12);
 
         SidebarGroups.Clear();
         SidebarGroups.Add(new SidebarGroupVm("Grundlagen", info, temp));

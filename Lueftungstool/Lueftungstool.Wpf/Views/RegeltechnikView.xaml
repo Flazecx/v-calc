@@ -100,6 +100,7 @@
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Foreground" Value="{DynamicResource WarnTextBrush}"/>
+                                    <Setter Property="Text" Value="{Binding MsrlKomplettheitProzent, StringFormat={}{0}% konfiguriert}"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding MsrlIstVollstaendig}" Value="True">
                                             <Setter Property="Foreground" Value="{DynamicResource SuccessColor}"/>
@@ -108,8 +109,6 @@
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
-                            <Run Text="{Binding MsrlKomplettheitProzent, Mode=OneWay, StringFormat={}{0}%}"/>
-                            <Run Text=" konfiguriert"/>
                         </TextBlock>
                     </Border>
                 </StackPanel>

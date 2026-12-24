@@ -144,6 +144,7 @@
                                                 CommandParameter="{Binding}"
                                                 Width="30"
                                                 Height="25"
+                                                Padding="0"
                                                 Background="Transparent"
                                                 BorderThickness="0"
                                                 ToolTip="Szenario entfernen">
@@ -159,7 +160,6 @@
 
                     <Button Content="+ Szenario hinzufügen"
                             Command="{Binding AddScenarioCommand}"
-                            Width="150"
                             HorizontalAlignment="Left"
                             Margin="5,5,5,0"/>
                 </StackPanel>

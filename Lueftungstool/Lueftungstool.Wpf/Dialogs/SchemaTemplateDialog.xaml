@@ -34,8 +34,8 @@
         <!-- Listen-Toolbar -->
         <DockPanel Grid.Row="1" Margin="0,0,0,8">
             <Button Content="Symbol hinzufügen" Click="AddRow_Click" Margin="0,0,6,0" Padding="10,5"/>
-            <Button Content="▲" Click="MoveUp_Click" Width="32" Margin="0,0,2,0" ToolTip="Zeile nach oben"/>
-            <Button Content="▼" Click="MoveDown_Click" Width="32" ToolTip="Zeile nach unten"/>
+            <Button Content="▲" Click="MoveUp_Click" Width="32" Padding="0,5" Margin="0,0,2,0" ToolTip="Zeile nach oben"/>
+            <Button Content="▼" Click="MoveDown_Click" Width="32" Padding="0,5" ToolTip="Zeile nach unten"/>
 
             <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Orientation="Horizontal">
                 <Button x:Name="SelectModeButton" Content="Auswählen" Click="EnterSelect_Click" Padding="10,5"
