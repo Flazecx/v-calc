@@ -255,6 +255,7 @@ public partial class IoPointViewModel : ObservableObject
         IoPointType.FrequencyConverter          => "Fu",
         IoPointType.TimeSwitch                  => "Uhr",
         IoPointType.RepairSwitch                => "REV",
+        IoPointType.PresenceDetector            => "PM",
         _                                       => "?"
     };
 

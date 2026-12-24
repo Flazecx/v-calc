@@ -68,7 +68,8 @@ public enum IoPointType
     TimeSwitch,                 // Schaltuhr
     RepairSwitch,               // Revisions-/Reparaturschalter (am Ende anhängen → Persistenz-Werte stabil)
     EcDriveSetpoint,            // Drehzahlsollwert EC-Motor (Antrieb im Ventilator, kein Schrank-FU)
-    SmokeDetector               // Rauchmelder (z. B. direkt an einer Brandschutzklappe)
+    SmokeDetector,              // Rauchmelder (z. B. direkt an einer Brandschutzklappe)
+    PresenceDetector            // Präsenzmelder im Raum (Schaltkontakt)
 }
 
 /// <summary>

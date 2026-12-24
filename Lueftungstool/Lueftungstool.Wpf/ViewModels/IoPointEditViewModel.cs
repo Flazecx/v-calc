@@ -72,6 +72,7 @@ public partial class IoPointEditViewModel : ObservableObject
         IoPointType.FrequencyConverter         => "AO",
         IoPointType.EcDriveSetpoint            => "AO",
         IoPointType.SmokeDetector              => "DI",
+        IoPointType.PresenceDetector           => "DI",
         IoPointType.TimeSwitch                 => "DI",
         _                                      => "DI",
     };
@@ -125,6 +126,7 @@ public partial class IoPointEditViewModel : ObservableObject
         new(IoPointType.FrequencyConverter,         "Frequenzumformer"),
         new(IoPointType.EcDriveSetpoint,            "Drehzahlsollwert EC-Motor"),
         new(IoPointType.SmokeDetector,              "Rauchmelder"),
+        new(IoPointType.PresenceDetector,           "Präsenzmelder"),
         new(IoPointType.TimeSwitch,                 "Schaltuhr"),
     ];
 

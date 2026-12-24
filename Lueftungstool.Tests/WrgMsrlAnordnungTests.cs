@@ -99,6 +99,32 @@ public class WrgMsrlAnordnungTests
         Assert.Equal(IoPointType.OperatingIndicator, Punkt(vm, "B-WRG-XQ").Type);
     }
 
+    /// <summary>Meldungen ohne Messgrösse sind kein Frostschutzthermostat – auch nicht in älteren Projekten.</summary>
+    [Theory]
+    [InlineData("B-BFR", IoPointType.FireDamperFeedback)]
+    [InlineData("B-PRES", IoPointType.PresenceDetector)]
+    public void BrandfallklappenUndPraesenzmelder_StehenNichtAlsThermostatAufDerZuluft(string kennung, IoPointType typ)
+    {
+        var vm = Anlage(WrgTyp.Plattentauscher);
+        vm.ReglBrandfall = true;
+        vm.ReglAnwesenheit = true;
+        vm.ReglFrostschutzSteuerung = true;
+        vm.UpdateIoList();
+
+        var punkt = Punkt(vm, kennung);
+        Assert.Equal(typ, punkt.Type);
+        Assert.False(punkt.IsDuctSensor);
+        Assert.NotEqual("?", punkt.Symbol);
+        Assert.Contains(new IoPointEditViewModel().TypeChoices, c => c.Type == typ);
+
+        punkt.Type = IoPointType.FrostProtectionThermostat;
+        vm.UpdateIoList();
+        Assert.Equal(typ, Punkt(vm, kennung).Type);
+
+        // Das echte Frostschutzthermostat bleibt eines.
+        Assert.Equal(IoPointType.FrostProtectionThermostat, Punkt(vm, "B-FT").Type);
+    }
+
     [Fact]
     public void Kreislaufverbund_RegelventilNebenDemZwischenkreis()
     {

@@ -170,7 +170,7 @@ public static class IoListGenerator
         if (hasAnwesenheit)
             Add("B-PRES", "Präsenzmelder", IoRichtung.Eingang, IoSignalTyp.Digital,
                 IoKategorie.Sensor, "—", "Anwesenheitserkennung",
-                sourceDescription: "Anwesenheitserkennung (global)");
+                sourceDescription: "Anwesenheitserkennung (global)", typeHint: IoPointType.PresenceDetector);
 
         return entries;
     }
@@ -477,7 +477,7 @@ public static class IoListGenerator
         add("B-BMA", "Brandfallsignal BMA", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Freigabe, "BMA", "Potentialfreier Kontakt", sourceDescription: src);
         add("A-BFK", "Klappenbefehl Brandfall", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Aktor, "BSK", "Brandschutzklappen schliessen", sourceDescription: src);
         add("A-BFV", "Ventilatoren Stop Brandfall", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Verriegelung, "DDC", "Alle Ventilatoren stoppen", sourceDescription: src);
-        add("B-BFR", "Rückmeldung Klappen Brandfall", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "BSK", "Klappenstellung kontrollieren", sourceDescription: src);
+        add("B-BFR", "Rückmeldung Klappen Brandfall", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "BSK", "Klappenstellung kontrollieren", sourceDescription: src, typeHint: IoPointType.FireDamperFeedback);
     }
 
     private static void AddFreigabeNachlaufIo(AddFunc add)
