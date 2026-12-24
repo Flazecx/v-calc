@@ -437,7 +437,7 @@ public static class IoListGenerator
             case WrgTyp.Rotationswaermetauscher:
             {
                 const string src = "WRG-Steuerung (Rotationswärmetauscher)";
-                add("B-WRG-XQ", "Betriebsmeldung Rotor", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "WRG", "Rückmeldung Antrieb", sourceDescription: src);
+                add("B-WRG-XQ", "Betriebsmeldung Rotor", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "WRG", "Rückmeldung Antrieb", sourceDescription: src, typeHint: IoPointType.OperatingIndicator);
                 add("A-WRG-YR", "Drehzahl Rotor", IoRichtung.Ausgang, IoSignalTyp.Analog, IoKategorie.Aktor, "WRG", "0–10 V stufenlos", sourceDescription: src);
                 add("B-WRG-SR", "Störung Rotationswächter", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Stoerung, "WRG", "Keilriemen-/Stillstandsüberwachung", sourceDescription: src);
                 break;

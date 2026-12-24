@@ -148,22 +148,27 @@ public partial class IoPointViewModel : ObservableObject
     /// <summary>Footprint-Höhe des gespreizten Δp-Wächters (Kasten oben bis Spurlinie unten).</summary>
     public double SpanHeight { get; private set; }
 
+    private double? _schenkelRechts;
+
     /// <summary>
     /// Gespreizte ∏-Symbolgeometrie für den fixen Δp-Wächter über Ventilator/Filter (nicht-uniform,
     /// randbündig), oder <c>null</c> wenn dieser Punkt nicht spreizt. Wird im XAML an
     /// <c>HvacSymbolControl.Symbol</c> gebunden (Vorrang vor der Typ-Auflösung) und vom DXF-Export genutzt.
     /// </summary>
     public HvacSymbolData? SpanningSymbol => IsSpanning
-        ? HvacSchemaSymbols.DifferenzdruckwaechterSpannend(SpanWidth, SpanHeight)
+        ? HvacSchemaSymbols.DifferenzdruckwaechterSpannend(SpanWidth, SpanHeight, _schenkelRechts)
         : null;
 
     /// <summary>
     /// Aktiviert/deaktiviert den Spreiz-Modus und setzt die Footprint-Maße. Wird von der
     /// Platzierung (<c>SchemaViewModel</c>) gesetzt; nicht persistiert (beim Laden neu berechnet).
     /// </summary>
-    internal void SetSpanning(bool spanning, double width = 0, double height = 0)
+    /// <param name="schenkelRechts">Länge des rechten Schenkels, falls er kürzer ist als der linke.</param>
+    internal void SetSpanning(bool spanning, double width = 0, double height = 0, double? schenkelRechts = null)
     {
-        if (IsSpanning == spanning && SpanWidth == width && SpanHeight == height) return;
+        if (IsSpanning == spanning && SpanWidth == width && SpanHeight == height
+            && _schenkelRechts == schenkelRechts) return;
+        _schenkelRechts = schenkelRechts;
         IsSpanning = spanning;
         SpanWidth = width;
         SpanHeight = height;
@@ -306,6 +311,30 @@ public partial class IoPointViewModel : ObservableObject
         double cx = CanvasLeft + w / 2.0;
         ConnectorX1 = ConnectorX2 = cx;
         ConnectorY1 = ConnectorY2 = trackY;
+    }
+
+    /// <summary>
+    /// Stellt einen Antrieb mit der Unterkante seiner Wirklinie auf (<paramref name="x"/>,
+    /// <paramref name="y"/>) – für Antriebe, die zu keinem Apparat gehören (Wärmerückgewinnung).
+    /// Eine von Hand gesetzte Lage bleibt; die Anschlusslinie führt immer zum Ziel.
+    /// </summary>
+    internal void PlaceActuator(double x, double y, System.Windows.Point ziel)
+    {
+        CanvasLeft = HasManualPosition ? ManualOffsetX : x - RenderWidth / 2.0;
+        CanvasTop = HasManualPosition ? ManualOffsetY : y - RenderHeight;
+
+        // Die Wirklinie liegt unter dem Kopf, nicht in der Mitte der Box (daneben steht «Stetig»).
+        double achse = ConnectionAnchor().X;
+        if (!HasManualPosition)
+        {
+            CanvasLeft += x - achse;
+            achse = x;
+        }
+
+        ConnectorX1 = achse;
+        ConnectorY1 = CanvasTop + RenderHeight;
+        ConnectorX2 = ziel.X;
+        ConnectorY2 = ziel.Y;
     }
 
     /// <summary>

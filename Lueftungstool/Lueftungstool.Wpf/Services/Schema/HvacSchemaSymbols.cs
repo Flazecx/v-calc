@@ -465,7 +465,9 @@ public static class HvacSchemaSymbols
     /// Apparatbreite und reichen runter auf die Spur. Die ViewBox = Footprint (1:1, uniform) → keine
     /// Verzerrung von Kasten und Schrift. Gedacht für den fix über Ventilator/Filter platzierten Δp-Wächter.
     /// </summary>
-    public static HvacSymbolData DifferenzdruckwaechterSpannend(double w, double h)
+    /// <param name="schenkelRechts">Unterkante des rechten Schenkels, wenn die beiden Abgriffe nicht
+    /// auf derselben Spur liegen (Wärmerückgewinnung); <c>null</c> = beide reichen bis unten.</param>
+    public static HvacSymbolData DifferenzdruckwaechterSpannend(double w, double h, double? schenkelRechts = null)
     {
         double box = Math.Clamp(0.32 * h, 14.0, SpannKastenMax); // quadratische Kastenseite
         double cx = w / 2.0;
@@ -488,7 +490,7 @@ public static class HvacSchemaSymbols
             .Linie(boxRight, armY, w, armY)
             // Schenkel runter auf die Spur (Footprint-Unterkante)
             .Linie(0, armY, 0, h)
-            .Linie(w, armY, w, h)
+            .Linie(w, armY, w, schenkelRechts ?? h)
             .TextLinksOben(Bx(0.58), By(0.28), "p", 0.42 * box);
 
         return new HvacSymbolData

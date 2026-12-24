@@ -149,6 +149,8 @@ public partial class SchemaViewModel
     // Das Register-Symbol ist halb so breit wie hoch (HvacSchemaSymbols.WrgKvs). Die Zone ist genau
     // so breit wie das Symbol, damit die Luftlinien an den Registern enden und nicht davor.
     private const double KvsCoilAspect = 0.5;
+    // Vor- und Rücklauf liegen beidseits der Mitte, innerhalb der Register (halbe Breite 12.5).
+    internal const double KvsRohrAbstand = 11.0;
 
     // Anschlusslinien-Brüche (gleiche Geometrie für Platte und Rotor):
     // - Platte: Eck-Anschluss-Stutzen liegen bei ViewBox-y-Bruch 0.0625 (oben) / 0.9375 (unten).

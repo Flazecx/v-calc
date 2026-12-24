@@ -64,6 +64,9 @@ public partial class SchemaViewModel
 
         // Gehäuse-Rechteck beim ersten Mal um die Apparatekette legen (no-op, sobald gesetzt).
         InitGeraetRahmenDefault();
+
+        // Apparate und Wärmerückgewinnung können die Spur bzw. die Grösse gewechselt haben.
+        RebuildAllIoPointPositions();
     }
 
     private void RequestRecalc()

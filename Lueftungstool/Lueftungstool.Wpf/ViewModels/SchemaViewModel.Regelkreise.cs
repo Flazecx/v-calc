@@ -198,6 +198,11 @@ public partial class SchemaViewModel
             var dev = Devices.FirstOrDefault(x => x.Id == d);
             if (dev != null) return (dev.X + dev.Width / 2.0, dev.Y, 0);
         }
+        else if (WrgActuator() is { } antrieb)
+        {
+            var (x, y) = antrieb.ConnectionAnchor();
+            return (x, y, antrieb.HeadRadiusX());
+        }
         return (WrgX + WrgWidth / 2.0, WrgY, 0);
     }
 

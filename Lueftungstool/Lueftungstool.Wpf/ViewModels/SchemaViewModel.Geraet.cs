@@ -28,6 +28,7 @@ public partial class SchemaViewModel
     private const double GeraetCanvasWidth = 1300;   // = Schema-Canvas-Breite
     private const double GeraetCanvasHeight = 200;   // = Schema-Canvas-Höhe
     private const double GeraetFitPadding = 24;      // Rand um die Apparatekette
+    private const double WrgMsrlHoehe = 60;          // MSRL-Symbole über der Wärmerückgewinnung
 
     /// <summary>
     /// Legt das Gehäuse-Rechteck um die aktuelle Apparatekette (inkl. WRG).
@@ -58,7 +59,7 @@ public partial class SchemaViewModel
         if (WrgEnabled && WrgWidth > 0)
         {
             left = Math.Min(left, WrgX);
-            top = Math.Min(top, WrgY);
+            top = Math.Min(top, WrgY - WrgMsrlHoehe); // Antrieb und Δp-Wächter darüber
             right = Math.Max(right, WrgX + WrgWidth);
             bottom = Math.Max(bottom, WrgY + WrgHeight);
         }

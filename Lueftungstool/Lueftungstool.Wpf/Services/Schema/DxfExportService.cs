@@ -688,14 +688,14 @@ public sealed class DxfExportService
             double cxk = vm.WrgX + vm.WrgWidth / 2.0;
             double yLoopTop = FlipY(vm.WrgY + third);
             double yLoopBot = FlipY(vm.WrgY + 2 * third);
-            // ±11 < halbe Register-Breite (~12.5), damit die Leitungen innerhalb des Registers bleiben.
+            const double rohr = SchemaViewModel.KvsRohrAbstand;
             file.Entities.Add(new DxfLine(
-                new DxfPoint(cxk - 11, yLoopTop, 0),
-                new DxfPoint(cxk - 11, yLoopBot, 0))
+                new DxfPoint(cxk - rohr, yLoopTop, 0),
+                new DxfPoint(cxk - rohr, yLoopBot, 0))
             { Layer = LayerWrg, Color = DxfColor.FromIndex(ColorBlue) }); // Rücklauf (kalt) links
             file.Entities.Add(new DxfLine(
-                new DxfPoint(cxk + 11, yLoopTop, 0),
-                new DxfPoint(cxk + 11, yLoopBot, 0))
+                new DxfPoint(cxk + rohr, yLoopTop, 0),
+                new DxfPoint(cxk + rohr, yLoopBot, 0))
             { Layer = LayerWrg, Color = DxfColor.FromIndex(ColorRed) }); // Vorlauf (warm) rechts
             return;
         }
@@ -713,11 +713,11 @@ public sealed class DxfExportService
         // Spuren tragen die Farbe, nicht das Tauscher-Symbol selbst.
         RenderSymbolEntities(file, wrgSymbol, targetRect, LayerWrg);
 
-        // WRG title text
+        // Titel unter dem Tauscher; darüber stehen Antrieb und Δp-Wächter.
         if (!string.IsNullOrWhiteSpace(vm.WrgTitle))
         {
             file.Entities.Add(new DxfText(
-                new DxfPoint(x1, y1Top + 4, 0),
+                new DxfPoint(x1, y1Bot - 7, 0),
                 3.0,
                 vm.WrgTitle)
             {

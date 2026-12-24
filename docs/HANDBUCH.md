@@ -2841,7 +2841,13 @@ Gruppe «Ansicht», wählt man «Schema», «IO» oder «Schema + IO». Punkte, 
 sitzen (zum Beispiel Freigabe, Störmeldung, Frequenzumrichter), werden im Schema nicht
 gezeichnet; sie stehen in der I/O-Liste und im Bereich «Schaltschrank».
 
+Die Symbole stehen dort, wo sie hingehören: am Apparat, Fühler auf dem Luftkanal. Bei der
+Wärmerückgewinnung sitzt der Antrieb der Bypassklappe oder des Rotors auf dem Tauscher und das
+Regelventil des Kreislaufverbundsystems am Zwischenkreis. Der Druckwächter für den Vereisungsschutz
+greift links an der Fortluft und rechts an der Abluft ab.
+
 - Ein Symbol verschieben: mit der Maus ziehen. Rechtsklick, «Auto-Position» setzt es zurück.
+  Druckwächter, die einen Apparat mit zwei Schenkeln überspannen, sind fest.
 - Ein Symbol ändern: Doppelklick oder Rechtsklick, «Bearbeiten…». Der Dialog hat die Felder
   «Gerät:», «Name:», «IO-Typ:», «Platzierung:», «Signaltyp:» und «Einheit:».
 - Ein Symbol löschen: Rechtsklick, «Löschen». Der zugehörige Punkt der I/O-Liste wird dabei

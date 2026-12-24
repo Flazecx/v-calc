@@ -149,6 +149,16 @@ public partial class SchemaViewModel
     /// </summary>
     internal void RebuildIoPointPositionsForDevice(DeviceViewModel device)
     {
+        PlaceIoPointsOfDevice(device);
+        ResolveIoOverlaps();
+
+        // Regelkreis-Linien folgen den (neu positionierten) IO-Punkten.
+        if (ShowRegelkreise) UpdateRegelkreisGeometry();
+    }
+
+    /// <summary>Legt die Punkte eines Apparats auf ihre Plätze, ohne Rücksicht auf andere Apparate.</summary>
+    private void PlaceIoPointsOfDevice(DeviceViewModel device)
+    {
         // Am Apparat bleiben: Aktoren/Funktionen (Motoren) UND gerätebezogene Wächter
         // (Differenzdruck/Druck/Drehzahl/Strömung am Filter/Ventilator/Rotor). Nur die Luftzustands-
         // Fühler (IsDuctSensor) liegen geräteunabhängig ausserhalb des Geräts → RebuildSensorPositions.
@@ -188,11 +198,6 @@ public partial class SchemaViewModel
 
         foreach (var point in attached.Where(p => IsSpanningPressureSwitch(p, device)))
             PlaceSpanningPressureSwitch(point, device, unterster);
-
-        ResolveIoOverlaps();
-
-        // Regelkreis-Linien folgen den (neu positionierten) IO-Punkten.
-        if (ShowRegelkreise) UpdateRegelkreisGeometry();
     }
 
     // Gespreizter Δp-Wächter: Überstand der Schenkel je Apparatseite (klein → Schenkel liegen nah an
@@ -245,6 +250,18 @@ public partial class SchemaViewModel
         if (darunter is not null)
             h = Math.Max(h, trackY - darunter.CanvasTop + SpanGap + SpannKasten);
         h += extra;
+
+        // Untere Spur: Der Kasten bleibt unter den Apparaten der oberen Spur, soweit der Platz reicht.
+        double mitte = device.X + device.Width / 2.0;
+        double obenFrei = Devices
+            .Where(d => d.Y + d.Height < trackY
+                        && d.X < mitte + SpannKasten / 2.0 && d.X + d.Width > mitte - SpannKasten / 2.0)
+            .Select(d => d.Y + d.Height + 1.0)
+            .DefaultIfEmpty(double.NegativeInfinity)
+            .Max();
+        double tiefste = (darunter?.CanvasTop - SpanGap ?? device.Y) - SpannKasten;
+        if (trackY - h < obenFrei)
+            h = trackY - Math.Max(trackY - h, Math.Min(obenFrei, tiefste));
 
         point.SetSpanning(true, w, h);
 
@@ -414,6 +431,7 @@ public partial class SchemaViewModel
             point.CanvasTop  = top;
             point.ManualOffsetX = left;
             point.ManualOffsetY = top;
+            RebuildUnattachedIoPointPositions(); // Anschlusslinie zur Wärmerückgewinnung nachführen
         }
 
         // Regelkreis-Linien folgen dem gezogenen IO-Punkt live.
@@ -451,11 +469,80 @@ public partial class SchemaViewModel
     /// </summary>
     internal void RebuildAllIoPointPositions()
     {
+        // Erst alle Punkte setzen, dann entzerren: Wechseln die Apparate die Spur (andere Bauart der
+        // Wärmerückgewinnung), wichen sie sonst Punkten aus, die gleich selbst noch wegrücken.
         foreach (var device in Devices)
-            RebuildIoPointPositionsForDevice(device);
+            PlaceIoPointsOfDevice(device);
+        ResolveIoOverlaps();
 
         RebuildSensorPositions();
         RebuildUnattachedIoPointPositions();
+
+        if (ShowRegelkreise) UpdateRegelkreisGeometry();
+    }
+
+    /// <summary>Datenpunkt der Wärmerückgewinnung? Massgebend ist die Kennung, wie sie erzeugt wurde.</summary>
+    private bool IsWrgPoint(IoPointViewModel p)
+    {
+        if (p.AttachedDeviceId.HasValue || p.IsDuctSensor || !WrgEnabled || WrgWidth <= 0) return false;
+
+        var kennung = IoList.FirstOrDefault(e => e.Id == p.IoEntryReferenceId)?.SourceKey ?? p.Name;
+        return kennung.StartsWith("A-WRG-", StringComparison.Ordinal)
+               || kennung.StartsWith("B-WRG-", StringComparison.Ordinal);
+    }
+
+    /// <summary>Antrieb der Wärmerückgewinnung (Bypassklappe, Rotor, Regelventil), falls vorhanden.</summary>
+    private IoPointViewModel? WrgActuator()
+        => IoPoints.FirstOrDefault(p => IsWrgPoint(p) && !p.IsSensor && !p.IsSchaltschrankFunktion);
+
+    private const double WrgActuatorGap = 3.0; // Luft zwischen Wirklinie und Wärmerückgewinnung
+
+    /// <summary>
+    /// Setzt die gezeichneten Punkte der Wärmerückgewinnung an ihren Ort und liefert sie zurück:
+    /// <list type="bullet">
+    ///   <item>Bypassklappe und Rotorantrieb stehen auf der Wärmerückgewinnung.</item>
+    ///   <item>Das Regelventil des Kreislaufverbundsystems steht am Zwischenkreis.</item>
+    ///   <item>Der Differenzdruck misst die Abluftseite des Plattenwärmetauschers: rechts an der
+    ///   eintretenden Abluft (obere Spur), links an der austretenden Fortluft (untere Spur).</item>
+    /// </list>
+    /// </summary>
+    private HashSet<IoPointViewModel> PlaceWrgPoints()
+    {
+        var gesetzt = new HashSet<IoPointViewModel>();
+        double mitte = WrgX + WrgWidth / 2.0;
+        double oberkante = WrgY - WrgActuatorGap; // bis hier ist über der Wärmerückgewinnung belegt
+
+        if (WrgActuator() is { } antrieb)
+        {
+            antrieb.SetSpanning(false);
+            if (SelectedWrgTyp == WrgTyp.KVS)
+            {
+                double hoehe = WrgY + WrgHeight / 2.0;
+                antrieb.PlaceActuator(WrgXRight + antrieb.RenderWidth / 2.0 + WrgActuatorGap, hoehe,
+                    new System.Windows.Point(mitte + KvsRohrAbstand, hoehe));
+            }
+            else
+            {
+                antrieb.PlaceActuator(mitte, oberkante, new System.Windows.Point(mitte, WrgY));
+                if (!antrieb.HasManualPosition) oberkante = antrieb.CanvasTop - SpanGap;
+            }
+            gesetzt.Add(antrieb);
+        }
+
+        var druck = IoPoints.FirstOrDefault(p => IsWrgPoint(p)
+            && p.Type is IoPointType.DifferentialPressureSensor or IoPointType.DifferentialPressureSwitch);
+        if (druck is { HasManualPosition: false } && SelectedWrgTyp == WrgTyp.Plattentauscher)
+        {
+            double oben = oberkante - SpannKasten;
+            druck.SetSpanning(true, WrgWidth + 2 * SpanOverhang,
+                GetLimit(Medium.Fortluft).YLine - oben, GetLimit(Medium.Abluft).YLine - oben);
+            druck.CanvasLeft = WrgX - SpanOverhang;
+            druck.CanvasTop = oben;
+            druck.ClearConnector();
+            gesetzt.Add(druck);
+        }
+
+        return gesetzt;
     }
 
     // Auto-Layout für gerätelose ("generelle") IO-Punkte: Startpunkt der Reihe oben links.
@@ -477,9 +564,15 @@ public partial class SchemaViewModel
         double y = GeneralIoStartY;
         double rowHeight = 0;
 
+        var anDerWrg = PlaceWrgPoints();
+
         // Luftzustands-Fühler (auch gerätelose, z. B. Frostschutzthermostat) liegen auf der Spur → hier ausnehmen.
-        foreach (var point in IoPoints.Where(p => !p.AttachedDeviceId.HasValue && !p.IsDuctSensor).OrderBy(p => p.Id))
+        // Schaltschrank-Funktionen werden nicht gezeichnet und stehen deshalb hinten.
+        foreach (var point in IoPoints
+                     .Where(p => !p.AttachedDeviceId.HasValue && !p.IsDuctSensor && !anDerWrg.Contains(p))
+                     .OrderBy(p => p.IsSchaltschrankFunktion))
         {
+            point.SetSpanning(false);
             double w = point.RenderWidth;
             double h = point.RenderHeight;
 
@@ -488,6 +581,7 @@ public partial class SchemaViewModel
             {
                 point.CanvasLeft = point.ManualOffsetX;
                 point.CanvasTop  = point.ManualOffsetY;
+                point.ClearConnector();
                 continue;
             }
 
@@ -500,6 +594,7 @@ public partial class SchemaViewModel
 
             point.CanvasLeft = x;
             point.CanvasTop  = y;
+            point.ClearConnector();
             x += w + IoOverlapGap;
             rowHeight = Math.Max(rowHeight, h);
         }
@@ -588,6 +683,11 @@ public partial class SchemaViewModel
                     existingPoint.SignalType = IoEntryToSignalType(entry);
 
                 // Preserve user-chosen Type, Placement and AttachedDeviceId.
+                // Ältere Stände: Meldungen ohne eigene Zuordnung (Betriebsmeldung des Rotors,
+                // Brandfallklappen, Präsenzmelder) waren als Frostschutzthermostat angelegt.
+                if (existingPoint.Type == IoPointType.FrostProtectionThermostat
+                    && entry.IoPointTypeHint is { } richtigerTyp)
+                    existingPoint.Type = richtigerTyp;
             }
         }
 
@@ -598,11 +698,8 @@ public partial class SchemaViewModel
         // aus lange fortgeführten Projekten auf (z. B. mehrere Frostschutzthermostate "B-FT").
         RemoveDuplicateIoPointsByTag();
 
-        // Fühler auf ihre Spuren ausserhalb des Geräts legen (geräteunabhängig).
-        RebuildSensorPositions();
-
-        // Gerätelose ("generelle") IO-Punkte nebeneinander auslegen (nicht alle auf 0,0).
-        RebuildUnattachedIoPointPositions();
+        // Alle Punkte neu setzen: am Apparat, auf den Spuren, an der Wärmerückgewinnung.
+        RebuildAllIoPointPositions();
 
         IoPointsCanvasView?.Refresh();
     }
