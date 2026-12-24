@@ -133,7 +133,7 @@ public partial class IoPointViewModel : ObservableObject
     public double RenderWidth => IsSpanning ? SpanWidth : (HasSchemaSymbol ? (IsSensor ? SensorDiameter : 26) : SymbolWidth);
 
     /// <summary>Render footprint height of the IO mark. Sensor glyphs need room for the bubble + measurement stem.</summary>
-    public double RenderHeight => IsSpanning ? SpanHeight : (HasSchemaSymbol ? (IsSensor ? 44 : 32) : SymbolHeight);
+    public double RenderHeight => IsSpanning ? SpanHeight : (HasSchemaSymbol ? (IsSensor ? FuehlerHoehe + _stielZusatz : 32) : SymbolHeight);
 
     /// <summary>
     /// True for a Differenzdruckwächter, der fix ÜBER seinem Apparat (Ventilator/Filter) sitzt und
@@ -177,6 +177,7 @@ public partial class IoPointViewModel : ObservableObject
         OnPropertyChanged(nameof(SpanWidth));
         OnPropertyChanged(nameof(SpanHeight));
         OnPropertyChanged(nameof(SpanningSymbol));
+        OnPropertyChanged(nameof(SonderSymbol));
         OnPropertyChanged(nameof(RenderWidth));
         OnPropertyChanged(nameof(RenderHeight));
     }
@@ -187,7 +188,65 @@ public partial class IoPointViewModel : ObservableObject
     /// glyphlose Digital-Funktionen). Geteilt von Bildschirm-Anschlussanker und DXF-Export.
     /// </summary>
     public HvacSymbolData? GetRenderSymbol()
-        => SpanningSymbol ?? HvacSymbolGeometry.GetIoSymbol(Type, SignalType);
+        => SonderSymbol ?? HvacSymbolGeometry.GetIoSymbol(Type, SignalType);
+
+    /// <summary>
+    /// Der Fühler sitzt an seinem Apparat statt im Kanal – für wasserseitige Fühler, die nicht im
+    /// Luftstrom messen. Von der Platzierung gesetzt, nicht gespeichert.
+    /// </summary>
+    public bool AmApparat { get; private set; }
+
+    /// <summary>Hängt unter dem Apparat: Kopf unten, Messstiel nach oben.</summary>
+    public bool StielOben { get; private set; }
+
+    private double _stielZusatz; // verlängerter Stiel des stehenden Fühlers, in Canvas-Einheiten
+
+    private const double FuehlerHoehe = 44;
+
+    /// <summary>
+    /// Symbol, das der Typ-Auflösung vorgeht: der gespreizte Δp-Wächter oder der Fühler am
+    /// Apparat; sonst <c>null</c>. Im XAML an <c>HvacSymbolControl.Symbol</c> gebunden.
+    /// </summary>
+    public HvacSymbolData? SonderSymbol => SpanningSymbol
+        ?? (AmApparat
+            ? HvacSymbolGeometry.GetIoSymbolAmApparat(Type, StielOben,
+                HvacSchemaSymbols.KanalfuehlerHoehe * (FuehlerHoehe + _stielZusatz) / FuehlerHoehe)
+            : null);
+
+    private void SetAmApparat(bool amApparat, bool stielOben = false, double stielZusatz = 0)
+    {
+        if (AmApparat == amApparat && StielOben == stielOben && _stielZusatz == stielZusatz) return;
+        AmApparat = amApparat;
+        StielOben = stielOben;
+        _stielZusatz = stielZusatz;
+        OnPropertyChanged(nameof(AmApparat));
+        OnPropertyChanged(nameof(StielOben));
+        OnPropertyChanged(nameof(SonderSymbol));
+        OnPropertyChanged(nameof(RenderHeight));
+    }
+
+    /// <summary>
+    /// Setzt einen Fühler an einen Apparat: Der Messstiel beginnt an dessen Kante bei
+    /// (<paramref name="x"/>, <paramref name="kante"/>). Ein manueller Drag-Offset bleibt erhalten.
+    /// </summary>
+    /// <param name="unten">
+    /// <c>true</c>: hängt unter der Unterkante, Kopf unten. <c>false</c>: steht auf der Oberkante.
+    /// </param>
+    /// <param name="kopfUeber">
+    /// Stehend: Höhe, über der der Kopf liegen muss, weil darunter andere Symbole stehen; der Stiel
+    /// wird dafür verlängert.
+    /// </param>
+    internal void PlaceAtDevice(double x, double kante, bool unten, double? kopfUeber = null)
+    {
+        double zusatz = unten || kopfUeber is null
+            ? 0
+            : Math.Max(0, Math.Ceiling(kante - kopfUeber.Value + SensorDiameter - FuehlerHoehe));
+        SetAmApparat(true, stielOben: unten, zusatz);
+
+        CanvasLeft = x - RenderWidth / 2.0 + (HasManualPosition ? ManualOffsetX : 0);
+        CanvasTop = (unten ? kante : kante - RenderHeight) + (HasManualPosition ? ManualOffsetY : 0);
+        ClearConnector();
+    }
 
     /// <summary>Static helper to classify an IoPointType as sensor vs. function/actuator.</summary>
     public static bool IsSensorType(IoPointType type) => type is
@@ -216,6 +275,7 @@ public partial class IoPointViewModel : ObservableObject
         OnPropertyChanged(nameof(IsDuctSensor));
         OnPropertyChanged(nameof(IsSchaltschrankFunktion));
         OnPropertyChanged(nameof(HasSchemaSymbol));
+        OnPropertyChanged(nameof(SonderSymbol));
         OnPropertyChanged(nameof(RenderWidth));
         OnPropertyChanged(nameof(RenderHeight));
     }
@@ -292,6 +352,7 @@ public partial class IoPointViewModel : ObservableObject
     /// </summary>
     internal void PlaceOnDuct(double centerX, double trackY)
     {
+        SetAmApparat(false);
         double w = RenderWidth;
         double h = RenderHeight;
 

@@ -1076,7 +1076,7 @@
                                                     <controls:HvacSymbolControl
                                                         IoPointType="{Binding Type}"
                                                         IoSignalType="{Binding SignalType}"
-                                                        Symbol="{Binding SpanningSymbol}"
+                                                        Symbol="{Binding SonderSymbol}"
                                                         SuppressBackgroundFill="{Binding IsSensor}"
                                                         IsHitTestVisible="False"
                                                         Visibility="{Binding HasSchemaSymbol, Converter={StaticResource BoolToVis}}">

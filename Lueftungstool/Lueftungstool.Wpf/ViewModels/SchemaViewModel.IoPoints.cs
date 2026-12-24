@@ -151,6 +151,7 @@ public partial class SchemaViewModel
     {
         PlaceIoPointsOfDevice(device);
         ResolveIoOverlaps();
+        PlatziereWasserfuehler(); // sitzt am Erhitzer und weicht dessen Nachbarn aus
 
         // Regelkreis-Linien folgen den (neu positionierten) IO-Punkten.
         if (ShowRegelkreise) UpdateRegelkreisGeometry();
@@ -292,7 +293,8 @@ public partial class SchemaViewModel
     /// </summary>
     internal void RebuildSensorPositions()
     {
-        var sensors = IoPoints.Where(p => p.IsDuctSensor).ToList();
+        var amErhitzer = PlatziereWasserfuehler();
+        var sensors = IoPoints.Where(p => p.IsDuctSensor && p != amErhitzer).ToList();
         if (sensors.Count == 0) return;
 
         // Gehäuse-Kanten; ohne Housing Fallback auf die WRG-Zone bzw. die Canvas-Mitte.
@@ -331,6 +333,52 @@ public partial class SchemaViewModel
         }
 
         if (ShowRegelkreise) UpdateRegelkreisGeometry();
+    }
+
+    /// <summary>
+    /// Wasserseitiger Frostschutzfühler: Er misst den Rücklauf des Lufterhitzers, nicht die Luft,
+    /// und sitzt darum am ersten Lufterhitzer in Luftrichtung statt im Zuluftkanal – auf der
+    /// Seite, die frei ist: unter dem Erhitzer, oder darüber neben dem Ventilantrieb, wenn
+    /// darunter ein anderer Luftweg liegt. Ohne Lufterhitzer – oder von Hand einem Apparat
+    /// zugeordnet – bleibt er ein Kanalfühler.
+    /// </summary>
+    /// <returns>Der gesetzte Fühler oder <c>null</c>.</returns>
+    private const double WasserfuehlerEinzug = 3.0; // Stiel so weit innerhalb der linken Erhitzerkante
+    private const double WasserfuehlerBereich = 80.0; // so weit über dem Erhitzer zählen Symbole als im Weg
+    private const double WasserfuehlerLuft = 2.0;   // Luft zwischen Fühlerkopf und Symbol darunter
+
+    private IoPointViewModel? PlatziereWasserfuehler()
+    {
+        var fuehler = IoPoints.FirstOrDefault(p => !p.AttachedDeviceId.HasValue
+            && p.Type == IoPointType.TemperatureSensor
+            && Kennung(p) == IoListGenerator.FrostwaechterWasser);
+        if (fuehler is null) return null;
+
+        var erhitzer = new[] { Medium.Aussenluft, Medium.Zuluft }
+            .SelectMany(DevicesInFlowOrder)
+            .FirstOrDefault(d => d.Typ == ApparatTyp.Lufterhitzer);
+        if (erhitzer is null) return null;
+
+        double spur = GetLimit(erhitzer.Medium).YLine;
+        bool untersteSpur = !Enum.GetValues<Medium>().Any(m => HasMedium(m) && GetLimit(m).YLine > spur + 0.5);
+        if (untersteSpur)
+        {
+            fuehler.PlaceAtDevice(erhitzer.X + erhitzer.Width / 2.0, erhitzer.Y + erhitzer.Height, unten: true);
+            return fuehler;
+        }
+
+        // Über dem Erhitzer steht sein Ventilantrieb: Der Stiel läuft links daran vorbei (rechts
+        // steht dessen Beschriftung), der Kopf liegt über allem, was dort gezeichnet ist.
+        double x = erhitzer.X + WasserfuehlerEinzug;
+        double halb = IoPointViewModel.SensorDiameter / 2.0;
+        var darueber = IoPoints
+            .Where(p => p != fuehler && !p.IsSchaltschrankFunktion
+                        && p.CanvasLeft < x + halb && p.CanvasLeft + p.RenderWidth > x - halb
+                        && p.CanvasTop < erhitzer.Y && p.CanvasTop + p.RenderHeight > erhitzer.Y - WasserfuehlerBereich)
+            .Select(p => (double?)p.CanvasTop)
+            .Min();
+        fuehler.PlaceAtDevice(x, erhitzer.Y, unten: false, kopfUeber: darueber - WasserfuehlerLuft);
+        return fuehler;
     }
 
     /// <summary>
@@ -404,8 +452,11 @@ public partial class SchemaViewModel
             point.ManualOffsetY += dy;
             RebuildSensorPositions();
 
+            // Der Fühler am Erhitzer darf in den Freiraum über und unter dem Schema.
+            double oben = point.AmApparat ? -SchemaTopPad : 0;
+            double unten = point.AmApparat ? SchemaBandHeight + SchemaBottomPad : canvasHeight;
             double cl = Math.Clamp(point.CanvasLeft, 0, canvasWidth - w);
-            double ct = Math.Clamp(point.CanvasTop,  0, canvasHeight - h);
+            double ct = Math.Clamp(point.CanvasTop,  oben, unten - h);
             point.ManualOffsetX += cl - point.CanvasLeft;
             point.ManualOffsetY += ct - point.CanvasTop;
             RebuildSensorPositions();

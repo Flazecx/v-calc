@@ -62,6 +62,17 @@ public static class HvacSymbolGeometry
     /// diese behalten die Box-mit-Kürzel-Darstellung. Bei Aktoren bestimmt der Signaltyp die
     /// Motor-Variante: AO → stetig, DO → 1/0, sonst Standard-Motor.
     /// </summary>
+    /// <summary>
+    /// Fühler, der an seinem Apparat sitzt statt im Kanal – hängend (Kopf unten, Messstiel nach
+    /// oben) oder stehend mit verlängertem Stiel –, oder <c>null</c>, wenn es den Typ so nicht gibt.
+    /// </summary>
+    /// <param name="hoehe">Gesamthöhe in Symbolmassen.</param>
+    public static HvacSymbolData? GetIoSymbolAmApparat(IoPointType type, bool stielOben, double hoehe) => type switch
+    {
+        IoPointType.TemperatureSensor => HvacSchemaSymbols.TemperaturfuehlerAmApparat(stielOben, hoehe),
+        _ => null,
+    };
+
     public static HvacSymbolData? GetIoSymbol(IoPointType type, string? signalType = null) => type switch
     {
         IoPointType.TemperatureSensor => HvacSchemaSymbols.Temperaturfuehler(),

@@ -363,12 +363,26 @@ public static class HvacSchemaSymbols
     public static HvacSymbolData Luftqualitaetsfuehler() => Kanalfuehler("Q");
     public static HvacSymbolData Raumtemperaturfuehler() => Raumfuehler("RT");
 
-    /// <summary>Kanalfühler: Kreis mit Kennbuchstabe und Messstiel nach unten.</summary>
-    private static HvacSymbolData Kanalfuehler(string kennzeichen, double schrift = SchriftNormal)
+    /// <summary>Höhe des Kanalfühlers in Symbolmassen (Kopf und Messstiel).</summary>
+    internal const double KanalfuehlerHoehe = 18.0;
+
+    /// <summary>
+    /// Temperaturfühler an einem Apparat (Wasserseite) statt im Kanal: mit dem Kopf unten und dem
+    /// Messstiel nach oben, oder stehend mit verlängertem Stiel.
+    /// </summary>
+    /// <param name="hoehe">Gesamthöhe in Symbolmassen; der Kopf bleibt gleich gross.</param>
+    public static HvacSymbolData TemperaturfuehlerAmApparat(bool stielOben, double hoehe = KanalfuehlerHoehe)
+        => Kanalfuehler("T", stielOben: stielOben, h: Math.Max(KanalfuehlerHoehe, hoehe));
+
+    /// <summary>Kanalfühler: Kreis mit Kennbuchstabe und Messstiel nach unten (oder nach oben).</summary>
+    private static HvacSymbolData Kanalfuehler(
+        string kennzeichen, double schrift = SchriftNormal, bool stielOben = false, double h = KanalfuehlerHoehe)
     {
-        const double d = 7.5, r = d / 2, h = 18.0;
-        var z = new Zeichnung().Kreis(r, r, r).Linie(r, d, r, h).Text(r, r, kennzeichen, schrift);
-        return Apparat(d, h, z);
+        const double d = 7.5, r = d / 2;
+        double mitte = stielOben ? h - r : r;
+        var z = new Zeichnung().Kreis(r, mitte, r);
+        z = stielOben ? z.Linie(r, 0, r, h - d) : z.Linie(r, d, r, h);
+        return Apparat(d, h, z.Text(r, mitte, kennzeichen, schrift));
     }
 
     /// <summary>Raumfühler: Kreis mit Kennbuchstabe, ohne Stiel.</summary>

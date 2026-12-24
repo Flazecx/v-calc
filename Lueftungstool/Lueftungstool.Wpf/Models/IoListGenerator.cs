@@ -469,11 +469,14 @@ public static class IoListGenerator
 
     // ── Standard-Sequenzen ────────────────────────────────────────────────
 
+    /// <summary>Kennung des wasserseitigen Frostschutzfühlers (Rücklauf des Lufterhitzers).</summary>
+    public const string FrostwaechterWasser = "B-FW";
+
     private static void AddFrostschutzIo(AddFunc add)
     {
         const string src = "Frostschutzsteuerung (global)";
         add("B-FT", "Frostschutzthermostat", IoRichtung.Eingang, IoSignalTyp.Digital, IoKategorie.Sensor, "WRG / LE", "Auslösetemperatur einstellen", SensorSubtype.Frost, src);
-        add("B-FW", "Frostschutzwächter Wasser", IoRichtung.Eingang, IoSignalTyp.Analog, IoKategorie.Sensor, "WRG / LE", "Rücklauftemperatur WRG / LE", SensorSubtype.Temperature, src);
+        add(FrostwaechterWasser, "Frostschutzwächter Wasser", IoRichtung.Eingang, IoSignalTyp.Analog, IoKategorie.Sensor, "WRG / LE", "Rücklauftemperatur WRG / LE", SensorSubtype.Temperature, src);
         add("A-FSM", "Frostschutzstörmeldung", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Stoerung, "DDC", "Alarm Frostschutz ausgelöst", sourceDescription: src);
         add("A-FVL", "Verriegelung Ventilator (Frost)", IoRichtung.Ausgang, IoSignalTyp.Digital, IoKategorie.Verriegelung, "DDC", "Ventilator bei Frost sperren", sourceDescription: src);
     }

@@ -242,7 +242,8 @@ public class RegelkreisLageTests
         var vm = Anlage(fall);
         double[] kanaele = vm.IsUnidirectional ? new[] { 100.0 } : new[] { 50.0, 150.0 };
 
-        foreach (var p in vm.IoPoints.Where(p => p.IsDuctSensor))
+        // Der wasserseitige Frostschutzfühler misst nicht im Kanal: Er sitzt am Lufterhitzer.
+        foreach (var p in vm.IoPoints.Where(p => p.IsDuctSensor && !p.AmApparat))
         {
             Assert.Contains(kanaele, y => Math.Abs(y - (p.CanvasTop + p.RenderHeight)) < 0.01);
             Assert.True(p.CanvasLeft >= vm.GeraetX + vm.GeraetWidth || p.CanvasLeft + p.RenderWidth <= vm.GeraetX, $"{p.Name} im Gerät");
