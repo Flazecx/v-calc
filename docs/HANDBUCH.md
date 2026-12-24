@@ -1335,6 +1335,11 @@ vor dem Lufterhitzer und dem Luftkühler. Mit «Umluft (Abgriff + Mischbox)» se
 verbundenes Paar: die Umluftklappe an den Anfang der Zuluft, vor den Ventilator, den Umluft-Abgriff
 in der Abluft an dieselbe Stelle, nach dem Ventilator.
 
+Bei der Anlagenart «nur Zuluft» oder «nur Abluft» legt der Assistent nur die Apparate dieses
+Luftwegs an. Was dazu nicht passt, ist im Dialog gesperrt: bei beiden die Wärmerückgewinnung und
+die Umluft, bei «nur Abluft» auch die Luftbehandlung und der Frostschutz. Die Anlagenart also
+zuerst wählen.
+
 Sind schon Apparate vorhanden, fragt v-calc: «Ja» ersetzt die bestehende Kette, «Nein» hängt die
 neuen Apparate an, «Abbrechen» lässt alles, wie es ist.
 

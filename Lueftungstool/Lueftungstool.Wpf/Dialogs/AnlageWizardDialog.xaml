@@ -11,6 +11,10 @@
                    Foreground="{DynamicResource TextSecondary}" FontSize="11"
                    TextWrapping="Wrap" Margin="0,0,0,16"/>
 
+        <!-- Sagt bei «nur Zuluft» und «nur Abluft», warum ein Teil der Auswahl gesperrt ist -->
+        <TextBlock x:Name="AnlagenArtHinweis" Visibility="Collapsed"
+                   TextWrapping="Wrap" Margin="0,0,0,16"/>
+
         <TextBlock Text="Wärmerückgewinnung" FontWeight="SemiBold" Margin="0,0,0,4"/>
         <ComboBox x:Name="WrgBox" Margin="0,0,0,16" SelectedIndex="1"
                   AutomationProperties.Name="WRG-Typ">

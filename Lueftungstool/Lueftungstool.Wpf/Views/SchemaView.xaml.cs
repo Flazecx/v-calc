@@ -267,7 +267,7 @@ public partial class SchemaView : UserControl
     {
         var vm = VM;
 
-        var dlg = new AnlageWizardDialog { Owner = Window.GetWindow(this) };
+        var dlg = new AnlageWizardDialog(vm.AnlagenArt) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() != true || dlg.Result is null)
             return;
 

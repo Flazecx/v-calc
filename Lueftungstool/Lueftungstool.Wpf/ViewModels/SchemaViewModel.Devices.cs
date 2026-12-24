@@ -104,7 +104,7 @@ public partial class SchemaViewModel
     /// </summary>
     public void ApplyAnlageTemplate(AnlageTemplateOptions options)
     {
-        var plan = AnlageTemplateBuilder.Build(options);
+        var plan = AnlageTemplateBuilder.Build(options, AnlagenArt);
 
         _suppressRecalc = true;
         SuppressNewDeviceAutoEdit = true;

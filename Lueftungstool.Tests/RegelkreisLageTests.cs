@@ -34,8 +34,6 @@ public class RegelkreisLageTests
             Frostschutz = true,
             ReplaceExisting = true,
         });
-        // Der Assistent kennt die Anlagenart nicht: Apparate ohne Luftweg gehören nicht in den Vergleich.
-        foreach (var d in vm.Devices.Where(d => !vm.HasMedium(d.Medium)).ToList()) vm.Devices.Remove(d);
         vm.ReglWrgSteuerung = true;
         vm.ReglFrostschutzSteuerung = !Hat("NurAbluft");
         vm.ReglCo2Steuerung = !Hat("Druck");

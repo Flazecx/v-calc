@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Lueftungstool.Wpf.Models;
 
 namespace Lueftungstool.Wpf.Services;
@@ -43,21 +44,40 @@ public static class AnlageTemplateBuilder
         _                 => [ApparatTyp.Schalldaempfer, ApparatTyp.Regenhut],
     };
 
-    public static AnlageTemplatePlan Build(AnlageTemplateOptions options)
+    /// <summary>
+    /// Baut die Kette für die vorhandenen Luftwege. Bei «nur Zuluft» und «nur Abluft» entfällt der
+    /// andere Luftweg und mit ihm, was beide verbindet: Wärmerückgewinnung und Umluft.
+    /// </summary>
+    public static AnlageTemplatePlan Build(
+        AnlageTemplateOptions options, AnlagenArt anlagenArt = AnlagenArt.ZuUndAbluft)
     {
-        var devices = new List<DeviceSpec>();
-        void Grund(Medium medium)
-        {
-            foreach (var typ in Grundkette(medium))
-                devices.Add(Spec(medium, typ));
-        }
+        bool zuluft = anlagenArt != AnlagenArt.NurAbluft;
+        bool abluft = anlagenArt != AnlagenArt.NurZuluft;
+        WrgTyp? wrg = zuluft && abluft ? options.Wrg : null;
+        bool umluft = zuluft && abluft && options.Umluft;
 
-        // ── Zuluftpfad: Aussenluft → Zuluft ──────────────────────────────────
-        Grund(Medium.Aussenluft);
+        var devices = new List<DeviceSpec>();
+        if (zuluft) ZuluftKette(devices, options, umluft);
+        if (abluft) AbluftKette(devices, umluft);
+
+        return new AnlageTemplatePlan
+        {
+            Devices = devices,
+            WrgEnabled = wrg is not null,
+            WrgTyp = wrg ?? WrgTyp.Plattentauscher,
+            // Frostschutz nur sinnvoll, wenn es etwas zu schützen gibt.
+            FrostschutzEnabled = options.Frostschutz && (wrg is not null || (zuluft && options.Heizen)),
+        };
+    }
+
+    /// <summary>Zuluftweg in Luftrichtung: Aussenluft → Zuluft.</summary>
+    private static void ZuluftKette(List<DeviceSpec> devices, AnlageTemplateOptions options, bool umluft)
+    {
+        devices.AddRange(Grund(Medium.Aussenluft));
 
         // Umluft: Die Umluftklappe sitzt direkt nach der Wärmerückgewinnung, vor Ventilator und
         // Registern – der Ventilator saugt die gemischte Luft an, Erhitzer und Kühler behandeln sie.
-        if (options.Umluft)
+        if (umluft)
             devices.Add(Spec(Medium.Zuluft, ApparatTyp.Mischbox));
 
         foreach (var typ in Grundkette(Medium.Zuluft))
@@ -74,28 +94,23 @@ public static class AnlageTemplateBuilder
             if (options.Befeuchten)
                 devices.Add(Spec(Medium.Zuluft, ApparatTyp.Befeuchter));
         }
+    }
 
-        // ── Abluftpfad: Abluft → Fortluft ────────────────────────────────────
-        Grund(Medium.Abluft);
+    /// <summary>Abluftweg in Luftrichtung: Abluft → Fortluft.</summary>
+    private static void AbluftKette(List<DeviceSpec> devices, bool umluft)
+    {
+        devices.AddRange(Grund(Medium.Abluft));
 
         // Umluft: Der Abgriff ist der letzte Apparat der Abluft vor der Wärmerückgewinnung – im
         // Schema derselbe Platz wie die Umluftklappe in der Zuluft, nach Filter und Ventilator.
-        if (options.Umluft)
+        if (umluft)
             devices.Add(Spec(Medium.Abluft, ApparatTyp.UmluftAbgriff));
 
-        Grund(Medium.Fortluft);
-
-        var wrgEnabled = options.Wrg is not null;
-
-        return new AnlageTemplatePlan
-        {
-            Devices = devices,
-            WrgEnabled = wrgEnabled,
-            WrgTyp = options.Wrg ?? WrgTyp.Plattentauscher,
-            // Frostschutz nur sinnvoll, wenn es etwas zu schützen gibt.
-            FrostschutzEnabled = options.Frostschutz && (wrgEnabled || options.Heizen),
-        };
+        devices.AddRange(Grund(Medium.Fortluft));
     }
+
+    private static IEnumerable<DeviceSpec> Grund(Medium medium)
+        => Grundkette(medium).Select(typ => Spec(medium, typ));
 
     private static DeviceSpec Spec(Medium medium, ApparatTyp typ)
         => new(medium, typ, RegelTypDefaults.For(typ) ?? string.Empty);
