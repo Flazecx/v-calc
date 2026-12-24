@@ -2,6 +2,7 @@
 using Lueftungstool.Wpf.Config;
 using Lueftungstool.Wpf.Models;
 using Lueftungstool.Wpf.Persistence;
+using Lueftungstool.Wpf.Services.Schema;
 using Lueftungstool.Wpf.ViewModels;
 
 namespace Lueftungstool.Tests.Anlage;
@@ -69,6 +70,42 @@ public class AssistentAnordnungTests
                 ApparatTyp.Schalldaempfer,
             },
             InLuftrichtung(vm, Medium.Zuluft));
+    }
+
+    /// <summary>
+    /// Zu- und Abluftventilator stehen übereinander. Die MSRL-Symbole des unteren dürfen den oberen
+    /// nicht berühren, und an jedem Ventilator liegen Revisionsschalter und Δp-Wächter getrennt.
+    /// </summary>
+    [Theory]
+    [InlineData(WrgTyp.Plattentauscher, false)]
+    [InlineData(WrgTyp.Rotationswaermetauscher, false)]
+    [InlineData(WrgTyp.KVS, false)]
+    [InlineData(WrgTyp.Plattentauscher, true)]
+    public void MsrlSymbole_LiegenWederAufeinanderNochAufDemVentilatorDerAnderenSpur(WrgTyp wrg, bool umluft)
+    {
+        // Mehrmals: Die Kennungen der Punkte sind zufällig und dürfen die Lage nicht bestimmen.
+        for (int lauf = 0; lauf < 5; lauf++)
+        {
+            var vm = umluft ? Anlage(wrg) : AnlageOhneUmluft(wrg);
+            vm.UpdateIoList();
+
+            var ventilatoren = vm.Devices.Where(d => d.Typ == ApparatTyp.Ventilator).ToList();
+            Assert.Equal(2, ventilatoren.Count);
+            foreach (var v in ventilatoren)
+            {
+                var rev = Assert.Single(vm.IoPoints, p => p.AttachedDeviceId == v.Id && p.Type == IoPointType.RepairSwitch);
+                var dp = Assert.Single(vm.IoPoints, p => p.AttachedDeviceId == v.Id && p.IsSpanning);
+                double kastenUnten = dp.CanvasTop + HvacSchemaSymbols.SpannKastenMax;
+
+                Assert.True(rev.CanvasTop + rev.RenderHeight <= v.Y, "REV sitzt über dem Ventilator");
+                Assert.True(kastenUnten <= rev.CanvasTop, $"Δp ({kastenUnten:0}) liegt auf REV ({rev.CanvasTop:0})");
+
+                var anderer = ventilatoren.Single(x => x != v);
+                if (anderer.Y < v.Y)
+                    Assert.True(dp.CanvasTop >= anderer.Y + anderer.Height,
+                        $"Δp ({dp.CanvasTop:0}) ragt in den oberen Ventilator (bis {anderer.Y + anderer.Height:0})");
+            }
+        }
     }
 
     // ── «UML +» ───────────────────────────────────────────────────────────────────────────

@@ -258,9 +258,11 @@ public partial class IoPointViewModel : ObservableObject
     /// position, placement, and stack index (0-based index within the group of IO points with
     /// the same device and placement).
     /// </summary>
-    internal void UpdatePosition(DeviceViewModel device, int stackIndex)
+    /// <param name="anhebung">Zusätzlicher Abstand nach oben (Platz für den Δp-Wächter im Stapel).</param>
+    internal void UpdatePosition(DeviceViewModel device, int stackIndex, double anhebung = 0)
     {
         var (left, top) = ComputePosition(device, Placement, stackIndex, IsSensor, RenderWidth, RenderHeight);
+        top -= anhebung;
 
         // A manually dragged point keeps its offset relative to the auto anchor, so it still
         // follows the device when the device is moved.

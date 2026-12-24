@@ -152,27 +152,42 @@ public partial class SchemaViewModel
         // Am Apparat bleiben: Aktoren/Funktionen (Motoren) UND gerätebezogene Wächter
         // (Differenzdruck/Druck/Drehzahl/Strömung am Filter/Ventilator/Rotor). Nur die Luftzustands-
         // Fühler (IsDuctSensor) liegen geräteunabhängig ausserhalb des Geräts → RebuildSensorPositions.
+        // Gezeichnete Punkte zuerst: Schaltschrank-Funktionen erscheinen nicht im Schema und dürfen
+        // den sichtbaren keinen Platz im Stapel wegnehmen. Sonst gilt die Reihenfolge der Liste.
         var attached = IoPoints
             .Where(p => p.AttachedDeviceId == device.Id && !p.IsDuctSensor)
-            .OrderBy(p => p.Id) // stabile, deterministische Reihenfolge
+            .OrderBy(p => p.IsSchaltschrankFunktion)
             .ToList();
+        bool mitDruckwaechter = attached.Any(p => IsSpanningPressureSwitch(p, device));
+
+        // Unterster gezeichneter Punkt direkt über dem Apparat (z. B. der Revisionsschalter): Er
+        // sitzt zwischen Apparat und Δp-Wächter, alle weiteren kommen über den Δp-Wächter.
+        IoPointViewModel? unterster = null;
 
         foreach (var grp in attached.GroupBy(p => p.Placement))
         {
             int idx = 0;
-            foreach (var point in grp)
+            foreach (var point in grp.Where(p => !IsSpanningPressureSwitch(p, device)))
             {
-                if (IsSpanningPressureSwitch(point, device))
+                point.SetSpanning(false);
+
+                // Von Hand verschoben: Der Versatz gilt ab dem ersten Platz (siehe ApplyIoPointDrag).
+                if (point.HasManualPosition)
                 {
-                    PlaceSpanningPressureSwitch(point, device);
-                    continue; // zählt nicht zum Stapel-Index (sitzt fix über dem Apparat)
+                    point.UpdatePosition(device, 0);
+                    continue;
                 }
 
-                point.SetSpanning(false);
-                point.UpdatePosition(device, idx);
+                bool ueberDruckwaechter = mitDruckwaechter && grp.Key == IoPlacement.Above && idx > 0;
+                point.UpdatePosition(device, idx, ueberDruckwaechter ? SpannKasten + 2 * SpanGap : 0);
+                if (idx == 0 && grp.Key == IoPlacement.Above && !point.IsSchaltschrankFunktion)
+                    unterster = point;
                 idx++;
             }
         }
+
+        foreach (var point in attached.Where(p => IsSpanningPressureSwitch(p, device)))
+            PlaceSpanningPressureSwitch(point, device, unterster);
 
         ResolveIoOverlaps();
 
@@ -187,6 +202,8 @@ public partial class SchemaViewModel
     internal const double SpanOverhang = 9.0;
     internal const double SpanHeightAboveTrack = 34.0;
     internal const double SpanStagger = 18.0;
+    private const double SpanGap = 2.0; // Luft zwischen Δp-Kasten und Punkt darunter
+    private const double SpannKasten = Services.Schema.HvacSchemaSymbols.SpannKastenMax;
 
     /// <summary>
     /// Ein Differenzdruckwächter an einem Ventilator oder Filter wird fix ÜBER dem Apparat platziert
@@ -202,7 +219,9 @@ public partial class SchemaViewModel
     /// die Spurlinie. Folgt dem Apparat; manueller Offset bleibt erhalten. Connector entfällt (die
     /// Schenkel sind der Abgriff).
     /// </summary>
-    private void PlaceSpanningPressureSwitch(IoPointViewModel point, DeviceViewModel device)
+    /// <param name="darunter">Punkt zwischen Apparat und Δp-Wächter; der Kasten sitzt über ihm.</param>
+    private void PlaceSpanningPressureSwitch(
+        IoPointViewModel point, DeviceViewModel device, IoPointViewModel? darunter = null)
     {
         double trackY = device.Y + device.Height / 2.0;
 
@@ -213,11 +232,19 @@ public partial class SchemaViewModel
                         && Math.Abs((d.Y + d.Height / 2.0) - trackY) < 1.0)
             .OrderBy(d => d.X)
             .ToList();
-        int idx = sameTrack.FindIndex(d => d.Id == device.Id);
+        // Nachbar ist nur, wessen Bügel den eigenen berührt – nicht der Filter am anderen Ende der Spur.
+        int idx = 0;
+        for (int i = sameTrack.FindIndex(d => d.Id == device.Id);
+             i > 0 && sameTrack[i].X - (sameTrack[i - 1].X + sameTrack[i - 1].Width) < 2 * SpanOverhang;
+             i--)
+            idx++;
         double extra = idx % 2 == 1 ? SpanStagger : 0.0;
 
         double w = device.Width + 2 * SpanOverhang;
-        double h = device.Height / 2.0 + SpanHeightAboveTrack + extra;
+        double h = device.Height / 2.0 + SpanHeightAboveTrack;
+        if (darunter is not null)
+            h = Math.Max(h, trackY - darunter.CanvasTop + SpanGap + SpannKasten);
+        h += extra;
 
         point.SetSpanning(true, w, h);
 
@@ -301,7 +328,8 @@ public partial class SchemaViewModel
         // Luftzustands-Fühler werden separat (RebuildSensorPositions) gestapelt → hier ausnehmen.
         // Gespreizte Δp-Wächter sitzen fix über dem Apparat → nicht entzerren.
         var autoPoints = IoPoints
-            .Where(p => !p.HasManualPosition && p.AttachedDeviceId.HasValue && !p.IsDuctSensor && !p.IsSpanning)
+            .Where(p => !p.HasManualPosition && p.AttachedDeviceId.HasValue && !p.IsDuctSensor && !p.IsSpanning
+                        && !p.IsSchaltschrankFunktion) // nicht gezeichnet → kein Hindernis
             .ToList();
         if (autoPoints.Count < 2) return;
 

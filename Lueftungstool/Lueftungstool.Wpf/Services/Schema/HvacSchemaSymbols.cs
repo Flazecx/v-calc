@@ -441,6 +441,9 @@ public static class HvacSchemaSymbols
             : Apparat(w, h, z);
     }
 
+    /// <summary>Grösste Kastenseite des spreizenden Differenzdruckwächters.</summary>
+    internal const double SpannKastenMax = 22.0;
+
     /// <summary>
     /// Spreizende ("∏") Variante des Differenzdruckwächters, dynamisch auf die Ziel-Footprint
     /// (<paramref name="w"/>×<paramref name="h"/>) gebaut. WICHTIG: Der Kasten (Δ + „p")
@@ -450,7 +453,7 @@ public static class HvacSchemaSymbols
     /// </summary>
     public static HvacSymbolData DifferenzdruckwaechterSpannend(double w, double h)
     {
-        double box = Math.Clamp(0.32 * h, 14.0, 22.0); // quadratische Kastenseite
+        double box = Math.Clamp(0.32 * h, 14.0, SpannKastenMax); // quadratische Kastenseite
         double cx = w / 2.0;
         double boxLeft = cx - box / 2.0;
         double boxRight = cx + box / 2.0;
