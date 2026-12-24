@@ -310,6 +310,66 @@ public partial class SchemaViewModel
         RecalcSound();
     }
 
+    /// <summary>
+    /// Gibt einem Apparat nach dem Typwechsel die Masse seines neuen Symbols. Die Kante am Gerät
+    /// bleibt stehen; die Nachbarn auf der anderen Seite rücken nur soweit nötig, in derselben
+    /// Reihenfolge. Reicht der Platz nicht, bleibt alles stehen und lässt sich von Hand ordnen.
+    /// </summary>
+    private void PasseMasseAnTypAn(DeviceViewModel apparat)
+    {
+        double breite = GetDeviceWidth(apparat.Typ);
+        double hoehe = Config.SchemaLayout.GetDeviceHeight(apparat.Typ);
+        if (apparat.Width == breite && apparat.Height == hoehe)
+            return;
+
+        var gap = Config.SchemaLayout.DeviceGap;
+        var lim = GetLimit(apparat.Medium);
+        bool linksDesGeraets = IsUnitRightOf(apparat.Medium);
+        double linksVorher = Devices.Min(d => d.X);
+        double rechtsVorher = Devices.Max(d => d.X + d.Width);
+
+        // Links des Geräts bleibt die rechte Kante, rechts davon die linke.
+        double x = linksDesGeraets ? apparat.X + apparat.Width - breite : apparat.X;
+        x = Math.Clamp(x, lim.XMin, Math.Max(lim.XMin, lim.XMax - breite));
+
+        var nachbarn = Devices.Where(d => d.Medium == apparat.Medium && !ReferenceEquals(d, apparat));
+        List<(DeviceViewModel Apparat, double X)>? neueLagen;
+        if (linksDesGeraets)
+        {
+            neueLagen = new();
+            double kante = x;
+            foreach (var d in nachbarn.Where(d => d.X < apparat.X).OrderByDescending(d => d.X).ThenByDescending(d => d.Id))
+            {
+                double ziel = Math.Min(d.X, kante - gap - d.Width);
+                if (ziel >= d.X) break; // ab hier ist Platz
+                if (ziel < lim.XMin || d.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff)
+                {
+                    neueLagen = null;
+                    break;
+                }
+                neueLagen.Add((d, ziel));
+                kante = ziel;
+            }
+        }
+        else
+        {
+            neueLagen = PlaneNachruecken(apparat.Medium,
+                nachbarn.Where(d => d.X > apparat.X).OrderBy(d => d.X).ThenBy(d => d.Id), x + breite);
+        }
+
+        apparat.Width = breite;
+        apparat.Height = hoehe;
+        apparat.X = x;
+        foreach (var (nachbar, lage) in neueLagen ?? new())
+            nachbar.X = lage;
+
+        SnapDeviceToTrack(apparat);
+        WeiteGeraetRahmenNachLinks(linksVorher);
+        WeiteGeraetRahmenNachRechts(rechtsVorher);
+        RebuildIoPointPositionsForDevice(apparat);
+        RebuildUmluftLinks();
+    }
+
     private void Device_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_suppressRecalc) return;
@@ -370,6 +430,10 @@ public partial class SchemaViewModel
                         anderer.SoundIstAuslass = false;
             return;
         }
+
+        // Anderer Typ, anderes Symbol: Breite und Höhe sofort nachführen, nicht erst beim Öffnen.
+        if (e.PropertyName == nameof(DeviceViewModel.Typ) && sender is DeviceViewModel umgestellt)
+            PasseMasseAnTypAn(umgestellt);
 
         // Schall: Trigger bei relevanten Änderungen
         if (e.PropertyName == nameof(DeviceViewModel.IncludeSound)

@@ -34,6 +34,17 @@ public class SchemaNachfuehrungTests
     private static IoPointViewModel Wasserfuehler(SchemaViewModel vm)
         => vm.IoPoints.Single(p => p.Name == IoListGenerator.FrostwaechterWasser);
 
+    private static void KeineUeberlappung(SchemaViewModel vm)
+    {
+        foreach (var spur in vm.Devices.GroupBy(d => d.Medium))
+        {
+            var reihe = spur.OrderBy(d => d.X).ToList();
+            for (int i = 1; i < reihe.Count; i++)
+                Assert.True(reihe[i].X >= reihe[i - 1].X + reihe[i - 1].Width + SchemaLayout.DeviceGap - 0.01,
+                    $"{reihe[i - 1].Name} und {reihe[i].Name} stehen zu nah");
+        }
+    }
+
     // ── Frostschutzwächter Wasser ────────────────────────────────────────────
 
     [Theory]
@@ -137,5 +148,40 @@ public class SchemaNachfuehrungTests
     public void JederDatenpunktTyp_HatEinKuerzel()
     {
         Assert.All(Enum.GetValues<IoPointType>(), typ => Assert.NotEqual("?", IoPointViewModel.GetSymbol(typ)));
+    }
+
+    // ── Typwechsel ──────────────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(Medium.Zuluft, ApparatTyp.Schalldaempfer, ApparatTyp.Befeuchter)]
+    [InlineData(Medium.Zuluft, ApparatTyp.Lufterhitzer, ApparatTyp.Befeuchter)]
+    [InlineData(Medium.Aussenluft, ApparatTyp.Schalldaempfer, ApparatTyp.Befeuchter)]
+    [InlineData(Medium.Aussenluft, ApparatTyp.Filter, ApparatTyp.Schalldaempfer)]
+    [InlineData(Medium.Fortluft, ApparatTyp.Schalldaempfer, ApparatTyp.Filter)]
+    public void Typwechsel_ApparatNimmtDieMasseDesNeuenSymbolsAn(Medium luftweg, ApparatTyp alt, ApparatTyp neu)
+    {
+        var vm = Anlage();
+        var apparat = vm.Devices.Single(d => d.Medium == luftweg && d.Typ == alt);
+        var reihenfolge = vm.Devices.OrderBy(d => d.Medium).ThenBy(d => d.X).Select(d => d.Id).ToList();
+        bool linksDesGeraets = luftweg is Medium.Aussenluft or Medium.Fortluft;
+        double festeKante = linksDesGeraets ? apparat.X + apparat.Width : apparat.X;
+
+        apparat.Typ = neu;
+
+        Assert.Equal(SchemaLayout.GetDeviceWidth(neu), apparat.Width);
+        Assert.Equal(SchemaLayout.GetDeviceHeight(neu), apparat.Height);
+        Assert.Equal(festeKante, linksDesGeraets ? apparat.X + apparat.Width : apparat.X, 1); // Kante am Gerät steht
+        Assert.Equal(vm.GetLimit(luftweg).YLine, apparat.Y + apparat.Height / 2, 1);          // mittig auf der Spur
+        KeineUeberlappung(vm);
+        Assert.Equal(reihenfolge, vm.Devices.OrderBy(d => d.Medium).ThenBy(d => d.X).Select(d => d.Id).ToList());
+        Assert.True(vm.GeraetX <= vm.Devices.Min(d => d.X));
+        Assert.True(vm.GeraetX + vm.GeraetWidth >= vm.Devices.Max(d => d.X + d.Width));
+
+        // Wie nach dem Öffnen: dieselben Masse, dieselbe Lage.
+        var geladen = new SchemaViewModel();
+        geladen.ApplySchemaDto(vm.ToSchemaDto());
+        Assert.Equal(
+            vm.Devices.Select(d => (d.Id, d.X, d.Y, d.Width, d.Height)),
+            geladen.Devices.Select(d => (d.Id, d.X, d.Y, d.Width, d.Height)));
     }
 }
