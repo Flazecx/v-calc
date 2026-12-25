@@ -1,7 +1,7 @@
 # v-calc – Handbuch
 
 Dieses Handbuch beschreibt, wie man mit v-calc arbeitet: Bereich für Bereich, mit den Eingaben,
-den Rechenwegen und den Stellen, an denen man aufpassen muss. Es gilt für Version 1.1.2.
+den Rechenwegen und den Stellen, an denen man aufpassen muss. Es gilt für Version 1.1.3.
 
 Die Installation steht im [README](../README.md#installation). Wer das Programm zum ersten Mal
 öffnet, liest am besten zuerst die ersten Kapitel und spielt sie am Beispielprojekt durch.

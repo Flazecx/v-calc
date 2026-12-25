@@ -13,7 +13,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Single Source of Truth für die Produktversion: wird vom Update-Check
          (UpdateCheckService) und vom Installer (installer/build-installer.ps1) gelesen. -->
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
   </PropertyGroup>
 
   <ItemGroup>
