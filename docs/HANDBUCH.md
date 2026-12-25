@@ -1367,7 +1367,9 @@ solange auf dem wegfallenden Luftweg noch Apparate oder Raumanschlüsse liegen.
    die Felder ausfüllen.
 3. Mit «OK» bestätigen. «Abbrechen» verwirft den neuen Apparat wieder. Der Apparat erhält den
    nächsten freien Platz auf seinem Luftweg. In der Aussen- und Fortluft ist das der Platz beim
-   Gerät; reicht er nicht, rücken die vorhandenen Apparate nach links.
+   Gerät; reicht er nicht, rücken die vorhandenen Apparate nach links. In der Zu- und Abluft
+   kommt er rechts aussen dazu. Der Rahmen «Luftaufbereitungsgerät» wächst mit, und die Fühler
+   im Kanal rücken nach.
 
 **Auswählen und bearbeiten:** Ein Klick wählt den Apparat (oranger Rand), ein Doppelklick öffnet
 den Dialog. Das Kontextmenü bietet «Bearbeiten…», «Löschen» und «IO hinzufügen».

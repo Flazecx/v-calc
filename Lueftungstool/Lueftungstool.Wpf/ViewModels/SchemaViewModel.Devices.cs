@@ -66,6 +66,7 @@ public partial class SchemaViewModel
         var width = GetDeviceWidth(typ);
         var height = Config.SchemaLayout.GetDeviceHeight(typ);
         double? linksVorher = Devices.Count > 0 ? Devices.Min(d => d.X) : null;
+        double? rechtsVorher = Devices.Count > 0 ? Devices.Max(d => d.X + d.Width) : null;
         var lagenVorher = Devices.Select(d => (d, d.X)).ToList();
         var rahmenVorher = (GeraetX, GeraetWidth);
         SchaffePlatzAmGeraet(medium, width);
@@ -91,6 +92,8 @@ public partial class SchemaViewModel
 
         Devices.Add(dev);
         WeiteGeraetRahmenNachLinks(linksVorher);
+        if (rechtsVorher is { } rechts)
+            WeiteGeraetRahmenNachRechts(rechts); // rechts des Geräts kommen neue Apparate aussen dazu
 
         RequestSnap();
         RequestRecalc();

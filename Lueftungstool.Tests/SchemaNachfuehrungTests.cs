@@ -10,7 +10,8 @@ namespace Lueftungstool.Tests;
 /// Das Schema führt nach, was sich ändert: Der wasserseitige Frostschutzfühler sitzt am
 /// Lufterhitzer, jeder Datenpunkt hat ein Kürzel, ein Apparat nimmt nach dem Typwechsel die Masse
 /// seines Symbols an, und ein abgebrochener neuer Apparat hinterlässt keine Spur. Die Überwachung
-/// eines Filters bleibt bei ihm, und ein zurückgeholter Apparat findet Platz.
+/// eines Filters bleibt bei ihm, ein zurückgeholter Apparat findet Platz, und der Rahmen des
+/// Geräts wächst mit, wenn rechts ein Apparat dazukommt.
 /// </summary>
 public class SchemaNachfuehrungTests
 {
@@ -401,5 +402,27 @@ public class SchemaNachfuehrungTests
 
         Assert.Equal(lagen, vm.Devices.Select(d => (d.Id, d.X, d.Y)).OrderBy(l => l.Id).ToList());
         Assert.Equal(rahmen, (vm.GeraetX, vm.GeraetWidth));
+    }
+
+    // ── «+» rechts des Geräts ───────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(Medium.Zuluft)]
+    [InlineData(Medium.Abluft)]
+    public void NeuerApparatRechts_RahmenWaechstMit_FuehlerBleibenImKanal(Medium luftweg)
+    {
+        var vm = Anlage();
+        for (int i = 0; i < 4; i++)
+        {
+            Plus(vm, luftweg);
+            vm.UpdateIoList();
+
+            RahmenUmschliesst(vm);
+            KeineUeberlappung(vm);
+            double rechts = vm.GeraetX + vm.GeraetWidth;
+            foreach (var p in vm.IoPoints.Where(p => p.IsDuctSensor && !p.AmApparat))
+                Assert.True(p.CanvasLeft + p.RenderWidth <= vm.GeraetX || p.CanvasLeft >= rechts,
+                    $"{p.Name} steht nach dem {i + 1}. «+» im Gerät");
+        }
     }
 }
