@@ -819,6 +819,10 @@ public partial class SchemaViewModel
             ReglBrandfall,
             ReglFreigabeNachlauf);
 
+    /// <summary>Kennung ohne ihre Ziffern: dieselbe, wenn nur die laufende Nummer eine andere ist.</summary>
+    private static string OhneNummer(string kennung)
+        => string.Concat(kennung.Where(c => !char.IsAsciiDigit(c)));
+
     /// <summary>
     /// Leitet aus den aktuellen Regeltechnik-Einstellungen eine I/O-Liste ab.
     /// </summary>
@@ -857,8 +861,24 @@ public partial class SchemaViewModel
         // Zwei Einträge dürfen dieselbe Kennung tragen (etwa zwei von Hand erfasste): Der erste
         // gibt seine ID weiter, die Liste entsteht trotzdem.
         var existingIdsBySourceKey = new Dictionary<string, Guid>(StringComparer.Ordinal);
+
+        // Die Kennung eines Filters trägt eine laufende Nummer («Filt-1-PD»). Fällt ein Filter weg
+        // oder kommt einer dazu, rutscht sie zum nächsten Apparat. Darum zuerst nach dem Apparat
+        // suchen: Sein Datenpunkt bleibt derselbe – samt Symbol und Anpassungen des Anwenders.
+        var idsJeApparat = new Dictionary<(int Apparat, string Kennung), Guid>();
+        var mehrdeutig = new HashSet<(int Apparat, string Kennung)>();
+        var apparatJeKennung = new Dictionary<string, int?>(StringComparer.Ordinal);
         foreach (var vorhanden in IoList)
-            existingIdsBySourceKey.TryAdd(vorhanden.SourceKey ?? vorhanden.Tag, vorhanden.Id);
+        {
+            var kennung = vorhanden.SourceKey ?? vorhanden.Tag;
+            existingIdsBySourceKey.TryAdd(kennung, vorhanden.Id);
+            apparatJeKennung.TryAdd(kennung, vorhanden.SourceDeviceId);
+            if (vorhanden.SourceDeviceId is int apparat
+                && !idsJeApparat.TryAdd((apparat, OhneNummer(kennung)), vorhanden.Id))
+                mehrdeutig.Add((apparat, OhneNummer(kennung)));
+        }
+        foreach (var schluessel in mehrdeutig)
+            idsJeApparat.Remove(schluessel);
 
         IoList.Clear();
         foreach (var e in entries)
@@ -867,8 +887,13 @@ public partial class SchemaViewModel
             e.SourceKey = e.Tag;
 
             // Preserve existing entry ID so IoPoint links survive regeneration.
-            if (existingIdsBySourceKey.TryGetValue(e.SourceKey, out var existingId))
-                e.Id = existingId;
+            if (e.SourceDeviceId is int eigener
+                && idsJeApparat.Remove((eigener, OhneNummer(e.SourceKey)), out var beimApparat))
+                e.Id = beimApparat; // derselbe Datenpunkt desselben Apparats
+            else if (existingIdsBySourceKey.TryGetValue(e.SourceKey, out var existingId)
+                     && !(e.SourceDeviceId is int neuer
+                          && apparatJeKennung[e.SourceKey] is int bisheriger && neuer != bisheriger))
+                e.Id = existingId; // die Kennung gehörte nicht einem anderen Apparat
             else if (_zurueckgeholteIoIds is not null
                      && _zurueckgeholteIoIds.TryGetValue(e.SourceKey, out var frueher))
                 e.Id = frueher; // Apparat kommt durch «Rückgängig» zurück, samt seinen Anpassungen

@@ -9,7 +9,8 @@ namespace Lueftungstool.Tests;
 /// <summary>
 /// Das Schema führt nach, was sich ändert: Der wasserseitige Frostschutzfühler sitzt am
 /// Lufterhitzer, jeder Datenpunkt hat ein Kürzel, ein Apparat nimmt nach dem Typwechsel die Masse
-/// seines Symbols an, und ein abgebrochener neuer Apparat hinterlässt keine Spur.
+/// seines Symbols an, und ein abgebrochener neuer Apparat hinterlässt keine Spur. Die Überwachung
+/// eines Filters bleibt bei ihm.
 /// </summary>
 public class SchemaNachfuehrungTests
 {
@@ -249,5 +250,81 @@ public class SchemaNachfuehrungTests
         Assert.Equal(rahmen, (vm.GeraetX, vm.GeraetWidth));
         Assert.Equal(punkte, vm.IoPoints.Count);
         Assert.False(vm.UndoCommand.CanExecute(null)); // nichts, was sich zurückholen liesse
+    }
+
+    private static void Loesche(SchemaViewModel vm, DeviceViewModel apparat)
+    {
+        vm.SelectedDevice = apparat;
+        vm.RemoveSelectedCommand.Execute(null);
+        Assert.DoesNotContain(apparat, vm.Devices);
+    }
+
+    // ── Überwachung des Filters ─────────────────────────────────────────────
+
+    private static DeviceViewModel Filter(SchemaViewModel vm, Medium luftweg)
+        => vm.Devices.Single(d => d.Medium == luftweg && d.Typ == ApparatTyp.Filter);
+
+    /// <summary>Das Symbol des Differenzdruckwächters am Filter – genau eines, zum Eintrag der Liste passend.</summary>
+    private static IoPointViewModel Filterwaechter(SchemaViewModel vm, DeviceViewModel filter)
+    {
+        var eintrag = Assert.Single(vm.IoList, e => e.SourceDeviceId == filter.Id);
+        var symbol = Assert.Single(vm.IoPoints, p => p.AttachedDeviceId == filter.Id);
+        Assert.Equal(eintrag.Id, symbol.IoEntryReferenceId);
+        Assert.Equal(eintrag.Tag, symbol.Name);
+        Assert.True(symbol.IsSpanning, "Der Wächter greift nicht als Bügel über den Filter");
+        return symbol;
+    }
+
+    [Fact]
+    public void Filterwaechter_BleibtBeimFilter_WennEinAndererFilterDenTypWechselt()
+    {
+        var vm = Anlage();
+        var aussen = Filter(vm, Medium.Aussenluft);
+        var abluft = Filter(vm, Medium.Abluft);
+        var symbol = Filterwaechter(vm, abluft);
+        var eintrag = symbol.IoEntryReferenceId;
+        Assert.Equal("Filt-2-PD", symbol.Name);
+
+        aussen.Typ = ApparatTyp.Schalldaempfer; // «Filter 2» wird zu «Filter 1»
+
+        Assert.Same(symbol, Filterwaechter(vm, abluft));
+        Assert.Equal(eintrag, symbol.IoEntryReferenceId); // derselbe Eintrag, samt Anpassungen des Anwenders
+        Assert.Equal("Filt-1-PD", symbol.Name);
+        Assert.DoesNotContain(vm.IoPoints, p => p.AttachedDeviceId == aussen.Id); // am Schalldämpfer hängt nichts
+    }
+
+    [Fact]
+    public void Filterwaechter_NachLoeschenUndRueckgaengig_HatJederFilterSeinen()
+    {
+        var vm = Anlage();
+        var aussen = Filter(vm, Medium.Aussenluft);
+        var abluft = Filter(vm, Medium.Abluft);
+        var symbolAussen = Filterwaechter(vm, aussen);
+        var symbolAbluft = Filterwaechter(vm, abluft);
+
+        Loesche(vm, aussen);
+        Assert.Same(symbolAbluft, Filterwaechter(vm, abluft));
+
+        vm.UndoCommand.Execute(null);
+
+        Assert.Same(symbolAussen, Filterwaechter(vm, aussen));
+        Assert.Same(symbolAbluft, Filterwaechter(vm, abluft));
+        Assert.Equal(new[] { "Filt-1-PD", "Filt-2-PD" }, new[] { symbolAussen.Name, symbolAbluft.Name });
+    }
+
+    [Fact]
+    public void Filterwaechter_AmFalschenApparatGespeichert_FindetNachDemOeffnenZurueck()
+    {
+        var vm = Anlage();
+        var abluft = Filter(vm, Medium.Abluft);
+        var schalldaempfer = vm.Devices.Single(d => d.Medium == Medium.Aussenluft && d.Typ == ApparatTyp.Schalldaempfer);
+        Filterwaechter(vm, abluft).AttachedDeviceId = schalldaempfer.Id; // Stand aus einer früheren Version
+
+        var geladen = new SchemaViewModel();
+        geladen.ApplySchemaDto(vm.ToSchemaDto());
+        geladen.UpdateIoList();
+
+        Filterwaechter(geladen, Filter(geladen, Medium.Abluft));
+        Assert.DoesNotContain(geladen.IoPoints, p => p.AttachedDeviceId == schalldaempfer.Id);
     }
 }

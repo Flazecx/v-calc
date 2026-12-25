@@ -757,7 +757,13 @@ public partial class SchemaViewModel
                 else
                     existingPoint.SignalType = IoEntryToSignalType(entry);
 
-                // Preserve user-chosen Type, Placement and AttachedDeviceId.
+                // Preserve user-chosen Type and Placement.
+                // Der Eintrag sagt, an welchem Apparat der Punkt sitzt. In älteren Ständen kann er
+                // an einem anderen hängen, weil die laufende Nummer eines Filters weitergerutscht ist.
+                if (entry.SourceDeviceId is int quelle && existingPoint.AttachedDeviceId is int bisher
+                    && bisher != quelle && FindDeviceById(quelle) is not null)
+                    existingPoint.AttachedDeviceId = quelle;
+
                 // Ältere Stände: Meldungen ohne eigene Zuordnung (Betriebsmeldung des Rotors,
                 // Brandfallklappen, Präsenzmelder) waren als Frostschutzthermostat angelegt.
                 if (existingPoint.Type == IoPointType.FrostProtectionThermostat
