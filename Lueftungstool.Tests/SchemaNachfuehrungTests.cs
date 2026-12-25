@@ -10,7 +10,7 @@ namespace Lueftungstool.Tests;
 /// Das Schema führt nach, was sich ändert: Der wasserseitige Frostschutzfühler sitzt am
 /// Lufterhitzer, jeder Datenpunkt hat ein Kürzel, ein Apparat nimmt nach dem Typwechsel die Masse
 /// seines Symbols an, und ein abgebrochener neuer Apparat hinterlässt keine Spur. Die Überwachung
-/// eines Filters bleibt bei ihm.
+/// eines Filters bleibt bei ihm, und ein zurückgeholter Apparat findet Platz.
 /// </summary>
 public class SchemaNachfuehrungTests
 {
@@ -252,11 +252,30 @@ public class SchemaNachfuehrungTests
         Assert.False(vm.UndoCommand.CanExecute(null)); // nichts, was sich zurückholen liesse
     }
 
+    private static DeviceViewModel Plus(SchemaViewModel vm, Medium luftweg)
+    {
+        (luftweg switch
+        {
+            Medium.Aussenluft => vm.AddAulCommand,
+            Medium.Zuluft => vm.AddZulCommand,
+            Medium.Abluft => vm.AddAblCommand,
+            _ => vm.AddFolCommand,
+        }).Execute(null);
+        return vm.LastAddedDevice!;
+    }
+
     private static void Loesche(SchemaViewModel vm, DeviceViewModel apparat)
     {
         vm.SelectedDevice = apparat;
         vm.RemoveSelectedCommand.Execute(null);
         Assert.DoesNotContain(apparat, vm.Devices);
+    }
+
+    private static void RahmenUmschliesst(SchemaViewModel vm)
+    {
+        Assert.True(vm.GeraetX <= vm.Devices.Min(d => d.X), "Ein Apparat steht links ausserhalb des Geräts");
+        Assert.True(vm.GeraetX + vm.GeraetWidth >= vm.Devices.Max(d => d.X + d.Width),
+            "Ein Apparat steht rechts ausserhalb des Geräts");
     }
 
     // ── Überwachung des Filters ─────────────────────────────────────────────
@@ -326,5 +345,61 @@ public class SchemaNachfuehrungTests
 
         Filterwaechter(geladen, Filter(geladen, Medium.Abluft));
         Assert.DoesNotContain(geladen.IoPoints, p => p.AttachedDeviceId == schalldaempfer.Id);
+    }
+
+    // ── «Rückgängig», wenn der Platz inzwischen besetzt ist ─────────────────
+
+    [Theory]
+    [InlineData(Medium.Aussenluft, ApparatTyp.Filter)]
+    [InlineData(Medium.Zuluft, ApparatTyp.Schalldaempfer)]
+    [InlineData(Medium.Abluft, ApparatTyp.Filter)]
+    [InlineData(Medium.Fortluft, ApparatTyp.Schalldaempfer)]
+    public void Rueckgaengig_PlatzInzwischenBesetzt_DerNeueRuecktZurSeite(Medium luftweg, ApparatTyp typ)
+    {
+        var vm = Anlage();
+        var alt = vm.Devices.Single(d => d.Medium == luftweg && d.Typ == typ);
+        double platz = alt.X;
+        Loesche(vm, alt);
+        var neu = Plus(vm, luftweg);
+        Assert.Equal(platz, neu.X, 1); // der Neue steht dort, wo der Gelöschte stand
+
+        vm.UndoCommand.Execute(null);
+
+        Assert.Contains(alt, vm.Devices);
+        Assert.Contains(neu, vm.Devices);
+        Assert.Equal(platz, alt.X, 1); // der Zurückgeholte steht wieder am Gerät
+        KeineUeberlappung(vm);
+        RahmenUmschliesst(vm);
+    }
+
+    [Fact]
+    public void Rueckgaengig_NachbarInzwischenBreiter_ReihenfolgeBleibt()
+    {
+        var vm = Anlage();
+        var gitter = vm.Devices.Single(d => d.Typ == ApparatTyp.Wetterschutzgitter);
+        var nachbar = vm.Devices.Single(d => d.Medium == Medium.Aussenluft && d.Typ == ApparatTyp.Schalldaempfer);
+        Loesche(vm, gitter);
+        nachbar.Typ = ApparatTyp.Befeuchter; // breiter, wächst in den freien Platz
+        Assert.True(nachbar.X < gitter.X + gitter.Width);
+
+        vm.UndoCommand.Execute(null);
+
+        KeineUeberlappung(vm);
+        Assert.True(gitter.X < nachbar.X, "Das Wetterschutzgitter steht nicht mehr aussen");
+        RahmenUmschliesst(vm);
+    }
+
+    [Fact]
+    public void Rueckgaengig_PlatzFrei_AllesStehtWieVorDemLoeschen()
+    {
+        var vm = Anlage();
+        var lagen = vm.Devices.Select(d => (d.Id, d.X, d.Y)).OrderBy(l => l.Id).ToList();
+        var rahmen = (vm.GeraetX, vm.GeraetWidth);
+
+        Loesche(vm, vm.Devices.Single(d => d.Typ == ApparatTyp.Luftkuehler));
+        vm.UndoCommand.Execute(null);
+
+        Assert.Equal(lagen, vm.Devices.Select(d => (d.Id, d.X, d.Y)).OrderBy(l => l.Id).ToList());
+        Assert.Equal(rahmen, (vm.GeraetX, vm.GeraetWidth));
     }
 }

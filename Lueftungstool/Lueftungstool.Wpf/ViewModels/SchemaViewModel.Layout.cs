@@ -361,6 +361,88 @@ public partial class SchemaViewModel
     }
 
     /// <summary>
+    /// Macht einem Apparat Platz, der durch «Rückgängig» an seinen alten Ort zurückkommt, wenn dort
+    /// inzwischen ein anderer steht. Was zum Gerät hin steht, bleibt; was aussen steht, rückt vom
+    /// Gerät weg – nur soweit nötig und in derselben Reihenfolge. Reicht die Spur nicht oder müsste
+    /// ein Umluft-Paar auseinanderrücken, bleibt alles stehen und lässt sich von Hand ordnen.
+    /// </summary>
+    private void SchaffePlatzFuerZurueckgeholten(DeviceViewModel apparat)
+    {
+        var nachbarn = Devices
+            .Where(d => d.Medium == apparat.Medium && !ReferenceEquals(d, apparat))
+            .ToList();
+        if (!nachbarn.Any(d => d.X < apparat.X + apparat.Width && d.X + d.Width > apparat.X))
+            return; // sein Platz ist frei
+
+        var gap = Config.SchemaLayout.DeviceGap;
+        var lim = GetLimit(apparat.Medium);
+        double mitte = apparat.X + apparat.Width / 2;
+        double linksVorher = Devices.Min(d => d.X);
+        double rechtsVorher = Devices.Max(d => d.X + d.Width);
+
+        double x = apparat.X;
+        List<(DeviceViewModel Apparat, double X)>? neueLagen;
+        if (IsUnitRightOf(apparat.Medium))
+        {
+            // Das Gerät liegt rechts: Wer rechts der Mitte steht, bleibt; die anderen rücken nach links.
+            var innen = nachbarn.Where(d => d.X + d.Width / 2 > mitte).ToList();
+            if (innen.Any(d => d.X < x + apparat.Width))
+                x = innen.Min(d => d.X) - gap - apparat.Width;
+
+            neueLagen = x < lim.XMin + gap ? null : new();
+            double kante = x;
+            foreach (var d in nachbarn.Except(innen).OrderByDescending(d => d.X).ThenByDescending(d => d.Id))
+            {
+                if (neueLagen is null)
+                    break;
+
+                double ziel = Math.Min(d.X, kante - gap - d.Width);
+                if (ziel >= d.X)
+                    break; // ab hier ist Platz
+
+                bool raumanschlussImWeg = RoomLinks.Any(l => l.Medium == apparat.Medium
+                    && l.X < d.X && l.X + RoomLinkWidth + gap > ziel);
+                if (ziel < lim.XMin + gap || raumanschlussImWeg
+                    || d.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff)
+                {
+                    neueLagen = null;
+                    break;
+                }
+
+                neueLagen.Add((d, ziel));
+                kante = ziel;
+            }
+        }
+        else
+        {
+            // Das Gerät liegt links: Wer links der Mitte steht, bleibt; die anderen rücken nach rechts.
+            var innen = nachbarn.Where(d => d.X + d.Width / 2 < mitte).ToList();
+            if (innen.Any(d => d.X + d.Width > x))
+                x = innen.Max(d => d.X + d.Width) + gap;
+
+            bool passt = x == apparat.X
+                || (x + apparat.Width + gap <= lim.XMax
+                    && !OverlapsWrgZone(x, apparat.Width, Config.SchemaLayout.WrgGap));
+            neueLagen = passt
+                ? PlaneNachruecken(apparat.Medium,
+                    nachbarn.Except(innen).OrderBy(d => d.X).ThenBy(d => d.Id), x + apparat.Width)
+                : null;
+        }
+
+        bool umluftPaar = apparat.Typ is ApparatTyp.Mischbox or ApparatTyp.UmluftAbgriff;
+        if (neueLagen is null || (umluftPaar && x != apparat.X))
+            return;
+
+        apparat.X = x;
+        foreach (var (nachbar, lage) in neueLagen)
+            nachbar.X = lage;
+
+        WeiteGeraetRahmenNachLinks(linksVorher);
+        WeiteGeraetRahmenNachRechts(rechtsVorher);
+        RebuildUmluftLinks();
+    }
+
+    /// <summary>
     /// Schafft auf einer Spur links des Geräts Platz am Gerät: Dort stehen die Apparate am rechten
     /// Ende der Spur, und neue kommen rechts dazu. Reicht der Platz nicht, rücken die vorhandenen
     /// nach links – nur soweit nötig und in derselben Reihenfolge, die Rechnung ändert sich also nicht.

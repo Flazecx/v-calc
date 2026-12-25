@@ -16,7 +16,8 @@ public partial class SchemaViewModel
 
     /// <summary>
     /// Löscht einen Apparat – bei einem Umluft-Paar beide – und holt ihn auf Wunsch zurück: am
-    /// selben Platz, mit seinen Werten, IO-Punkten und seiner Stelle in der Schallkette.
+    /// selben Platz, mit seinen Werten, IO-Punkten und seiner Stelle in der Schallkette. Steht
+    /// dort inzwischen ein anderer Apparat, rücken die Nachbarn zur Seite.
     /// </summary>
     private sealed class ApparatLoeschung : IChange
     {
@@ -89,6 +90,7 @@ public partial class SchemaViewModel
                         _schema.IoPoints.Add(punkt);
 
                     _schema.Devices.Insert(Math.Min(platz, _schema.Devices.Count), apparat);
+                    _schema.SchaffePlatzFuerZurueckgeholten(apparat);
                     _schema.RebuildIoPointPositionsForDevice(apparat);
                 }
             }

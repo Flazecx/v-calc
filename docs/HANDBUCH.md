@@ -295,7 +295,9 @@ Hinweise:
 - «Rückgängig» und «Wiederholen» (Symbole in der Titelzeile, Menü «Bearbeiten») gelten für zwei
   Schritte: einen Apparat im Schema löschen und einen Punkt im h-x-Diagramm verschieben. Ein
   gelöschter Apparat kommt samt seinen IO-Punkten an seinen Platz zurück, bei der Umluft das
-  ganze Paar. Der Tooltip nennt den Schritt, um den es geht.
+  ganze Paar. Steht dort inzwischen ein anderer Apparat, rücken die Nachbarn zur Seite. Das
+  Hinzufügen eines Apparats nimmt «Rückgängig» nicht zurück; dafür gibt es «Löschen». Der
+  Tooltip nennt den Schritt, um den es geht.
 - Jede Anlage hat ihre eigene Folge von Schritten. Die Symbole sind nur wählbar, solange der
   Reiter einer Anlage offen ist. Die Folge beginnt neu, wenn man ein Projekt öffnet, die
   Apparatekette durch Assistent oder Vorlage ersetzt oder die Anlagenart ändert.
