@@ -1369,7 +1369,7 @@ solange auf dem wegfallenden Luftweg noch Apparate oder Raumanschlüsse liegen.
    nächsten freien Platz auf seinem Luftweg. In der Aussen- und Fortluft ist das der Platz beim
    Gerät; reicht er nicht, rücken die vorhandenen Apparate nach links. In der Zu- und Abluft
    kommt er rechts aussen dazu. Der Rahmen «Luftaufbereitungsgerät» wächst mit, und die Fühler
-   im Kanal rücken nach.
+   im Kanal rücken nach. Wird der Platz bis zum Blattrand knapp, rücken sie enger zusammen.
 
 **Auswählen und bearbeiten:** Ein Klick wählt den Apparat (oranger Rand), ein Doppelklick öffnet
 den Dialog. Das Kontextmenü bietet «Bearbeiten…», «Löschen» und «IO hinzufügen».

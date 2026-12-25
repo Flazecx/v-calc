@@ -306,6 +306,7 @@ public partial class SchemaViewModel
     // Mindestabstand zwischen Apparate-Gehäuse-Kante und Fühler bzw. zwischen gestapelten Fühlern.
     private const double SensorDuctMargin = 20.0;
     private const double SensorDuctSpacing = IoPointViewModel.SensorDiameter + 10.0;
+    private const double SensorDuctMinSpacing = IoPointViewModel.SensorDiameter + 2.0; // enger nie
 
     /// <summary>
     /// Positioniert ALLE Fühler (Mess-/Wächter-Typen) auf ihrer Medien-Spur, AUSSERHALB des
@@ -343,15 +344,20 @@ public partial class SchemaViewModel
         {
             bool left = grp.Key.Left;
             double trackY = grp.Key.TrackY;
-            int idx = 0;
-            foreach (var p in grp.OrderBy(PlatzInDerListe).ThenBy(x => x.Name, StringComparer.Ordinal).ThenBy(x => x.Id))
+            var reihe = grp.OrderBy(PlatzInDerListe).ThenBy(x => x.Name, StringComparer.Ordinal).ThenBy(x => x.Id).ToList();
+
+            // Reicht das Blatt nicht für die ganze Reihe, rücken die Fühler zusammen – höchstens
+            // bis sie sich fast berühren. Erst danach stehen die letzten am Blattrand aufeinander.
+            double erster = left ? hLeft - SensorDuctMargin : hRight + SensorDuctMargin;
+            double platz = left ? erster - d : 1300 - d - erster;
+            double abstand = reihe.Count > 1
+                ? Math.Clamp(platz / (reihe.Count - 1), SensorDuctMinSpacing, SensorDuctSpacing)
+                : SensorDuctSpacing;
+
+            for (int idx = 0; idx < reihe.Count; idx++)
             {
-                double cx = left
-                    ? hLeft - SensorDuctMargin - idx * SensorDuctSpacing
-                    : hRight + SensorDuctMargin + idx * SensorDuctSpacing;
-                cx = Math.Clamp(cx, d, 1300 - d);
-                p.PlaceOnDuct(cx, trackY);
-                idx++;
+                double cx = erster + (left ? -idx : idx) * abstand;
+                reihe[idx].PlaceOnDuct(Math.Clamp(cx, d, 1300 - d), trackY);
             }
         }
 
