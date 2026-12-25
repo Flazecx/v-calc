@@ -205,6 +205,18 @@ public partial class DeviceViewModel : ObservableObject
         internal set => SetProperty(ref _isFlowReversed, value);
     }
 
+    private bool _symbolStehtKopf;
+
+    /// <summary>
+    /// Das Symbol ist an der Waagrechten gespiegelt: die Mischbox, wenn die Abluft unter der Zuluft
+    /// liegt – ihre zweite Klappe zeigt dann nach unten zur Abluft. Das Schema führt den Wert nach.
+    /// </summary>
+    public bool SymbolStehtKopf
+    {
+        get => _symbolStehtKopf;
+        internal set => SetProperty(ref _symbolStehtKopf, value);
+    }
+
     /// <summary>
     /// Bauart-Untertyp (z. B. Befeuchter: Luftwäscher/Dampf, Filter: Elektro/Feinstaub/Fett).
     /// Steuert das Schema-Symbol; beim Befeuchter zusätzlich adiabat/Dampf. Aus Params['bauart'].

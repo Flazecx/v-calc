@@ -199,6 +199,29 @@ public partial class SchemaViewModel
 
         foreach (var point in attached.Where(p => IsSpanningPressureSwitch(p, device)))
             PlaceSpanningPressureSwitch(point, device, unterster);
+
+        if (device.Typ == ApparatTyp.Mischbox)
+            RichteAntriebeDerMischboxAus(device, attached);
+    }
+
+    /// <summary>
+    /// Die Antriebe der Mischbox stehen über ihrer linken Klappe statt über der Mitte. So bleibt
+    /// die Seite frei, an der die Umluft eintritt (siehe <see cref="RebuildUmluftLinks"/>), auch
+    /// wenn die Abluft über der Zuluft liegt. Von Hand verschobene Punkte bleiben, wo sie sind.
+    /// </summary>
+    private void RichteAntriebeDerMischboxAus(DeviceViewModel mischbox, IEnumerable<IoPointViewModel> punkte)
+    {
+        const double streifen = Services.Schema.HvacSchemaSymbols.MischboxStreifen;
+        var kasten = MischboxKasten(mischbox);
+        double x = kasten.Left + kasten.Width * (mischbox.IsFlowReversed ? 1 - streifen / 2 : streifen / 2);
+
+        // Tritt die Umluft von oben ein, ist die Ecke über der linken Klappe offen: Die Wirklinie
+        // reicht dann bis zur Klappe hinunter.
+        double ziel = UmluftVonUnten ? kasten.Top : kasten.Top + kasten.Height * streifen;
+
+        foreach (var punkt in punkte.Where(p => p.Placement == IoPlacement.Above
+                     && !p.HasManualPosition && !p.IsSchaltschrankFunktion && !p.IsSpanning))
+            punkt.RichteWirklinieAus(x, ziel);
     }
 
     // Gespreizter Δp-Wächter: Überstand der Schenkel je Apparatseite (klein → Schenkel liegen nah an
@@ -441,6 +464,7 @@ public partial class SchemaViewModel
             ? Devices.FirstOrDefault(d => d.Id == point.AttachedDeviceId.Value)
             : null;
 
+        bool ersterZug = !point.HasManualPosition;
         point.HasManualPosition = true;
 
         double w = point.RenderWidth;
@@ -464,13 +488,25 @@ public partial class SchemaViewModel
         }
         else if (device != null)
         {
+            if (ersterZug && !point.IsSpanning)
+            {
+                // Der Punkt bleibt beim ersten Ziehen, wo er steht – auch aus dem Stapel heraus
+                // oder von einem seitlich versetzten Platz (Antriebe der Mischbox).
+                double links = point.CanvasLeft, oben = point.CanvasTop;
+                point.ManualOffsetX = point.ManualOffsetY = 0;
+                point.UpdatePosition(device, 0);
+                point.ManualOffsetX = links - point.CanvasLeft;
+                point.ManualOffsetY = oben - point.CanvasTop;
+            }
+
             point.ManualOffsetX += dx;
             point.ManualOffsetY += dy;
             point.UpdatePosition(device, 0);
 
-            // Re-clamp the offset so the symbol stays fully on the canvas.
+            // Re-clamp the offset so the symbol stays fully on the canvas. Über und unter dem
+            // Schema ist Freiraum; dort stehen die Punkte der Apparate auf der oberen Spur.
             double clampedLeft = Math.Clamp(point.CanvasLeft, 0, canvasWidth - w);
-            double clampedTop  = Math.Clamp(point.CanvasTop,  0, canvasHeight - h);
+            double clampedTop  = Math.Clamp(point.CanvasTop,  -SchemaTopPad, SchemaBandHeight + SchemaBottomPad - h);
             point.ManualOffsetX += clampedLeft - point.CanvasLeft;
             point.ManualOffsetY += clampedTop  - point.CanvasTop;
             point.UpdatePosition(device, 0);

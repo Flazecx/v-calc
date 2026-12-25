@@ -156,6 +156,22 @@ public class HvacSymbolControl : FrameworkElement
         set => SetValue(FlipHorizontalProperty, value);
     }
 
+    public static readonly DependencyProperty FlipVerticalProperty =
+        DependencyProperty.Register(
+            nameof(FlipVertical),
+            typeof(bool),
+            typeof(HvacSymbolControl),
+            new FrameworkPropertyMetadata(
+                false,
+                FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Zeichnet das Symbol kopfstehend (an der Waagrechten gespiegelt).</summary>
+    public bool FlipVertical
+    {
+        get => (bool)GetValue(FlipVerticalProperty);
+        set => SetValue(FlipVerticalProperty, value);
+    }
+
     /// <summary>
     /// When true, the white background fill (<see cref="HvacSymbolData.RequiresBackgroundFill"/>)
     /// is NOT drawn — used for MSRL sensors that should sit transparently on the duct line.
@@ -208,9 +224,10 @@ public class HvacSymbolControl : FrameworkElement
         var h = ActualHeight;
         if (w <= 0 || h <= 0) return;
 
-        if (FlipHorizontal)
+        bool gespiegelt = FlipHorizontal || FlipVertical;
+        if (gespiegelt)
         {
-            dc.PushTransform(new ScaleTransform(-1, 1, w / 2, h / 2));
+            dc.PushTransform(new ScaleTransform(FlipHorizontal ? -1 : 1, FlipVertical ? -1 : 1, w / 2, h / 2));
         }
 
         var symbol = Symbol
@@ -224,7 +241,7 @@ public class HvacSymbolControl : FrameworkElement
         // Kürzel kommt aus dem XAML-Template.
         if (symbol is null)
         {
-            if (FlipHorizontal) dc.Pop();
+            if (gespiegelt) dc.Pop();
             return;
         }
 
@@ -269,7 +286,7 @@ public class HvacSymbolControl : FrameworkElement
             DrawSymbolText(dc, pos, text, height, anchor, Stroke);
         }
 
-        if (FlipHorizontal)
+        if (gespiegelt)
         {
             dc.Pop();
         }

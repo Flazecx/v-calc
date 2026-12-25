@@ -41,21 +41,44 @@ public partial class SchemaViewModel
             // Optional: wenn ganze Spur ausgeblendet ist, keine Links zeichnen
             if (!ShowAblDevices && !ShowZulDevices) continue;
 
-            // Vertikale "Connector"-Linien: Mischbox -> Abluftspur und Mischbox -> Zuluftspur
-            var x = dst.X + dst.Width / 2.0;
-            var yTopEdge = dst.Y;
-            var yBottomEdge = dst.Y + dst.Height;
-
-            var yAbl = GetLimit(Medium.Abluft).YLine;
-            var yZul = GetLimit(Medium.Zuluft).YLine;
-
             if (ShowAblDevices)
-                UmluftLinks.Add(new UmluftLinkVM(g.Key, x, yTopEdge, x, yAbl));
-
-            if (ShowZulDevices)
-                UmluftLinks.Add(new UmluftLinkVM(g.Key, x, yBottomEdge, x, yZul));
+            {
+                var (x, yKlappe, yAbluft) = UmluftLinie(dst);
+                UmluftLinks.Add(new UmluftLinkVM(g.Key, x, yKlappe, x, yAbluft));
+            }
         }
     }
+
+    /// <summary>
+    /// Die Umluftlinie einer Mischbox. Die Mischbox sitzt auf der Zuluft, ihre zweite Klappe zeigt
+    /// zur Abluft. Dort tritt die Umluft ein: Die Linie führt von der Achse dieser Klappe senkrecht
+    /// zur Abluftspur. <paramref name="symbolRand"/> ist der Rand, mit dem das Symbol im Apparat
+    /// gezeichnet wird – im Schema <see cref="SymbolRandImSchema"/>, im DXF keiner.
+    /// </summary>
+    internal (double X, double YKlappe, double YAbluft) UmluftLinie(
+        DeviceViewModel mischbox, double symbolRand = SymbolRandImSchema)
+    {
+        const double achse = Services.Schema.HvacSchemaSymbols.MischboxUmluftAchse;
+        var kasten = MischboxKasten(mischbox, symbolRand);
+        double x = kasten.Left + kasten.Width * (mischbox.IsFlowReversed ? 1 - achse : achse);
+        return (x, UmluftVonUnten ? kasten.Bottom : kasten.Top, GetLimit(Medium.Abluft).YLine);
+    }
+
+    /// <summary>
+    /// Liegt die Abluft im Schema unter der Zuluft? Dann tritt die Umluft von unten in die
+    /// Mischbox, und ihr Symbol steht kopf.
+    /// </summary>
+    internal bool UmluftVonUnten => GetLimit(Medium.Abluft).YLine > GetLimit(Medium.Zuluft).YLine;
+
+    internal const double SymbolRandImSchema = 2.0; // Rand des Symbols im Apparat, wie ihn das Schema zeichnet
+
+    /// <summary>Fläche, die das Symbol der Mischbox auf dem Blatt einnimmt.</summary>
+    private static System.Windows.Rect MischboxKasten(DeviceViewModel mischbox, double symbolRand = SymbolRandImSchema)
+        => Services.Schema.HvacSymbolRenderer.TransformViewBoxBounds(
+            Services.Schema.HvacSymbolGeometry.GetSymbol(ApparatTyp.Mischbox, mischbox.Bauart),
+            new System.Windows.Rect(mischbox.X + symbolRand, mischbox.Y + symbolRand,
+                Math.Max(1, mischbox.Width - 2 * symbolRand), Math.Max(1, mischbox.Height - 2 * symbolRand)));
+
     internal DeviceViewModel? FindUmluftPartner(DeviceViewModel d)
     {
         if (string.IsNullOrWhiteSpace(d.LinkId)) return null;

@@ -1491,8 +1491,11 @@ den Lufterhitzer zählt die Temperatur mit Frostschutz.
 
 1. Im Register «Bearbeiten» auf «UML +» klicken.
 2. v-calc setzt ein Paar: einen «Umluft-Abgriff» in die Abluft und eine «Umluftklappe» in die
-   Zuluft. Eine orange gestrichelte Linie verbindet die beiden. Die Umluftklappe kommt an den
-   Anfang der Zuluft, vor die Register; Apparate, die dort stehen, rücken nach rechts.
+   Zuluft. Die Umluftklappe sitzt auf der Zuluftlinie: Ihre linke Klappe liegt im Luftstrom, die
+   zweite zeigt zur Abluft. Von dieser führt eine orange gestrichelte Linie zur Abluft. Liegt die
+   Abluft im Schema unter der Zuluft, steht das Symbol deshalb kopf. Die beiden Antriebe stehen
+   über der linken Klappe. Die Umluftklappe kommt an den Anfang der Zuluft, vor die Register;
+   Apparate, die dort stehen, rücken nach rechts.
 3. Im Dialog der Umluftklappe den «Umluftanteil [%]» eintragen.
 
 Die Umluftklappe führt das Paar: Wer sie verschiebt, verschiebt den Abgriff mit, und ihre

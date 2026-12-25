@@ -909,6 +909,7 @@
            Bauart="{Binding Bauart}"
            Symbol="{Binding CustomSymbolId, Converter={StaticResource SymbolIdToDataConverter}}"
            FlipHorizontal="{Binding IsFlowReversed}"
+           FlipVertical="{Binding SymbolStehtKopf}"
            Margin="2"
            IsHitTestVisible="False"/>
                                                         </Grid>

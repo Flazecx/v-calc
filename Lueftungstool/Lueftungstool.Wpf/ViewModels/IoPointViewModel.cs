@@ -379,6 +379,18 @@ public partial class IoPointViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Rückt einen über seinem Apparat stehenden Punkt seitlich, bis seine Wirklinie auf
+    /// <paramref name="x"/> steht, und führt sie senkrecht bis <paramref name="zielY"/>.
+    /// </summary>
+    internal void RichteWirklinieAus(double x, double zielY)
+    {
+        CanvasLeft += x - ConnectionAnchor().X;
+        ConnectorX1 = ConnectorX2 = x;
+        ConnectorY1 = CanvasTop + RenderHeight;
+        ConnectorY2 = zielY;
+    }
+
+    /// <summary>
     /// Stellt einen Antrieb mit der Unterkante seiner Wirklinie auf (<paramref name="x"/>,
     /// <paramref name="y"/>) – für Antriebe, die zu keinem Apparat gehören (Wärmerückgewinnung).
     /// Eine von Hand gesetzte Lage bleibt; die Anschlusslinie führt immer zum Ziel.

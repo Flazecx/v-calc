@@ -210,7 +210,8 @@ public sealed class DxfExportService
 
             // Abluft-/Fortluft-Apparate sind im Schema horizontal gespiegelt (IsFlowReversed) →
             // im DXF ebenso spiegeln.
-            AddRenderedDeviceSymbol(file, dev.Typ, dev.Bauart, dev.X, dev.Y, dev.Width, dev.Height, dev.IsFlowReversed);
+            AddRenderedDeviceSymbol(file, dev.Typ, dev.Bauart, dev.X, dev.Y, dev.Width, dev.Height,
+                dev.IsFlowReversed, dev.SymbolStehtKopf);
 
             // Apparat-Label: Nummer + Kurzname (z. B. „3 LE"), zentriert unter dem Apparat;
             // alle Details stehen in der Legende.
@@ -355,7 +356,8 @@ public sealed class DxfExportService
     double y,
     double width,
     double height,
-    bool flip = false)
+    bool flip = false,
+    bool kopf = false)
     {
         var symbol = HvacSymbolGeometry.GetSymbol(typ, bauart);
         int before = file.Entities.Count;
@@ -366,6 +368,43 @@ public sealed class DxfExportService
             double cx = x + width / 2.0; // Spiegelachse = Symbol-Mitte (wie ScaleTransform(-1,1) am Bildschirm)
             for (int i = before; i < file.Entities.Count; i++)
                 MirrorEntityX(file.Entities[i], cx);
+        }
+
+        if (kopf)
+        {
+            double cy = FlipY(y + height / 2.0); // wie ScaleTransform(1,-1) am Bildschirm
+            for (int i = before; i < file.Entities.Count; i++)
+                MirrorEntityY(file.Entities[i], cy);
+        }
+    }
+
+    /// <summary>Spiegelt eine DXF-Entity vertikal an der Achse y = <paramref name="cy"/>.</summary>
+    private static void MirrorEntityY(DxfEntity entity, double cy)
+    {
+        static DxfPoint MyP(DxfPoint p, double c) => new(p.X, 2 * c - p.Y, p.Z);
+
+        switch (entity)
+        {
+            case DxfLine l:
+                l.P1 = MyP(l.P1, cy);
+                l.P2 = MyP(l.P2, cy);
+                break;
+            case DxfArc a: // vor DxfCircle, siehe MirrorEntityX
+                a.Center = MyP(a.Center, cy);
+                // Winkel α → −α, die Durchlaufrichtung dreht: Start und Ende tauschen.
+                (a.StartAngle, a.EndAngle) = (-a.EndAngle, -a.StartAngle);
+                break;
+            case DxfCircle c:
+                c.Center = MyP(c.Center, cy);
+                break;
+            case DxfEllipse el:
+                el.Center = MyP(el.Center, cy);
+                el.MajorAxis = new DxfVector(el.MajorAxis.X, -el.MajorAxis.Y, el.MajorAxis.Z);
+                break;
+            case DxfText txt:
+                txt.Location = MyP(txt.Location, cy);
+                txt.SecondAlignmentPoint = MyP(txt.SecondAlignmentPoint, cy);
+                break;
         }
     }
 
@@ -558,9 +597,15 @@ public sealed class DxfExportService
     {
         foreach (var link in vm.UmluftLinks)
         {
+            // Im DXF füllt das Symbol den Apparat ohne Rand. Die Linie setzt an derselben Klappe
+            // an wie im Schema.
+            var (x, y1, y2) = (link.X1, link.Y1, link.Y2);
+            if (vm.Devices.FirstOrDefault(d => d.Typ == ApparatTyp.Mischbox && d.LinkId == link.LinkId) is { } mischbox)
+                (x, y1, y2) = vm.UmluftLinie(mischbox, symbolRand: 0);
+
             var line = new DxfLine(
-                new DxfPoint(link.X1, FlipY(link.Y1), 0),
-                new DxfPoint(link.X2, FlipY(link.Y2), 0))
+                new DxfPoint(x, FlipY(y1), 0),
+                new DxfPoint(x, FlipY(y2), 0))
             {
                 Layer = LayerConnections,
                 Color = DxfColor.FromIndex(ColorYellow),

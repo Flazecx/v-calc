@@ -95,25 +95,13 @@ public partial class SchemaViewModel
             : devices.OrderByDescending(d => d.X).ThenByDescending(d => d.Id)).ToList();
     }
 
-    // Y-Lage pro Gerät:
-    // - Standard: auf der jeweiligen Spur
-    // - Mischbox: mittig zwischen ABL- und ZUL-Spur (damit nur 1 Block für Umluft sichtbar ist)
-    private double ResolveYLine(DeviceViewModel d)
-    {
-        if (d.Typ == ApparatTyp.Mischbox)
-        {
-            var yAbl = GetLimit(Medium.Abluft).YLine;
-            var yZul = GetLimit(Medium.Zuluft).YLine;
-            return (yAbl + yZul) / 2.0;
-        }
-
-        return GetLimit(d.Medium).YLine;
-    }
-
+    // Jeder Apparat sitzt auf der Spur seines Luftwegs – auch die Mischbox: Ihre linke Klappe
+    // liegt im Luftstrom der Zuluft, die zweite zeigt zur Abluft. Liegt die Abluft unter der
+    // Zuluft, steht ihr Symbol darum kopf.
     private void SnapDeviceToTrack(DeviceViewModel d)
     {
-        var yLine = ResolveYLine(d);
-        d.Y = Math.Round(yLine - d.Height / 2.0);
+        d.Y = Math.Round(GetLimit(d.Medium).YLine - d.Height / 2.0);
+        d.SymbolStehtKopf = d.Typ == ApparatTyp.Mischbox && UmluftVonUnten;
     }
 
     private void SnapAllDevicesToTracks()

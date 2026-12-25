@@ -108,13 +108,22 @@ public static class HvacSchemaSymbols
         return Apparat(w, h, z);
     }
 
+    /// <summary>Breite eines Klappenstreifens der Mischkammer, als Anteil ihrer Kantenlänge.</summary>
+    internal const double MischboxStreifen = 0.25;
+
+    /// <summary>
+    /// Achse der äusseren Klappe im oberen Streifen der Mischkammer, als Anteil der Kantenlänge
+    /// von links. Dort setzt die Umluftlinie an.
+    /// </summary>
+    internal const double MischboxUmluftAchse = MischboxStreifen + 0.75 * (1 - MischboxStreifen);
+
     /// <summary>
     /// Mischkammer: Quadrat mit Klappenstreifen oben und links (je zwei gegenläufige Klappen)
     /// und Strömungspfeilen in die Kammer.
     /// </summary>
     public static HvacSymbolData Mischbox()
     {
-        const double s = M / 4;                 // Streifenbreite
+        const double s = M * MischboxStreifen;  // Streifenbreite
         const double mitte = s + (M - s) / 2;   // Trennung der beiden Klappen eines Streifens
         const double k1 = s + (M - s) / 4;      // Achse der ersten Klappe
         const double k2 = s + 3 * (M - s) / 4;  // Achse der zweiten Klappe
